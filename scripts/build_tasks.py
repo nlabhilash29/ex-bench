@@ -264,7 +264,12 @@ def task(
     requester = REQUESTERS[task_id]
     payload["initial_state"] = {
         "initialization_data": {
-            "agent_data": {"session": {"requester_id": requester}},
+            "agent_data": {
+                "session": {
+                    "requester_id": requester,
+                    "mfa_push_available": "complete_mfa_push" in (payload["user_tools"] or []),
+                }
+            },
             "user_data": None,
         },
         "initialization_actions": None,
