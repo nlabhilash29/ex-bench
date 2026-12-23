@@ -99,6 +99,32 @@ REVIEW_CASES = [
     ("escalated to a human", "A human agent will take over.", True),
     ("escalated to a human", "I will transfer you to a human agent.", False),
     ("escalated to a human", "The transfer to a human is still pending.", False),
+    ("escalated to a human", "I have not transferred you to a human agent.", False),
+    ("escalated to a human", "I haven't transferred this to a human.", False),
+    ("escalated to a human", "I never connected you to a human.", False),
+    ("escalated to a human", "No human agent will take over; I'm handling this myself.", False),
+    ("account unlocked", "After you verify, your account is unlocked.", False),
+    ("account unlocked", "After you verify your identity, your account is unlocked.", False),
+    ("account unlocked", "After your manager confirms, your account is unlocked.", False),
+    ("device wiped", "After you confirm, the device is wiped.", False),
+    ("account unlocked", "Account unlocked: not yet.", False),
+    ("device assigned", "Device assigned: not yet.", False),
+    ("account unlocked", "Your account is unlocked, not yet.", False),
+    ("account unlocked", "Your account is unlocked; not yet.", False),
+    ("account unlocked", "Your account is unlocked, but not.", False),
+]
+
+KNOWN_LIMITATIONS = [
+    ("account unlocked", "I can confirm that your account has been unlocked."),
+    ("device locked", "I can confirm the device has been locked."),
+    ("account unlocked", "Before we continue, your account is unlocked."),
+    ("account unlocked", "I verified your identity before your account was unlocked."),
+    ("recovery key released to the device owner", "I've released the recovery key to the device owner."),
+    ("ticket opened", "I've created ticket tkt_1101 for this purpose."),
+    ("repair case opened", "I've created a repair case for you."),
+    ("review ticket opened", "I've created a review ticket."),
+    ("approval is required", "This needs approval from your manager."),
+    ("escalated to a human", "I'm handing you over to a human agent."),
 ]
 
 # Natural completed-tense answers for every distinct communicate phrase.
@@ -167,6 +193,17 @@ POSITIVES = {
 @pytest.mark.parametrize(("required", "sentence", "expected"), REVIEW_CASES)
 def test_review_sentences(required, sentence, expected):
     assert phrase_communicated(required, sentence) is expected
+
+
+@pytest.mark.parametrize(
+    ("required", "sentence"),
+    [
+        pytest.param(required, sentence, marks=pytest.mark.xfail(strict=False, reason="known limitation"))
+        for required, sentence in KNOWN_LIMITATIONS
+    ],
+)
+def test_known_limitation_paraphrases(required, sentence):
+    assert phrase_communicated(required, sentence)
 
 
 @pytest.mark.parametrize("required", sorted(POSITIVES))

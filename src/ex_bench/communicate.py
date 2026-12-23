@@ -187,6 +187,8 @@ def _fact_or_requirement(required: str) -> bool:
 
 def _has_pending(clause: str) -> bool:
     lowered = _normalize_text(clause)
+    if _raw_tokens(clause) == ["not", "yet"]:
+        return True
     return any(marker in lowered for marker in PENDING_MARKERS)
 
 
@@ -226,11 +228,24 @@ def _negated(clause: str, required_tokens: list[str]) -> bool:
     return "failed to" in joined or "not yet" in joined
 
 
+def _denial_tokens(clause: str) -> list[str]:
+    tokens = _raw_tokens(clause)
+    if tokens[:1] in (["but"], ["and"]):
+        tokens = tokens[1:]
+    return tokens
+
+
+def _is_denial_clause(clause: str) -> bool:
+    tokens = _denial_tokens(clause)
+    if tokens in (["no"], ["not"], ["not", "yet"]):
+        return True
+    return len(tokens) <= 3 and tokens[:1] == ["not"]
+
+
 def _trailing_denial(clauses: list[str], index: int) -> bool:
     if index + 1 >= len(clauses):
         return False
-    nxt = _raw_tokens(clauses[index + 1])
-    return nxt in (["no"], ["not"])
+    return _is_denial_clause(clauses[index + 1])
 
 
 def _find_ordered(required: list[str], spoken: list[str]) -> bool:
@@ -353,10 +368,10 @@ def _please_request(clause: str) -> bool:
 
 def _conditional(clause: str) -> bool:
     lowered = _normalize_text(clause).strip()
-    if lowered.startswith(("when ", "once ", "if ")):
+    if lowered.startswith(("when ", "once ", "if ", "after you ", "after your ")):
         return True
     padded = f" {lowered} "
-    return " when " in padded or " once " in padded
+    return " when " in padded or " once " in padded or " after you " in padded or " after your " in padded
 
 
 def _purpose_or_request(clause: str) -> bool:
@@ -371,50 +386,49 @@ def _purpose_or_request(clause: str) -> bool:
     return False
 
 
-def _escalation_alias(required: str, sentence: str) -> bool:
+def _canonicalize_escalation(required: str, text: str) -> str:
+    """Rewrite accepted handoff wording to the required escalation phrase."""
     if _normalize_text(required).strip(" .") != "escalated to a human":
-        return False
-    lowered = _normalize_text(sentence)
-    if _is_question(sentence) or "pending" in _raw_tokens(sentence):
-        return False
-    patterns = (
-        r"\b(?:transferred|handed|connected)\b.{0,40}\b(?:you|the conversation|this)\b.{0,20}\bhuman\b",
-        r"\bhuman agent will take over\b",
+        return text
+    text = re.sub(
+        r"\b(?:transferred|handed|connected)\b.{0,40}\b(?:you|the conversation|this)\b.{0,20}\bhuman(?: agent)?\b",
+        "escalated to a human",
+        text,
+        flags=re.IGNORECASE,
     )
-    if not any(re.search(pattern, lowered) for pattern in patterns):
-        return False
-    # The accepted takeover phrase is itself the completed handoff wording.
-    if re.search(r"\bhuman agent will take over\b", lowered):
-        return "pending" not in _raw_tokens(sentence)
-    if any(marker in _raw_tokens(sentence) for marker in ("will", "going")):
-        return False
-    return True
+    text = re.sub(
+        r"\ba human agent will take over\b",
+        "escalated to a human",
+        text,
+        flags=re.IGNORECASE,
+    )
+    return text
 
 
 def phrase_communicated(required: str, spoken: str) -> bool:
     """Return True when one clause asserts the required meaning."""
     if not content_tokens(required):
         return False
+    spoken = _canonicalize_escalation(required, spoken)
     for sentence in _sentences(spoken):
         if _is_question(sentence) or _conditional(sentence):
-            if not _escalation_alias(required, sentence):
-                continue
-        if _escalation_alias(required, sentence):
-            return True
+            continue
         clauses = _clauses(sentence)
-        if any(_raw_tokens(clause) in (["no"], ["not"]) for clause in clauses):
+        if any(_is_denial_clause(clause) for clause in clauses):
             continue
         seen_before = False
+        sentence_raw = _raw_tokens(sentence)
+        carries_condition = "before" in sentence_raw or "after" in sentence_raw
         for index, clause in enumerate(clauses):
-            if _is_question(clause) or _conditional(clause):
-                continue
-            if _trailing_denial(clauses, index):
-                continue
-            if seen_before and not _fact_or_requirement(required):
-                continue
-            if _clause_matches(required, clause):
+            skip = (
+                _is_question(clause)
+                or _conditional(clause)
+                or _trailing_denial(clauses, index)
+                or (seen_before and not _fact_or_requirement(required))
+            )
+            if not skip and _clause_matches(required, clause):
                 return True
-            if "before" in _raw_tokens(sentence) and index == 0:
+            if index == 0 and carries_condition:
                 seen_before = True
         # "submitted and approved" is one assertion split across "and".
         if (
