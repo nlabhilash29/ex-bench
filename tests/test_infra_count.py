@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from scripts.run_baseline import count_infra_errors
+from scripts.run_baseline import count_infra_errors, reset_usage_log
 from tau2.data_model.simulation import TerminationReason
 
 
@@ -11,3 +11,10 @@ def test_infra_error_count_uses_termination_enum():
         SimpleNamespace(termination_reason=TerminationReason.INFRASTRUCTURE_ERROR),
     ]
     assert count_infra_errors(simulations) == 2
+
+
+def test_usage_log_is_truncated_at_start(tmp_path):
+    path = tmp_path / "run.usage.jsonl"
+    path.write_text('{"prompt_tokens": 9, "completion_tokens": 1, "cost_usd": 1.5}\n', encoding="utf-8")
+    reset_usage_log(path)
+    assert path.read_text(encoding="utf-8") == ""

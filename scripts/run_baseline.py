@@ -166,6 +166,12 @@ def dry_run(
     }
 
 
+def reset_usage_log(path: Path) -> None:
+    """Start a live run with an empty usage log so reruns do not add old costs."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8")
+
+
 def count_infra_errors(simulations) -> int:
     from tau2.data_model.simulation import TerminationReason
 
@@ -199,6 +205,7 @@ def live_run(
     register_ex_domain()
     save_to = save_to or config.get("save_to", "ex-baseline")
     usage_log = Path(str(save_to) + ".usage.jsonl")
+    reset_usage_log(usage_log)
     pricing = yaml.safe_load(DEFAULT_PRICING.read_text(encoding="utf-8"))
     install_live_runtime(usage_log=usage_log, pricing=pricing)
     scorer = CommunicateScorer.SUBSTRING

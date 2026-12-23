@@ -130,8 +130,8 @@ Live flags: `--task-ids`, `--max-concurrency`, `--save-to`, and `--user-model`.
 Groq models are paced to the free-tier token budget. Other providers are paced
 only after HTTP 429. The runner retries a 429 on the same call and logs tokens
 and list-price cost from `configs/pricing.yaml`. Empty model replies are
-retried once, then replaced with a short fallback so the simulation does not
-crash. The user simulator is instructed as an Acme employee contacting the
+retried once. A second empty reply is logged and recorded as an infrastructure
+error. The runner does not invent model text. The user simulator is instructed as an Acme employee contacting the
 internal IT and HR help desk, and tau2's pack persona is replaced so customer
 and retail phrasing is not injected.
 
