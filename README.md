@@ -59,10 +59,9 @@ uv run ex-bench spike
 The spike registers domain `ex` with tau2 and replays one task. No API key is
 needed.
 
-To point tau2 at this repository's data root:
+Live runs need tau2's English language pack. This repository vendors that pack at `data/tau2/multilingual/en/pack.yaml`. The baseline runner sets `TAU2_DATA_DIR` to `data` when the variable is unset or does not contain the pack. Do not point `TAU2_DATA_DIR` at a directory that lacks `tau2/multilingual/en/pack.yaml`.
 
 ```bash
-export TAU2_DATA_DIR="$PWD/data"
 export EX_BENCH_DATA_DIR="$PWD/data/ex"
 ```
 
@@ -99,8 +98,11 @@ Each task has one `task_type` tag:
 2. Replay the task's ground-truth actions and hash the gold DB.
 3. Hash the DB after the agent conversation.
 4. DB reward is 1 only when the hashes match.
-5. Communication reward is 1 only when every `communicate_info` string appears
-   in agent messages, case-insensitive, after commas are stripped.
+5. Communication reward is 1 only when every `communicate_info` phrase is
+   present after normalization: lowercase, punctuation stripped, light stemming,
+   stopwords ignored, and all content tokens found in one window. Simple
+   negation such as "not unlocked" does not count. Optional per-phrase
+   alternates live in `data/ex/communicate_alternates.json`.
 6. Task reward is the product of those two checks.
 
 `pass^k` uses the tau-bench estimator. For each task with `c` successes in
@@ -108,8 +110,10 @@ Each task has one `task_type` tag:
 `pass^1` as the headline and `pass^4` as the reliability number. Default
 reported runs use `n=4` trials.
 
-v1 uses substring communication checks so scoring does not need a paid judge.
-tau2 2.0 defaults to a semantic judge; EX Bench runners select substring mode.
+The default communicate check is the offline normalized matcher. It does not
+call a judge. Pass `--llm-judge` to use tau2's semantic judge instead.
+tau2 2.0 defaults to that semantic judge; EX Bench selects the normalized
+matcher unless `--llm-judge` is set.
 
 ## Baselines (M3)
 
@@ -119,7 +123,15 @@ Paid baseline runs are separate from this milestone. The runner is ready:
 export GROQ_API_KEY=...   # read only from the environment
 uv run python scripts/run_baseline.py --dry-run
 uv run python scripts/run_baseline.py --mock-agent
+uv run python scripts/run_baseline.py --task-ids ex-leave-001 --user-model groq/openai/gpt-oss-20b --max-concurrency 1 --save-to ex-baseline
 ```
+
+Live flags: `--task-ids`, `--max-concurrency`, `--save-to` or `--output`,
+`--user-model`, `--agent-model`, and `--llm-judge`. The runner paces requests,
+retries HTTP 429 on the same call, and logs tokens and list-price cost from
+`configs/pricing.yaml`. Empty model replies are retried once, then replaced
+with a short fallback so the simulation does not crash. The user simulator is
+instructed as an Acme employee contacting the internal IT and HR help desk.
 
 `--dry-run` prints the plan and makes no model calls. `--mock-agent` is a
 gold-replay smoke check of the environment, tools, hash, and runner plumbing.

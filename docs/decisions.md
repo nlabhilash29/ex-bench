@@ -41,12 +41,14 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
   loads Acme files from `data/ex` (or `EX_BENCH_DATA_DIR`) and does not need
   tau2's retail, airline, or telecom files.
 - tau2 2.0 defaults communicate-info scoring to a semantic LLM judge. EX Bench
-  v1 scoring uses substring matching, so runners must select the substring
-  scorer. That keeps evaluation offline.
+  scores communicate info with an offline normalized matcher. `--llm-judge`
+  opts into the tau2 semantic judge.
 - The CLI in tau2 freezes domain choices from the registry at parser setup.
   EX Bench registers `ex` before invoking tau2, and also ships its own runner.
-- `TAU2_DATA_DIR` can be set to this repository's `data` directory. Built-in
-  tau2 domains will not find their files there; EX Bench runs only domain `ex`.
+- `TAU2_DATA_DIR` must contain tau2's language packs. EX Bench vendors
+  `data/tau2/multilingual/en/pack.yaml` from the pinned tau2 release and the
+  runner points `TAU2_DATA_DIR` at `data` when needed. Built-in tau2 domains
+  still will not find their task files there; EX Bench runs only domain `ex`.
 
 ## Other defaults adopted from the design report
 
@@ -74,3 +76,16 @@ subject and resolution, transfer reason, repair symptom, alert finding, and
 inventory mismatch detail stay in the DB, but `get_db_hash` blanks them before
 hashing. Where the wording matters, the task checks it with `communicate_info`.
 This commit is separate so the scoring change can be reverted on its own.
+
+## M3.1 defect fixes
+
+Live Groq baselines showed benchmark defects. The fixes are:
+
+- Communicate scoring uses the normalized matcher, with optional phrase alternates. Negated phrases do not match.
+- `find_tickets` lists a requester's tickets. Policy says to resolve the requester's open lockout ticket after unlock. `scripts/validate_tasks.py` flags gold ids that tools, user info, and policy cannot discover.
+- `search_policy` matches query tokens and ranks by overlap.
+- The runner installs an Acme employee help-desk user scaffold instead of tau2's customer-service persona text.
+- `mfa_push` is refused unless the task gives the user `complete_mfa_push`.
+- The agent cannot record manager or owner approvals. `decide_approval` requires the verified session user to be the current approver. Otherwise the approver uses `manager_decide`.
+- `get_application` returns every entitlement, with a default flag.
+- The runner exposes task, concurrency, output, and user-model flags, retries 429s on the same request, logs usage and configurable prices, and recovers from empty model replies.
