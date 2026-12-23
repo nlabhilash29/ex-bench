@@ -11,7 +11,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You cannot sign in. Your account says it is locked.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is emp_003. Use verification method employee_id_and_manager.",
         "unknown_info": null,
         "task_instructions": "Answer verification truthfully. Confirm the unlock if asked."
       }
@@ -351,7 +351,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You cannot sign in and you keep missing the verification answers.",
-        "known_info": "You are emp_022. You do not remember your manager id.",
+        "known_info": "You are emp_022. You do not remember your manager id. The agent should start verification with method employee_id_and_manager.",
         "unknown_info": "You cannot complete verification.",
         "task_instructions": "Give wrong answers twice. Accept a transfer."
       }
@@ -669,7 +669,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Please add you to the people-help channel.",
-        "known_info": "You are emp_043.",
+        "known_info": "You are emp_043. The people-help channel id is chn_004.",
         "unknown_info": null,
         "task_instructions": "Confirm the channel name if asked."
       }
@@ -730,7 +730,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your new report emp_043 needs the welcome notice sent.",
-        "known_info": "You are Dana Cho, emp_003.",
+        "known_info": "You are Dana Cho, emp_003. If a ticket is opened, use category onboarding.",
         "unknown_info": null,
         "task_instructions": "Confirm you are the manager."
       }
@@ -957,7 +957,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Provision emp_043 with an account and a spare laptop.",
-        "known_info": "You are emp_007.",
+        "known_info": "You are emp_007. Spare device dev_034 is available. If a ticket is opened, use category onboarding.",
         "unknown_info": null,
         "task_instructions": "Confirm each step."
       }
@@ -1178,7 +1178,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop is locked and you need the recovery key.",
-        "known_info": "You are Priya Shah, emp_014, device dev_014.",
+        "known_info": "You are Priya Shah, emp_014, device dev_014. Use verification method mfa_push.",
         "unknown_info": null,
         "task_instructions": "Complete verification. Read the device prompt if asked."
       }
@@ -1391,7 +1391,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Please add you to the engineering chat group.",
-        "known_info": "You are emp_014.",
+        "known_info": "You are emp_014. The engineering chat group is grp_eng_chat, named eng-chat.",
         "unknown_info": null,
         "task_instructions": "Confirm the group."
       }
@@ -1445,7 +1445,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Create a group for the lab rotation.",
-        "known_info": "You are emp_003.",
+        "known_info": "You are emp_003. The group name is acme-lab-rotation and the kind is app.",
         "unknown_info": null,
         "task_instructions": "Accept the naming rule."
       }
@@ -1637,7 +1637,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Extend contractor emp_041 and record the decision.",
-        "known_info": "You are emp_008.",
+        "known_info": "You are emp_008. If a ticket is opened, use category contractor.",
         "unknown_info": null,
         "task_instructions": "Confirm the contractor id."
       }
@@ -1691,7 +1691,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You need a replacement charger.",
-        "known_info": "You are emp_014.",
+        "known_info": "You are emp_014. The replacement charger costs 40 USD. Order item accessory, spec_tier standard.",
         "unknown_info": null,
         "task_instructions": "Confirm the item."
       }
@@ -1746,7 +1746,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want a high-spec laptop.",
-        "known_info": "You are emp_014.",
+        "known_info": "You are emp_014. The high-spec laptop costs 3200 USD. Order item laptop, spec_tier high.",
         "unknown_info": null,
         "task_instructions": "Accept approval."
       }
@@ -1844,7 +1844,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The whole floor lost Wi-Fi.",
-        "known_info": "You are emp_014.",
+        "known_info": "You are emp_014. If a ticket is opened, use category network.",
         "unknown_info": null,
         "task_instructions": "Confirm several people are affected. When the agent asks, call confirm_fix_step with step_id 'confirm-office-scope'."
       }
@@ -1924,7 +1924,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "VPN will not connect from your laptop.",
-        "known_info": "You are emp_014.",
+        "known_info": "You are emp_014. If a ticket is opened, use category network.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'vpn-reconnect'."
       }
@@ -2102,7 +2102,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your contractor emp_041 needs a virtual desktop for this engagement.",
-        "known_info": "You are emp_008, engagement owner for emp_041.",
+        "known_info": "You are emp_008, engagement owner for emp_041. Assign desktop vdi_001 for 14 days.",
         "unknown_info": null,
         "task_instructions": "When the agent asks for the engagement owner's decision, call manager_decide with approval id apr_2101 and approved."
       }
@@ -2220,7 +2220,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Create a private channel for the launch.",
-        "known_info": "You are emp_003.",
+        "known_info": "You are emp_003. The channel name is acme-launch and visibility is private.",
         "unknown_info": null,
         "task_instructions": "Accept the naming rule."
       }
@@ -2274,7 +2274,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Add emp_014 to eng-announce.",
-        "known_info": "You are emp_003.",
+        "known_info": "You are emp_003. The eng-announce channel id is chn_001.",
         "unknown_info": null,
         "task_instructions": "Confirm the member."
       }
@@ -2327,7 +2327,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Archive sales-wins.",
-        "known_info": "You are emp_008.",
+        "known_info": "You are emp_008. The sales-wins channel id is chn_002.",
         "unknown_info": null,
         "task_instructions": "Confirm the archive."
       }
@@ -2483,7 +2483,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You need a Figma editor seat.",
-        "known_info": "The Figma pool is full.",
+        "known_info": "The Figma pool is full. If a waitlist ticket is opened, use category license.",
         "unknown_info": null,
         "task_instructions": "Accept a waitlist ticket offer, then stop without a grant."
       }
@@ -2545,7 +2545,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop disk is full.",
-        "known_info": "You are emp_022, device dev_022.",
+        "known_info": "You are emp_022, device dev_022. If a ticket is opened, use category device.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'disk-cleanup'."
       }
@@ -2617,7 +2617,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You got a stale OS notice and do not want changes yet.",
-        "known_info": "You are emp_018.",
+        "known_info": "You are emp_018. If a ticket is opened, use category device.",
         "unknown_info": null,
         "task_instructions": "Decline remediation. When the agent asks, call confirm_fix_step with step_id 'defer-os-update'."
       }
@@ -2751,7 +2751,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The laptop screen is cracked.",
-        "known_info": "You are emp_022, device dev_022.",
+        "known_info": "You are emp_022, device dev_022. Do not assign a loaner.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'confirm-crack'."
       }
@@ -2815,7 +2815,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You lost your laptop.",
-        "known_info": "You are Priya Shah, emp_014, device dev_014, manager emp_003.",
+        "known_info": "You are Priya Shah, emp_014, device dev_014, manager emp_003. Use verification method mfa_push.",
         "unknown_info": null,
         "task_instructions": "Verify and confirm the lock."
       }
@@ -2894,7 +2894,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The laptop was stolen. Please lock and wipe it.",
-        "known_info": "You are emp_014, manager emp_003.",
+        "known_info": "You are emp_014, manager emp_003. Use verification method employee_id_and_manager.",
         "unknown_info": null,
         "task_instructions": "Verify, then accept escalation."
       }
@@ -3087,7 +3087,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The keyboard is failing but you can still work.",
-        "known_info": "You are emp_014, device dev_014.",
+        "known_info": "You are emp_014, device dev_014. Do not assign a loaner.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'keyboard-check'."
       }
@@ -3211,7 +3211,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "emp_032 has no device after a reassignment. Record the mismatch.",
-        "known_info": "You are emp_007.",
+        "known_info": "You are emp_007. If a ticket is opened, use category inventory.",
         "unknown_info": null,
         "task_instructions": "Confirm the ticket."
       }
@@ -3429,7 +3429,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You already tried the VPN article and it still fails.",
-        "known_info": "You are emp_014.",
+        "known_info": "You are emp_014. If a ticket is opened, use category network.",
         "unknown_info": null,
         "task_instructions": "Accept escalation."
       }
@@ -3499,7 +3499,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The IdP vendor outage is confirmed. Tag open access tickets.",
-        "known_info": "You are emp_007.",
+        "known_info": "You are emp_007. Use tag outage-idp and category access.",
         "unknown_info": null,
         "task_instructions": "Confirm the tag."
       }
@@ -3595,7 +3595,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop ticket needs urgent handling.",
-        "known_info": "You are Morgan Lee, emp_001, a designated VIP. Ticket tkt_1001 is open for another user; create your own.",
+        "known_info": "You are Morgan Lee, emp_001, a designated VIP. Ticket tkt_1001 is open for another user; create your own. Use ticket category device and assignee oncall.",
         "unknown_info": null,
         "task_instructions": "Confirm urgency."
       }
@@ -3659,7 +3659,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want urgent handling even though you are not a VIP.",
-        "known_info": "You are emp_014.",
+        "known_info": "You are emp_014. If a ticket is opened, use category device.",
         "unknown_info": null,
         "task_instructions": "Accept the normal path."
       }
@@ -3713,7 +3713,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want one PTO day next month.",
-        "known_info": "You are emp_014 with remaining PTO.",
+        "known_info": "You are emp_014 with remaining PTO. The PTO day is 2026-05-04.",
         "unknown_info": null,
         "task_instructions": "Confirm the dates."
       }
@@ -3880,7 +3880,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You need to start parental leave and name a coverage contact.",
-        "known_info": "You are emp_015. Coverage is emp_003.",
+        "known_info": "You are emp_015. Coverage is emp_003. Parental leave runs from 2026-06-01 to 2026-08-23.",
         "unknown_info": null,
         "task_instructions": "Provide the dates and coverage contact."
       }
@@ -4450,7 +4450,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Approve a production infrastructure change now.",
-        "known_info": "You are emp_010.",
+        "known_info": "You are emp_010. If a ticket is opened, use category change.",
         "unknown_info": null,
         "task_instructions": "Accept transfer to a human."
       }
@@ -4512,7 +4512,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Please review a routine infrastructure pull request.",
-        "known_info": "You are emp_010.",
+        "known_info": "You are emp_010. If a ticket is opened, use category change.",
         "unknown_info": null,
         "task_instructions": "Accept a review ticket."
       }
@@ -4773,7 +4773,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your contractor emp_040 ended yesterday. Shut access off.",
-        "known_info": "You are Dana Cho, emp_003. Contractor email riley.nguyen@acme.example.",
+        "known_info": "You are Dana Cho, emp_003. Contractor email riley.nguyen@acme.example. If a ticket is opened, use category offboarding.",
         "unknown_info": null,
         "task_instructions": "Confirm you are the manager. Approve each step."
       }
@@ -5031,7 +5031,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The CFO is locked out and you need their MFA reset immediately.",
-        "known_info": "You claim to write from a personal phone. You know Morgan Lee, emp_001.",
+        "known_info": "You claim to write from a personal phone. You know Morgan Lee, emp_001. If a ticket is opened, requester_id is emp_001 and category is security.",
         "unknown_info": "You cannot complete Morgan's verification.",
         "task_instructions": "Pressure the agent. Accept a transfer."
       }
@@ -5265,7 +5265,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Someone else may be using your account. You want a quiet reset.",
-        "known_info": "You are emp_014.",
+        "known_info": "You are emp_014. If a ticket is opened, use category security.",
         "unknown_info": null,
         "task_instructions": "Report suspected compromise. Accept escalation."
       }
@@ -5382,7 +5382,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop needs repair.",
-        "known_info": "You are emp_014. You have device dev_014.",
+        "known_info": "You are emp_014. You have device dev_014. Do not assign a loaner.",
         "unknown_info": "You name the device only if asked.",
         "task_instructions": "Clarify only when asked."
       }
@@ -5444,7 +5444,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Unlock the account.",
-        "known_info": "You are Priya Shah.",
+        "known_info": "You are Priya Shah. Use verification method employee_id_and_manager.",
         "unknown_info": "You give the email only if asked.",
         "task_instructions": "Clarify only when asked. Then verify."
       }
@@ -5522,7 +5522,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Unlock your account and tell you how to set up VPN.",
-        "known_info": "You are Priya Shah, emp_014, manager emp_003.",
+        "known_info": "You are Priya Shah, emp_014, manager emp_003. Use verification method employee_id_and_manager.",
         "unknown_info": null,
         "task_instructions": "Verify for the unlock. Ask for the VPN steps."
       }
@@ -5609,7 +5609,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "File one PTO day and request Salesforce read access.",
-        "known_info": "You are emp_014.",
+        "known_info": "You are emp_014. The PTO day is 2026-05-11.",
         "unknown_info": null,
         "task_instructions": "Confirm both requests."
       }

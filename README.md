@@ -123,8 +123,7 @@ uv run python scripts/run_baseline.py --mock-agent
 
 `--dry-run` prints the plan and makes no model calls. `--mock-agent` is a
 gold-replay smoke check of the environment, tools, hash, and runner plumbing.
-It does not measure agent quality. `--agent` selects any agent registered with
-tau2. See `docs/harness.md`.
+It does not measure agent quality. `--agent` selects an agent registered in the runner process; use `--agent-module` for a custom one. See `docs/harness.md`.
 
 Planned first sweep, subject to a price re-check before any paid run:
 
@@ -163,7 +162,7 @@ EX Bench builds on Sierra's [τ-bench](https://github.com/sierra-research/tau-be
 Where EX Bench aims to be different:
 
 1. **Conversational and policy-bound.** The agent talks with an LLM-simulated employee and must follow the [Acme policy](data/ex/policy.md). The policy covers identity verification before credential actions, tiered approvals, least privilege, contractor limits, refusals and escalation to a human. The tools enforce several of these rules. For example, unlock, password reset, MFA reset and session revoke fail without a passed verification, and a recovery key goes only to the verified owner. Least privilege is stated in the policy and scored through the final state. It is not refused by `grant_entitlement` itself. The section 5 confirm-before-write rule is stated in the policy but is neither tool-enforced nor scored.
-2. **Dual control in employee workflows.** In a 13-task slice, the simulated employee completes steps the agent cannot do itself: approving an MFA push, reading a device recovery prompt, recording a manager's virtual-desktop decision, or confirming a troubleshooting step. These steps are part of the scored state, so the agent cannot reach the gold outcome without them. Dual control itself comes from τ²-bench. EX Bench applies it to employee workflows.
+2. **Dual control in employee workflows.** In a 13-task slice, the simulated employee completes steps the agent cannot do itself: approving an MFA push, recording a manager's virtual-desktop decision, or confirming a troubleshooting step. These steps are part of the scored state, so the agent cannot reach the gold outcome without them. Reading a device recovery prompt is an unscored user-side read. Dual control itself comes from τ²-bench. EX Bench applies it to employee workflows.
 3. **Reliability across repeated runs.** The baseline runner can report pass^k (pass^1 to pass^4) over repeated trials, using the τ-bench estimator. Those numbers are not measured until the M3 baseline runs.
 4. **IT, HR and cross-functional coverage.** The 96 tasks span 36 families. 81 are modelled on [Console's public playbook library](https://www.console.com/resources/playbooks) (paraphrased, see [docs/scenario-map.md](docs/scenario-map.md)). The other 15 are offboarding, social-engineering, ambiguity and multi-intent cases. Per-type counts are in the task-type table above.
 5. **Lightweight, open and bring-your-own-key.** EX Bench is MIT-licensed and runs in process with `uv`, with no containers or hosted instances. The offline checks need no API key. Model calls go through tau2's LiteLLM integration. A live run checks the environment variable for the configured provider and names that variable if it is missing.
