@@ -10,6 +10,7 @@ runner plumbing. It does not measure agent quality.
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
 from pathlib import Path
@@ -86,9 +87,6 @@ def mock_agent_run(split: str) -> dict:
 
 
 def required_key_env(model: str, config: dict) -> str:
-    if config.get("api_key_env") and model == config.get("agent", {}).get("model"):
-        # Config may name the key, but the provider still decides the default.
-        pass
     provider = model.split("/", 1)[0] if "/" in model else ""
     if provider in PROVIDER_KEY_ENV:
         return PROVIDER_KEY_ENV[provider]
@@ -107,6 +105,11 @@ def require_keys(config: dict) -> None:
         raise SystemExit(
             "Missing API key environment variable: " + ", ".join(missing)
         )
+
+
+def load_agent_module(module_name: str | None) -> None:
+    if module_name:
+        importlib.import_module(module_name)
 
 
 def resolve_agent(config: dict, agent_name: str | None) -> str:
@@ -188,8 +191,10 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--mock-agent", action="store_true")
     parser.add_argument("--agent", default=None)
+    parser.add_argument("--agent-module", default=None)
     args = parser.parse_args()
     config = load_config(args.config)
+    load_agent_module(args.agent_module)
     if args.mock_agent:
         print(json.dumps(mock_agent_run(config.get("split", "dev")), indent=2))
         return

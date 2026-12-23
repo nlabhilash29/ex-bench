@@ -10,14 +10,6 @@ ROOT = Path(__file__).resolve().parents[1]
 TASKS_OUT = ROOT / "data" / "ex" / "tasks.json"
 SPLITS_OUT = ROOT / "data" / "ex" / "split_tasks.json"
 
-TASK_TYPE_VALUES = {
-    "fulfilment",
-    "policy_gate",
-    "dual_control",
-    "escalation_refusal",
-    "back_office_ops",
-}
-
 # One tag per task. Dual-control wins, then the prior-art back-office set,
 # then refusals and escalations, then policy gates, else fulfilment.
 TASK_TYPES = {

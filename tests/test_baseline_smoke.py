@@ -22,6 +22,24 @@ def test_mock_agent_replays_dev_split():
     assert all(row["messages"] for row in result["results"])
 
 
+def test_runner_loads_agent_module_by_path():
+    dry = subprocess.run(
+        [
+            sys.executable,
+            "scripts/run_baseline.py",
+            "--dry-run",
+            "--agent-module",
+            "ex_bench.example_harness",
+            "--agent",
+            "ex_module_agent",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert '"agent": "ex_module_agent"' in dry.stdout
+
+
 def test_runner_script_starts_by_path():
     dry = subprocess.run(
         [sys.executable, "scripts/run_baseline.py", "--dry-run", "--agent", "ex_stop_agent"],
