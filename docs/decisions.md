@@ -66,3 +66,11 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
 - Known limitation: the requester id is seeded from the task, not inferred from a live identity service. A caller who lies about who they are is still a simulator problem, not a directory lookup.
 - The test split has 30 slots and the benchmark has 36 families. Test includes one task from 30 families, including social, identity, onboarding, offboarding, JIT, and HR. The six families left out of test appear in dev.
 - Dual-control split is exactly the 12 tasks whose gold path calls a user tool.
+
+## Scoring: free-text fields
+
+Default adopted while the captain reviews the free-text hash finding: ticket
+subject and resolution, transfer reason, repair symptom, alert finding, and
+inventory mismatch detail stay in the DB, but `get_db_hash` blanks them before
+hashing. Where the wording matters, the task checks it with `communicate_info`.
+This commit is separate so the scoring change can be reverted on its own.

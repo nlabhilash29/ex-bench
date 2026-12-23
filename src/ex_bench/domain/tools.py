@@ -21,11 +21,33 @@ SECURITY_APPROVER = "emp_007"
 CREDENTIAL_METHODS = {"employee_id_and_manager", "mfa_push", "manager_confirm"}
 
 
+def scored_db_hash(db: AcmeDB) -> str:
+    """Hash the DB after blanking free-text fields that scoring should not depend on."""
+    from tau2.utils import get_dict_hash
+
+    payload = db.model_dump()
+    for ticket in payload["tickets"].values():
+        ticket["subject"] = ""
+        ticket["resolution"] = None
+    payload["session"]["transfer_reason"] = None
+    for case in payload["repair_cases"].values():
+        case["symptom"] = ""
+    for alert in payload["alerts"].values():
+        alert["finding"] = None
+    payload["session"]["inventory_mismatches"] = [
+        "" for _ in payload["session"]["inventory_mismatches"]
+    ]
+    return get_dict_hash(payload)
+
+
 class AcmeTools(ToolKitBase):
     db: AcmeDB
 
     def __init__(self, db: AcmeDB) -> None:
         super().__init__(db)
+
+    def get_db_hash(self) -> str:
+        return scored_db_hash(self.db)
 
     def _clock(self) -> datetime:
         return datetime.fromisoformat(self.db.clock)

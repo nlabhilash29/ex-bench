@@ -5,7 +5,7 @@ from __future__ import annotations
 from tau2.environment.toolkit import ToolKitBase, ToolType, is_tool
 
 from ex_bench.domain.data_model import AcmeDB
-from ex_bench.domain.tools import AcmeTools
+from ex_bench.domain.tools import AcmeTools, scored_db_hash
 
 
 class AcmeUserTools(ToolKitBase):
@@ -15,6 +15,9 @@ class AcmeUserTools(ToolKitBase):
 
     def __init__(self, db: AcmeDB) -> None:
         super().__init__(db)
+
+    def get_db_hash(self) -> str:
+        return scored_db_hash(self.db)
 
     @is_tool(ToolType.WRITE)
     def complete_mfa_push(self, verification_id: str) -> dict:
