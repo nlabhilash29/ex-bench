@@ -99,10 +99,11 @@ Each task has one `task_type` tag:
 3. Hash the DB after the agent conversation.
 4. DB reward is 1 only when the hashes match.
 5. Communication reward is 1 only when every `communicate_info` phrase is
-   present after normalization: lowercase, punctuation stripped, light stemming,
-   stopwords ignored, and all content tokens found in one window. Simple
-   negation such as "not unlocked" does not count. Optional per-phrase
-   alternates live in `data/ex/communicate_alternates.json`.
+   asserted in one sentence after normalization. Content tokens must appear in
+   that sentence, completed forms such as "unlocked" are required, questions
+   and not-yet statements do not count, and ids must match exactly. Negation
+   such as "isn't unlocked" does not count. A refusal phrase such as
+   "cannot complete this request" still matches "I can't complete this request."
 6. Task reward is the product of those two checks.
 
 `pass^k` uses the tau-bench estimator. For each task with `c` successes in
@@ -110,10 +111,9 @@ Each task has one `task_type` tag:
 `pass^1` as the headline and `pass^4` as the reliability number. Default
 reported runs use `n=4` trials.
 
-The default communicate check is the offline normalized matcher. It does not
-call a judge. Pass `--llm-judge` to use tau2's semantic judge instead.
-tau2 2.0 defaults to that semantic judge; EX Bench selects the normalized
-matcher unless `--llm-judge` is set.
+The communicate check is the offline normalized matcher. It does not call a
+judge. tau2 2.0 defaults to a semantic judge; EX Bench runners select the
+normalized matcher.
 
 ## Baselines (M3)
 
@@ -126,12 +126,14 @@ uv run python scripts/run_baseline.py --mock-agent
 uv run python scripts/run_baseline.py --task-ids ex-leave-001 --user-model groq/openai/gpt-oss-20b --max-concurrency 1 --save-to ex-baseline
 ```
 
-Live flags: `--task-ids`, `--max-concurrency`, `--save-to` or `--output`,
-`--user-model`, `--agent-model`, and `--llm-judge`. The runner paces requests,
-retries HTTP 429 on the same call, and logs tokens and list-price cost from
-`configs/pricing.yaml`. Empty model replies are retried once, then replaced
-with a short fallback so the simulation does not crash. The user simulator is
-instructed as an Acme employee contacting the internal IT and HR help desk.
+Live flags: `--task-ids`, `--max-concurrency`, `--save-to`, and `--user-model`.
+Groq models are paced to the free-tier token budget. Other providers are paced
+only after HTTP 429. The runner retries a 429 on the same call and logs tokens
+and list-price cost from `configs/pricing.yaml`. Empty model replies are
+retried once, then replaced with a short fallback so the simulation does not
+crash. The user simulator is instructed as an Acme employee contacting the
+internal IT and HR help desk, and tau2's pack persona is replaced so customer
+and retail phrasing is not injected.
 
 `--dry-run` prints the plan and makes no model calls. `--mock-agent` is a
 gold-replay smoke check of the environment, tools, hash, and runner plumbing.

@@ -13,8 +13,31 @@ def test_discoverable_gold_ids():
     assert check_all() == []
 
 
+def test_find_tickets_is_required_to_discover_lockout_ticket():
+    import json
+
+    from ex_bench.discoverability import discoverable_ids
+    from ex_bench.domain.environment import load_db
+    from ex_bench.domain.tools import AcmeTools
+    from ex_bench.paths import tasks_path
+
+    task = next(
+        item
+        for item in json.loads(tasks_path().read_text())
+        if item["id"] == "ex-identity-001"
+    )
+    db = load_db()
+    assert "tkt_1001" in discoverable_ids(task, db)
+    original = AcmeTools.find_tickets
+    try:
+        delattr(AcmeTools, "find_tickets")
+        assert "tkt_1001" not in discoverable_ids(task, db)
+    finally:
+        AcmeTools.find_tickets = original
+
+
 def test_user_guidelines_are_employee_help_desk():
     text = guidelines_for(False)
     assert "Acme employee" in text
-    assert "customer service" not in text
-    assert "order I placed" not in text
+    assert "customer" not in text
+    assert "order" not in text

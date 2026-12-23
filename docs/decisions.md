@@ -41,8 +41,7 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
   loads Acme files from `data/ex` (or `EX_BENCH_DATA_DIR`) and does not need
   tau2's retail, airline, or telecom files.
 - tau2 2.0 defaults communicate-info scoring to a semantic LLM judge. EX Bench
-  scores communicate info with an offline normalized matcher. `--llm-judge`
-  opts into the tau2 semantic judge.
+  scores communicate info with an offline normalized matcher.
 - The CLI in tau2 freezes domain choices from the registry at parser setup.
   EX Bench registers `ex` before invoking tau2, and also ships its own runner.
 - `TAU2_DATA_DIR` must contain tau2's language packs. EX Bench vendors
@@ -81,11 +80,11 @@ This commit is separate so the scoring change can be reverted on its own.
 
 Live Groq baselines showed benchmark defects. The fixes are:
 
-- Communicate scoring uses the normalized matcher, with optional phrase alternates. Negated phrases do not match.
-- `find_tickets` lists a requester's tickets. Policy says to resolve the requester's open lockout ticket after unlock. `scripts/validate_tasks.py` flags gold ids that tools, user info, and policy cannot discover.
+- Communicate scoring uses the normalized matcher. Matching is per sentence, completed-state wording is required, and negated or not-yet statements do not match. Refusal contractions such as "can't" match "cannot".
+- `find_tickets` lists a requester's tickets. Policy says to resolve the requester's open lockout ticket after unlock. Gold for `ex-identity-004`, `ex-ambiguous-003`, and `ex-multi-001` now includes that ticket update. Discoverability is checked from read-tool outputs.
 - `search_policy` matches query tokens and ranks by overlap.
-- The runner installs an Acme employee help-desk user scaffold instead of tau2's customer-service persona text.
+- The runner replaces tau2's pack persona and installs an Acme employee help-desk scaffold.
 - `mfa_push` is refused unless the task gives the user `complete_mfa_push`.
-- The agent cannot record manager or owner approvals. `decide_approval` requires the verified session user to be the current approver. Otherwise the approver uses `manager_decide`.
+- `decide_approval` always refuses. Approvals are recorded only by `manager_decide`.
 - `get_application` returns every entitlement, with a default flag.
-- The runner exposes task, concurrency, output, and user-model flags, retries 429s on the same request, logs usage and configurable prices, and recovers from empty model replies.
+- The runner exposes `--task-ids`, `--max-concurrency`, `--save-to`, and `--user-model`. Groq models use a free-tier token pace. Other providers pace only on HTTP 429. Usage and prices are logged, and empty replies are recovered.

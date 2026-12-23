@@ -1,147 +1,205 @@
-"""Flag gold-action ids that the agent cannot discover."""
+"""Flag gold-action ids that the agent cannot discover through read tools."""
 
 from __future__ import annotations
 
+import inspect
 import json
 import re
 
-from ex_bench.domain.environment import load_db
+from tau2.data_model.tasks import Task
+
+from ex_bench.domain.environment import get_environment, load_db
 from ex_bench.paths import policy_path, tasks_path
+from ex_bench.replay import apply_initial_state
 
 ID_RE = re.compile(
     r"\b(?:emp|dev|tkt|gr|grp|chn|ent|app|apr|vdi|crm|qte|spd|alt|vul|cls|ver|ord|rpr|loan|lv)_[A-Za-z0-9_]+\b"
 )
 
 
-def _scenario_text(task: dict) -> str:
+def _agent_visible_text(task: dict) -> str:
+    """Text the agent or the user can put in front of the agent.
+
+    task_instructions and unknown_info are simulator-only and are not seeded.
+    """
     scenario = task.get("user_scenario") or {}
     instructions = scenario.get("instructions") or {}
     parts = [
         scenario.get("persona") or "",
         instructions.get("reason_for_call") or "",
         instructions.get("known_info") or "",
-        instructions.get("unknown_info") or "",
-        instructions.get("task_instructions") or "",
         policy_path().read_text(encoding="utf-8"),
     ]
     initial = task.get("initial_state") or {}
-    agent_data = ((initial.get("initialization_data") or {}).get("agent_data") or {})
+    agent_data = (initial.get("initialization_data") or {}).get("agent_data") or {}
     session = agent_data.get("session") or {}
     if session.get("requester_id"):
         parts.append(session["requester_id"])
     return "\n".join(parts)
 
 
-def _initial_ids(db) -> set[str]:
+def _ids_in(value) -> set[str]:
     found: set[str] = set()
-    payload = db.model_dump()
-
-    def walk(value) -> None:
-        if isinstance(value, dict):
-            for key, item in value.items():
-                if isinstance(key, str) and ID_RE.fullmatch(key):
-                    found.add(key)
-                walk(item)
-        elif isinstance(value, list):
-            for item in value:
-                walk(item)
-        elif isinstance(value, str) and ID_RE.fullmatch(value):
-            found.add(value)
-
-    walk(payload)
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if isinstance(key, str):
+                found.update(ID_RE.findall(key))
+            found.update(_ids_in(item))
+    elif isinstance(value, list):
+        for item in value:
+            found.update(_ids_in(item))
+    elif isinstance(value, str):
+        found.update(ID_RE.findall(value))
     return found
 
 
+def _initial_ids(db) -> set[str]:
+    return _ids_in(db.model_dump())
+
+
+def _candidate_kwargs(method, known: set[str], text: str, requester: str | None) -> list[dict]:
+    signature = inspect.signature(method)
+    params = [
+        name
+        for name, param in signature.parameters.items()
+        if name != "self" and param.kind in (param.POSITIONAL_OR_KEYWORD, param.KEYWORD_ONLY)
+    ]
+    if not params:
+        return [{}]
+    kwargs: dict = {}
+    for name in params:
+        if name in {"employee_id", "requester_id", "approver_id"} and requester:
+            kwargs[name] = requester
+        elif name == "email":
+            match = re.search(r"[\w.]+@acme\.example", text)
+            if match:
+                kwargs[name] = match.group(0)
+        elif name == "name":
+            # Names are tried separately by the caller.
+            return []
+        elif name == "query":
+            kwargs[name] = "policy"
+        elif name.endswith("_id"):
+            prefix = {
+                "device_id": "dev_",
+                "ticket_id": "tkt_",
+                "app_id": "app_",
+                "cluster_id": "cls_",
+                "vuln_id": "vul_",
+                "quote_id": "qte_",
+                "record_id": "crm_",
+            }.get(name)
+            choices = sorted(item for item in known if prefix is None or item.startswith(prefix))
+            if not choices and signature.parameters[name].default is not inspect.Parameter.empty:
+                continue
+            if not choices:
+                return []
+            kwargs[name] = choices[0]
+        elif signature.parameters[name].default is inspect.Parameter.empty:
+            return []
+    # Also try every known id for the primary id argument.
+    calls = [kwargs] if kwargs or not params else []
+    id_params = [name for name in params if name.endswith("_id") or name in {"employee_id", "requester_id"}]
+    if id_params:
+        calls = []
+        primary = id_params[0]
+        prefix = {
+            "device_id": "dev_",
+            "ticket_id": "tkt_",
+            "employee_id": "emp_",
+            "requester_id": "emp_",
+            "approver_id": "emp_",
+            "app_id": "app_",
+            "cluster_id": "cls_",
+            "vuln_id": "vul_",
+            "quote_id": "qte_",
+        }.get(primary)
+        for item in sorted(known):
+            if prefix and not item.startswith(prefix):
+                continue
+            call = dict(kwargs)
+            call[primary] = item
+            if primary == "requester_id" or "requester_id" in params:
+                call.setdefault("requester_id", requester or item)
+            calls.append(call)
+    return calls
+
+
 def discoverable_ids(task: dict, db) -> set[str]:
-    """Ids reachable from the scenario, policy, and read tools."""
-    known = set(ID_RE.findall(_scenario_text(task)))
-    text = _scenario_text(task).lower()
+    """Ids returned by read tools, starting from agent-visible text."""
+    text = _agent_visible_text(task)
+    known = set(ID_RE.findall(text))
+    requester = (
+        ((task.get("initial_state") or {}).get("initialization_data") or {})
+        .get("agent_data", {})
+        .get("session", {})
+        .get("requester_id")
+    )
+    env = get_environment(db)
+    apply_initial_state(env, Task.model_validate(task))
+    tools = env.tools
+    names = [
+        "find_employee",
+        "get_employee",
+        "get_manager_chain",
+        "list_groups",
+        "get_application",
+        "list_entitlements",
+        "check_license",
+        "get_device",
+        "find_tickets",
+        "find_group",
+        "find_channel",
+        "list_spare_devices",
+        "list_virtual_desktops",
+        "get_ticket",
+        "list_pending_approvals",
+        "list_mfa_factors",
+        "search_audit_events",
+        "get_device_health",
+        "get_leave_balance",
+        "list_clusters",
+        "get_vulnerability",
+        "get_cluster_status",
+        "get_quote",
+    ]
+    # Only tools that actually exist are called. Removing a tool removes its edges.
+    names = [name for name in names if hasattr(tools, name)]
     changed = True
     while changed:
         changed = False
-
-        def add(value: str | None) -> None:
-            nonlocal changed
-            if value and value not in known:
-                known.add(value)
-                changed = True
-
-        for employee_id in list(known):
-            employee = db.employees.get(employee_id)
-            if employee is None:
+        before = len(known)
+        for name in ("find_group", "find_channel", "get_application"):
+            if not hasattr(tools, name):
                 continue
-            add(employee.manager_id)
-            add(employee.engagement_owner_id)
-            for device_id in employee.device_ids:
-                add(device_id)
-            for group_id in employee.groups:
-                add(group_id)
-            for grant in db.grants.values():
-                if grant.employee_id == employee_id:
-                    add(grant.grant_id)
-            for ticket in db.tickets.values():
-                if ticket.requester_id == employee_id:
-                    add(ticket.ticket_id)
-            for approval in db.approvals.values():
-                if employee_id in approval.chain or approval.requester_id == employee_id:
-                    add(approval.approval_id)
-
-        for device_id in list(known):
-            device = db.devices.get(device_id)
-            if device is not None:
-                add(device.assigned_to)
-
-        for app in db.applications.values():
-            if app.name.lower() in text or app.app_id in known:
-                add(app.app_id)
-                add(app.default_entitlement_id)
-                add(app.owner_id)
-                for entitlement in db.entitlements.values():
-                    if entitlement.app_id == app.app_id:
-                        add(entitlement.entitlement_id)
-
-        for group in db.groups.values():
-            if group.name.lower() in text:
-                add(group.group_id)
-        for channel in db.channels.values():
-            if channel.name.lower() in text:
-                add(channel.channel_id)
-        # Spare devices and virtual desktops are listable.
-        for device in db.devices.values():
-            if device.status == "spare":
-                add(device.device_id)
-        for desktop in db.virtual_desktops.values():
-            add(desktop.desktop_id)
-        requester = ((task.get("initial_state") or {}).get("initialization_data") or {}).get("agent_data", {}).get("session", {}).get("requester_id")
-        for cluster in db.clusters.values():
-            if requester in cluster.allowed_employee_ids:
-                add(cluster.cluster_id)
-        for vuln_id in list(known):
-            vuln = db.vulnerabilities.get(vuln_id)
-            if vuln is not None:
-                add(vuln.duplicate_of)
-                add(vuln.owner_id)
-                add(vuln.asset_id)
-        for record in db.crm_records.values():
-            if record.account_name.lower() in text or record.record_id in known:
-                add(record.record_id)
+            for token in re.findall(r"[A-Za-z][A-Za-z0-9-]{2,}", text):
+                try:
+                    result = getattr(tools, name)(name=token)
+                except Exception:
+                    continue
+                known.update(_ids_in(result))
+        for name in names:
+            method = getattr(tools, name)
+            for kwargs in _candidate_kwargs(method, known, text, requester):
+                try:
+                    result = method(**kwargs)
+                except Exception:
+                    continue
+                known.update(_ids_in(result))
+        if len(known) != before:
+            changed = True
     return known
 
 
 def undiscoverable_gold_ids(task: dict, db, initial_ids: set[str]) -> list[str]:
     known = discoverable_ids(task, db)
     missing = []
-    created: set[str] = set()
     for action in (task.get("evaluation_criteria") or {}).get("actions") or []:
         for value in (action.get("arguments") or {}).values():
             if not isinstance(value, str) or not ID_RE.fullmatch(value):
                 continue
-            if value in initial_ids and value not in known and value not in created:
+            if value in initial_ids and value not in known:
                 missing.append(f"{task['id']} {action['name']} {value}")
-        # Ids returned by earlier gold actions are visible to the agent.
-        name = action.get("name")
-        if name in {"start_verification", "create_ticket", "request_access", "request_virtual_desktop", "request_sso_registration"}:
-            pass
     return missing
 
 

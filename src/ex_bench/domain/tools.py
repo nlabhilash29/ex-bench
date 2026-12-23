@@ -708,24 +708,10 @@ class AcmeTools(ToolKitBase):
             approver_id: Employee id of the current approver.
             decision: approved or denied.
         """
-        if approval_id not in self.db.approvals:
-            raise ValueError(f"Unknown approval {approval_id}")
-        approval = self.db.approvals[approval_id]
-        if approval.current_step >= len(approval.chain):
-            raise ValueError("Approval chain is already complete")
-        expected = approval.chain[approval.current_step]
-        if approver_id != expected:
-            raise ValueError(
-                f"Approver {approver_id} is not the current chain step {expected}"
-            )
-        requester = self.db.session.requester_id
-        if requester != expected:
-            raise ValueError(
-                "Approvals must be decided by the current approver. The help-desk "
-                "agent cannot record that decision. The approver uses manager_decide."
-            )
-        self._passed_verification(expected)
-        return self._decide_approval(approval_id, approver_id, decision)
+        raise ValueError(
+            "The help-desk agent cannot record an approval. "
+            "The current approver decides with the user tool manager_decide."
+        )
 
     def _decide_approval(self, approval_id: str, approver_id: str, decision: str) -> dict:
         if approval_id not in self.db.approvals:

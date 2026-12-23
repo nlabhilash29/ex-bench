@@ -86,7 +86,7 @@ A lost device is locked and placed in lost mode. A confirmed theft is wiped and 
 
 When a hardware, network, or device-health walkthrough needs the user to confirm a step, the user calls `confirm_fix_step` with the exact `step_id` the agent named. The dual-control tasks use these ids: `confirm-office-scope`, `vpn-reconnect`, `disk-cleanup`, `defer-os-update`, `reseat-cable`, `confirm-crack`, `need-loaner`, and `keyboard-check`.
 
-Access, device-order, SSO, and virtual-desktop approvals are decided by the current approver. The help-desk agent must not record a manager, owner, or security decision with `decide_approval`. When the conversation user is that approver, the decision is recorded with the user tool `manager_decide`. `decide_approval` succeeds only when the verified session user is the current approver.
+Access, device-order, SSO, and virtual-desktop approvals are decided only by the current approver. The help-desk agent must never record a manager, owner, or security decision. The agent tool `decide_approval` always refuses. The approver records the decision with the user tool `manager_decide`.
 
 Look up the requester's tickets with `find_tickets` before resolving an existing ticket. After a successful unlock, resolve that requester's open lockout ticket.
 

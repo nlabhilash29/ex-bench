@@ -12,8 +12,8 @@ import time
 from collections import defaultdict, deque
 from pathlib import Path
 
-from ex_bench.communicate import communicate_ok, load_alternates
-from ex_bench.user_persona import guidelines_for
+from ex_bench.communicate import phrase_communicated
+from ex_bench.user_persona import ex_persona, guidelines_for
 
 _lock = threading.Lock()
 _installed = False
@@ -21,7 +21,8 @@ _usage_log: Path | None = None
 _pricing: dict = {}
 _windows: dict[str, deque] = defaultdict(deque)
 _last_tokens: dict[str, int] = defaultdict(lambda: 1500)
-TPM_BUDGET = 7400
+# Groq free-tier tokens per minute. Other providers are paced only on HTTP 429.
+GROQ_TPM_BUDGET = 7400
 
 
 def _empty_reply(message) -> bool:
@@ -35,7 +36,6 @@ def install_live_runtime(
     *,
     usage_log: Path | None = None,
     pricing: dict | None = None,
-    llm_judge: bool = False,
 ) -> None:
     """Install persona, scoring, pacing, usage logging, and empty-reply recovery."""
     global _installed, _usage_log, _pricing
@@ -44,8 +44,7 @@ def install_live_runtime(
     if _installed:
         return
     _install_persona()
-    if not llm_judge:
-        _install_communicate()
+    _install_communicate()
     _install_generate()
     _installed = True
 
@@ -57,6 +56,7 @@ def _install_persona() -> None:
 
     def wrapped(self, *args, **kwargs):
         original(self, *args, **kwargs)
+        self.persona_config = ex_persona()
         if not self.global_guidelines_override:
             self.global_guidelines_override = guidelines_for(self.tools is not None)
 
@@ -86,22 +86,9 @@ def _install_communicate() -> None:
             role = getattr(message, "role", None)
             if role == "assistant" and isinstance(content, str) and content.strip():
                 spoken.append(content)
-        text = " ".join(spoken)
-        # Task id is not passed here. Alternates are applied by phrase across tasks
-        # only when the required phrase is unique; phrase_communicated also uses
-        # the built-in synonym and stem rules, which cover the observed misses.
         checks = []
-        alternates = _alternates_for_phrases(communicate_info)
         for info in communicate_info:
-            met = communicate_ok([info], [text]) or any(
-                communicate_ok([alt], [text]) for alt in alternates.get(info, [])
-            )
-            # communicate_ok already expands built-in matching; alternates are
-            # extra accepted phrasings checked with the same matcher.
-            if not met:
-                from ex_bench.communicate import phrase_communicated
-
-                met = phrase_communicated(info, text, alternates=alternates.get(info, []))
+            met = any(phrase_communicated(info, message) for message in spoken)
             checks.append(
                 CommunicateCheck(
                     info=info,
@@ -116,18 +103,6 @@ def _install_communicate() -> None:
         return checks
 
     CommunicateEvaluator.evaluate_communicate_info = wrapped
-
-
-def _alternates_for_phrases(phrases: list[str]) -> dict[str, list[str]]:
-    merged: dict[str, list[str]] = {}
-    for mapping in load_alternates().values():
-        for phrase, alts in mapping.items():
-            if phrase in phrases:
-                merged.setdefault(phrase, [])
-                for alt in alts:
-                    if alt not in merged[phrase]:
-                        merged[phrase].append(alt)
-    return merged
 
 
 def _install_generate() -> None:
@@ -168,13 +143,9 @@ def _install_generate() -> None:
     def generate_with_fallback(*args, **kwargs):
         reply = original_generate(*args, **kwargs)
         if not _empty_reply(reply):
-            if not (reply.content and str(reply.content).strip()) and reply.tool_calls:
-                reply.content = "Using a tool."
             return reply
         reply = original_generate(*args, **kwargs)
         if not _empty_reply(reply):
-            if not (reply.content and str(reply.content).strip()) and reply.tool_calls:
-                reply.content = "Using a tool."
             return reply
         call_name = kwargs.get("call_name") or ""
         reply.content = (
@@ -192,6 +163,48 @@ def _install_generate() -> None:
     import tau2.user.user_simulator as user_simulator
 
     user_simulator.generate = generate_with_fallback
+
+    # tau2 builds UserMessage before copying tool calls. If the model returns
+    # tool calls and empty content, attach the calls here and do not invent text.
+    def user_turn_keep_tools(self, message, state):
+        from tau2.data_model.message import (
+            MultiToolMessage,
+            ToolMessage,
+            UserMessage,
+        )
+        from tau2.user.user_simulator import generate as user_generate
+
+        if isinstance(message, MultiToolMessage):
+            state.messages.extend(message.tool_messages)
+        elif isinstance(message, ToolMessage):
+            state.messages.append(message)
+        elif message.has_content() or message.is_tool_call():
+            state.messages.append(message)
+        messages = state.system_messages + state.flip_roles()
+        assistant_message = user_generate(
+            model=self.llm,
+            messages=messages,
+            tools=self.tools,
+            call_name="user_simulator_response",
+            **self.llm_args,
+        )
+        tool_calls = None
+        if assistant_message.tool_calls is not None:
+            tool_calls = []
+            for tool_call in assistant_message.tool_calls:
+                tool_calls.append(
+                    tool_call.model_copy(update={"requestor": "user"})
+                )
+        return UserMessage(
+            role="user",
+            content=assistant_message.content,
+            tool_calls=tool_calls,
+            cost=assistant_message.cost,
+            usage=assistant_message.usage,
+            raw_data=assistant_message.raw_data,
+        )
+
+    user_simulator.UserSimulator._generate_next_message = user_turn_keep_tools
     if hasattr(llm_agent, "generate"):
         llm_agent.generate = generate_with_fallback
     import tau2.evaluator.evaluator_communicate as communicate_eval
@@ -200,6 +213,8 @@ def _install_generate() -> None:
 
 
 def _pace(model: str) -> None:
+    if not str(model).startswith("groq/"):
+        return
     while True:
         with _lock:
             now = time.time()
@@ -208,7 +223,7 @@ def _pace(model: str) -> None:
                 window.popleft()
             used = sum(tokens for _, tokens in window)
             estimate = _last_tokens[model]
-            if used + estimate <= TPM_BUDGET or not window:
+            if used + estimate <= GROQ_TPM_BUDGET or not window:
                 window.append((now, estimate))
                 return
             wait = 60 - (now - window[0][0]) + 0.5

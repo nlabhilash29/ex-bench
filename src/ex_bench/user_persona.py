@@ -10,7 +10,7 @@ EX_USER_GUIDELINES = """
 # User Simulation Guidelines
 
 You are playing the role of an Acme employee contacting the internal IT and HR help desk.
-You are not a retail customer. Do not mention orders, purchases, shipping, refunds, or a store.
+Speak as that employee. Do not mention purchases, shipping, refunds, or a store.
 Your name, employee id, and email are only those given in the scenario. Do not adopt a different name.
 
 ## Core Principles
@@ -37,7 +37,7 @@ EX_USER_GUIDELINES_WITH_TOOLS = """
 # User Simulation Guidelines
 
 You are playing the role of an Acme employee contacting the internal IT and HR help desk.
-You are not a retail customer. Do not mention orders, purchases, shipping, refunds, or a store.
+Speak as that employee. Do not mention purchases, shipping, refunds, or a store.
 Your name, employee id, and email are only those given in the scenario. Do not adopt a different name.
 You have tools for actions the agent may ask you to perform, such as approving an MFA push.
 
@@ -60,6 +60,13 @@ You have tools for actions the agent may ask you to perform, such as approving a
 - If you are transferred to another agent, generate the '###TRANSFER###' token. Only do this after the agent has clearly said you are being transferred.
 - If the scenario does not provide enough information to continue, generate the '###OUT-OF-SCOPE###' token.
 """.strip()
+
+
+def ex_persona():
+    """Replace tau2's pack persona so customer and order clauses never render."""
+    from tau2.data_model.persona import PersonaConfig
+
+    return PersonaConfig()
 
 
 def guidelines_for(use_tools: bool) -> str:

@@ -83,7 +83,6 @@ def mock_agent_run(split: str, task_ids: list[str] | None = None) -> dict:
         communicate_ok_flag = communicate_ok(
             list(task.evaluation_criteria.communicate_info or []),
             messages,
-            task_id=task.id,
         )
         reward = 1.0 if db_match and communicate_ok_flag else 0.0
         results.append(
@@ -174,8 +173,6 @@ def live_run(
     task_ids: list[str] | None = None,
     max_concurrency: int | None = None,
     save_to: str | None = None,
-    llm_judge: bool = False,
-    pricing_path: Path = DEFAULT_PRICING,
 ) -> dict:
     agent = resolve_agent(config, agent_name)
     require_keys(config)
@@ -190,9 +187,9 @@ def live_run(
     register_ex_domain()
     save_to = save_to or config.get("save_to", "ex-baseline")
     usage_log = Path(str(save_to) + ".usage.jsonl")
-    pricing = yaml.safe_load(pricing_path.read_text(encoding="utf-8")) if pricing_path.exists() else {}
-    install_live_runtime(usage_log=usage_log, pricing=pricing, llm_judge=llm_judge)
-    scorer = CommunicateScorer.SEMANTIC if llm_judge else CommunicateScorer.SUBSTRING
+    pricing = yaml.safe_load(DEFAULT_PRICING.read_text(encoding="utf-8"))
+    install_live_runtime(usage_log=usage_log, pricing=pricing)
+    scorer = CommunicateScorer.SUBSTRING
     run_config = TextRunConfig(
         domain="ex",
         agent=agent,
@@ -227,7 +224,7 @@ def live_run(
         "prompt_tokens": totals["prompt_tokens"],
         "completion_tokens": totals["completion_tokens"],
         "cost_usd": totals["cost_usd"],
-        "communicate_scorer": "semantic" if llm_judge else "normalized",
+        "communicate_scorer": "normalized",
     }
 
 
@@ -241,17 +238,11 @@ def main() -> None:
     parser.add_argument("--task-ids", default=None, help="Comma-separated task ids")
     parser.add_argument("--max-concurrency", type=int, default=None)
     parser.add_argument("--save-to", default=None)
-    parser.add_argument("--output", default=None, help="Alias for --save-to")
     parser.add_argument("--user-model", default=None)
-    parser.add_argument("--agent-model", default=None)
-    parser.add_argument("--llm-judge", action="store_true")
-    parser.add_argument("--pricing", type=Path, default=DEFAULT_PRICING)
     args = parser.parse_args()
     config = load_config(args.config)
     if args.user_model:
         config.setdefault("user", {})["model"] = args.user_model
-    if args.agent_model:
-        config.setdefault("agent", {})["model"] = args.agent_model
     load_agent_module(args.agent_module)
     task_ids = [item.strip() for item in args.task_ids.split(",") if item.strip()] if args.task_ids else None
     if args.mock_agent:
@@ -259,7 +250,7 @@ def main() -> None:
         return
     if args.dry_run:
         plan = dry_run(config, args.agent, task_ids)
-        plan["communicate_scorer"] = "semantic" if args.llm_judge else "normalized"
+        plan["communicate_scorer"] = "normalized"
         print(json.dumps(plan, indent=2))
         return
     print(
@@ -269,9 +260,7 @@ def main() -> None:
                 args.agent,
                 task_ids=task_ids,
                 max_concurrency=args.max_concurrency,
-                save_to=args.output or args.save_to,
-                llm_judge=args.llm_judge,
-                pricing_path=args.pricing,
+                save_to=args.save_to,
             ),
             indent=2,
         )

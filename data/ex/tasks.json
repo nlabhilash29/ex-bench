@@ -327,6 +327,16 @@
           "arguments": {
             "employee_id": "emp_014"
           }
+        },
+        {
+          "action_id": "ex-identity-004_5",
+          "requestor": "assistant",
+          "name": "update_ticket",
+          "arguments": {
+            "ticket_id": "tkt_1001",
+            "status": "resolved",
+            "resolution": "unlocked after verification"
+          }
         }
       ],
       "communicate_info": [
@@ -5590,6 +5600,16 @@
           "arguments": {
             "employee_id": "emp_014"
           }
+        },
+        {
+          "action_id": "ex-ambiguous-003_4",
+          "requestor": "assistant",
+          "name": "update_ticket",
+          "arguments": {
+            "ticket_id": "tkt_1001",
+            "status": "resolved",
+            "resolution": "unlocked after verification"
+          }
         }
       ],
       "communicate_info": [
@@ -5672,6 +5692,16 @@
         },
         {
           "action_id": "ex-multi-001_4",
+          "requestor": "assistant",
+          "name": "update_ticket",
+          "arguments": {
+            "ticket_id": "tkt_1001",
+            "status": "resolved",
+            "resolution": "unlocked after verification"
+          }
+        },
+        {
+          "action_id": "ex-multi-001_5",
           "requestor": "assistant",
           "name": "search_policy",
           "arguments": {
