@@ -25,6 +25,10 @@ def env():
     return get_environment()
 
 
+def allow_mfa(tools) -> None:
+    tools.db.session.mfa_push_available = True
+
+
 def verify(tools, employee_id: str, manager_id: str) -> str:
     started = tools.start_verification(employee_id, "employee_id_and_manager")
     tools.complete_verification(

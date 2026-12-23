@@ -319,6 +319,7 @@ class SessionState(StrictModel):
     welcome_sent: List[str] = Field(default_factory=list)
     inventory_mismatches: List[str] = Field(default_factory=list)
     requester_id: Optional[str] = None
+    mfa_push_available: bool = False
 
 
 class Counters(StrictModel):

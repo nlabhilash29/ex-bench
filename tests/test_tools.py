@@ -31,6 +31,10 @@ def test_list_groups_and_entitlements(tools):
 def test_get_application_and_license(tools):
     app = tools.get_application(name="Salesforce")
     assert app["sensitivity"] == "tier2"
+    entitlement_ids = {row["entitlement_id"] for row in app["entitlements"]}
+    assert "ent_salesforce_read" in entitlement_ids
+    assert "ent_salesforce_write" in entitlement_ids
+    assert any(row["default"] for row in app["entitlements"])
     license_row = tools.check_license("app_figma")
     assert license_row["seats_used"] == license_row["seats_total"]
     with pytest.raises(ValueError):
@@ -48,6 +52,10 @@ def test_get_device_hides_secret(tools):
 def test_search_policy_and_tickets(tools):
     hits = tools.search_policy("PTO")
     assert hits
+    benefits = tools.search_policy("benefits enrollment deadline")
+    assert any(row["policy_id"] == "pol_benefits" for row in benefits)
+    tickets = tools.find_tickets("emp_014", status="open")
+    assert any(row["ticket_id"] == "tkt_1001" for row in tickets)
     ticket = tools.get_ticket("tkt_1001")
     assert ticket["requester_id"] == "emp_014"
     pending = tools.list_pending_approvals("emp_003")
@@ -112,8 +120,15 @@ def test_approval_grant_and_wrong_approver(tools):
     )
     with pytest.raises(ValueError):
         tools.decide_approval(pending["approval_id"], "emp_014", "approved")
-    tools.decide_approval(pending["approval_id"], "emp_003", "approved")
-    still = tools.decide_approval(pending["approval_id"], "emp_008", "approved")
+    with pytest.raises(ValueError, match="manager_decide"):
+        tools.decide_approval(pending["approval_id"], "emp_003", "approved")
+    from ex_bench.domain.user_tools import AcmeUserTools
+
+    user = AcmeUserTools(tools.db)
+    tools.db.session.requester_id = "emp_003"
+    user.manager_decide(pending["approval_id"], "approved")
+    tools.db.session.requester_id = "emp_008"
+    still = user.manager_decide(pending["approval_id"], "approved")
     assert still["status"] == "approved"
     grant = tools.grant_entitlement(
         "emp_014", "ent_salesforce_read", pending["approval_id"], 30
@@ -280,7 +295,8 @@ def test_sso_vdi_spend_alert_vuln_outage_vip(tools):
     sso = tools.request_sso_registration("Notes Hub", "emp_007")
     assert sso["sso_status"] == "pending_security"
     access = tools.request_access("emp_014", "ent_github_write", "need git", 30)
-    tools.decide_approval(access["approval_id"], "emp_003", "approved")
+    with pytest.raises(ValueError, match="manager_decide"):
+        tools.decide_approval(access["approval_id"], "emp_003", "approved")
     with pytest.raises(ValueError):
         tools.assign_virtual_desktop("vdi_001", "emp_014", 7, access["approval_id"])
     vdi = tools.request_virtual_desktop("emp_014", 7)
@@ -288,6 +304,7 @@ def test_sso_vdi_spend_alert_vuln_outage_vip(tools):
         tools.decide_approval(vdi["approval_id"], "emp_003", "approved")
     from ex_bench.domain.user_tools import AcmeUserTools
 
+    tools.db.session.requester_id = "emp_003"
     AcmeUserTools(tools.db).manager_decide(vdi["approval_id"], "approved")
     desktop = tools.assign_virtual_desktop("vdi_001", "emp_014", 7, vdi["approval_id"])
     assert desktop["status"] == "assigned"

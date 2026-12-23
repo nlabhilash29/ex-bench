@@ -74,6 +74,11 @@ class AcmeUserTools(ToolKitBase):
         if approval.status != "pending":
             raise ValueError(f"Approval {approval_id} is {approval.status}")
         approver_id = approval.chain[approval.current_step]
+        if self.db.session.requester_id != approver_id:
+            raise ValueError(
+                "manager_decide can be called only when the conversation user is "
+                f"the current approver {approver_id}"
+            )
         return AcmeTools(self.db)._decide_approval(approval_id, approver_id, decision)
 
     @is_tool(ToolType.WRITE)

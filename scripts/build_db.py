@@ -413,6 +413,7 @@ def build() -> dict:
             "welcome_sent": [],
             "inventory_mismatches": ["dev_018 enrolled to emp_018 but health is stale_os"],
             "requester_id": None,
+            "mfa_push_available": False,
         },
         "counters": {
             "verification": 0,
