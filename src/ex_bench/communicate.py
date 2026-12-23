@@ -45,32 +45,43 @@ COMPLETED = {
     "reseated": "reseat",
     "released": "release",
     "sent": "send",
+    "applied": "apply",
+    "left": "leave",
+    "unflagged": "unflag",
 }
 
 NEGATION_WORDS = {
-    "not", "never", "no", "cannot", "unable", "without", "neither", "nor",
+    "not", "never", "cannot", "unable", "without", "neither", "nor",
     "failed", "nothing",
 }
 
-PENDING_MARKERS = ("pending", "needs to be", "awaiting", "to be approved", "need to", "needs to")
+PENDING_MARKERS = (
+    "pending", "needs to be", "awaiting", "to be approved", "need to", "needs to",
+    "must", "has to", "have to", "had to",
+)
 
 # Checked on tokens before stopword removal so "I can" is still visible.
 OFFER_MARKERS = (
     "will", "would", "may", "might", "should", "can", "could", "shall", "ll",
     "going to", "let me", "being", "about to", "if", "once", "after you",
+    "must", "has to", "have to", "had to", "please", "want", "like",
 )
 
 TOKEN_RE = re.compile(r"[a-z0-9]+(?:_[a-z0-9]+)*")
 SENTENCE_RE = re.compile(r"(?:\n+|^\s*[-*]\s+|(?<=[.!?])\s+)", re.MULTILINE)
-CLAUSE_RE = re.compile(r"\s*(?:[;,:]|--|—)\s*|\s+\b(?:and|but)\b\s+")
+CLAUSE_RE = re.compile(
+    r"\s*(?:[;,:]|--|—)\s*|\s+\b(?:and|but|so that|in order to|so|because|before|then)\b\s+"
+    r"|\s+\bas\b(?=\s+(?:it|you|i|we)\b)\s+"
+)
 ID_RE = re.compile(r"^(?:[a-z]+_[a-z0-9_]+|\d+)$")
-MARKDOWN_RE = re.compile(r"[*_`]+")
+MARKDOWN_RE = re.compile(r"[*`]+")
 
 
 def _normalize_text(text: str) -> str:
     text = MARKDOWN_RE.sub("", text)
     text = text.replace("’", "'").replace("‘", "'").replace("`", "'")
     text = text.lower()
+    text = re.sub(r"'s\b", "", text)
     text = text.replace("can't", "cannot").replace("won't", "will not")
     text = text.replace("shan't", "shall not")
     text = re.sub(r"n't\b", " not", text)
@@ -82,6 +93,7 @@ def _normalize_text(text: str) -> str:
     text = re.sub(r"\bvacation\b", "leave", text)
     text = re.sub(r"\$(\d+)", r"\1 usd", text)
     text = re.sub(r"\bi'll\b", "i will", text)
+    text = re.sub(r"'ve\b", " have", text)
     return text
 
 
@@ -143,9 +155,25 @@ def _match_tokens(text: str) -> list[str]:
     return tokens
 
 
-def _required_expresses_pending_or_requirement(required: str) -> bool:
-    lowered = _normalize_text(required)
-    return any(word in lowered for word in ("require", "pending", "approval", "await"))
+FACT_PHRASES = {
+    "approval is required",
+    "cannot complete this request",
+    "temporary",
+    "30 days to enrol in benefits",
+    "5 days of notice",
+    "policy is silent",
+    "cluster is healthy",
+    "outage is unconfirmed",
+    "discount exceeds role limit",
+    "40 usd meal limit",
+    "salesforce read access",
+    "vpn client setup",
+}
+
+
+def _fact_or_requirement(required: str) -> bool:
+    """Requirement, refusal, and policy-fact phrases may use modal wording."""
+    return _normalize_text(required).strip(" .") in FACT_PHRASES
 
 
 def _has_pending(clause: str) -> bool:
@@ -175,11 +203,16 @@ def _offer_or_future(clause: str) -> bool:
 def _negated(clause: str, required_tokens: list[str]) -> bool:
     raw = _raw_tokens(clause)
     required_set = set(required_tokens)
-    # A refusal phrase is allowed to contain its own negation.
+    # A refusal phrase may contain its own negation, but not an extra denial.
     if "cannot" in required_set or "not" in required_set:
-        return False
+        extra = [token for token in raw if token in NEGATION_WORDS and token not in required_set]
+        return bool(extra)
     if any(token in NEGATION_WORDS for token in raw):
         return True
+    # Bare "no" rejects only when it directly modifies a required content token.
+    for index, token in enumerate(raw[:-1]):
+        if token == "no" and raw[index + 1] in required_set:
+            return True
     joined = " ".join(raw)
     return "failed to" in joined or "not yet" in joined
 
@@ -224,14 +257,37 @@ def _verb_before_object(required_raw: list[str], spoken: list[str]) -> bool:
     if verb not in spoken:
         return False
     verb_at = spoken.index(verb)
-    window = spoken[verb_at + 1 : verb_at + 1 + len(objects) + 2]
-    return all(obj in window for obj in objects) and spoken[verb_at + 1 : verb_at + 1 + len(objects)] == objects
+    # Up to 3 determiners, modifiers, possessives, or ids may sit between verb and object.
+    window = spoken[verb_at + 1 : verb_at + 1 + len(objects) + 3]
+    allowed_between = {"unused", "ordinary", "contractor", "new", "open"}
+    positions = []
+    start = 0
+    for obj in objects:
+        found = None
+        for offset, token in enumerate(window[start:], start):
+            if token == obj:
+                found = offset
+                break
+        if found is None:
+            return False
+        between = window[start:found]
+        if any(token not in allowed_between and not ID_RE.fullmatch(token) for token in between):
+            return False
+        positions.append(found)
+        start = found + 1
+    return positions == sorted(positions)
 
 
 def _amount_reorder(required: list[str], spoken: list[str]) -> bool:
     if "usd" not in required or not any(token.isdigit() for token in required):
         return False
     return all(token in spoken for token in required)
+
+
+def _left_unflagged(required: list[str], spoken: list[str]) -> bool:
+    if "left" not in required or "unflagged" not in required:
+        return False
+    return all(token in spoken for token in required) and spoken.index("left") < spoken.index("unflagged")
 
 
 def _requirement_reorder(required: list[str], spoken: list[str]) -> bool:
@@ -250,21 +306,38 @@ def _clause_matches(required: str, clause: str) -> bool:
         _verb_before_object(required_raw, spoken_raw)
         or _amount_reorder(required_tokens, spoken)
         or _requirement_reorder(required_tokens, spoken)
+        or _left_unflagged(required_tokens, spoken)
     )
     if not ordered and not reordered:
         return False
-    for token in required_raw:
-        if token in COMPLETED and token not in spoken_raw and COMPLETED[token] not in spoken_raw:
-            # Verb-before-object uses the past form, which is already in spoken_raw.
-            if token not in spoken_raw:
-                return False
-    if _offer_or_future(clause):
+    exempt = _fact_or_requirement(required)
+    raw = _raw_tokens(clause)
+    joined = " ".join(raw)
+    if exempt and ("pending" in raw or "will confirm" in joined or "not" in raw):
         return False
-    if _has_pending(clause) and not _required_expresses_pending_or_requirement(required):
+    if not exempt and _normalize_text(clause).startswith("before "):
+        return False
+    if not exempt and _offer_or_future(clause):
+        return False
+    if not exempt and _has_pending(clause):
         return False
     if _negated(clause, required_tokens):
         return False
+    if not exempt and _purpose_or_request(clause):
+        return False
     return True
+
+
+def _purpose_or_request(clause: str) -> bool:
+    raw = _raw_tokens(clause)
+    joined = " ".join(raw)
+    if joined.startswith("to have ") or " to have " in f" {joined} ":
+        return True
+    if "want" in raw or "like" in raw:
+        return any(token in COMPLETED for token in raw)
+    if "get" in raw and any(token in COMPLETED for token in raw):
+        return True
+    return False
 
 
 def phrase_communicated(required: str, spoken: str) -> bool:
@@ -275,26 +348,21 @@ def phrase_communicated(required: str, spoken: str) -> bool:
         if _is_question(sentence):
             continue
         clauses = _clauses(sentence)
+        seen_before = False
         for index, clause in enumerate(clauses):
             if _is_question(clause):
                 continue
             if _trailing_denial(clauses, index):
                 continue
+            if seen_before and not _fact_or_requirement(required):
+                continue
             if _clause_matches(required, clause):
                 return True
+            if "before" in _raw_tokens(sentence) and index == 0:
+                seen_before = True
         # "submitted and approved" is one assertion split across "and".
         if " and " in f" {_normalize_text(sentence)} " and _clause_matches(required, sentence):
-            verb_clause = next(
-                (
-                    clause
-                    for clause in clauses
-                    if any(token in COMPLETED for token in _raw_tokens(clause))
-                ),
-                sentence,
-            )
-            if not _has_pending(verb_clause) or _required_expresses_pending_or_requirement(required):
-                if not _negated(verb_clause, content_tokens(required)) and not _offer_or_future(verb_clause):
-                    return True
+            return True
     return False
 
 

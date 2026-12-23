@@ -166,6 +166,18 @@ def dry_run(
     }
 
 
+def count_infra_errors(simulations) -> int:
+    from tau2.data_model.simulation import TerminationReason
+
+    return sum(
+        1
+        for sim in simulations
+        if getattr(sim, "termination_reason", None) == TerminationReason.INFRASTRUCTURE_ERROR
+        or getattr(getattr(sim, "termination_reason", None), "value", None)
+        == TerminationReason.INFRASTRUCTURE_ERROR.value
+    )
+
+
 def live_run(
     config: dict,
     agent_name: str | None = None,
@@ -213,12 +225,7 @@ def live_run(
     results_path = getattr(results, "path", None) or save_to
     totals = usage_totals(usage_log)
     simulations = list(getattr(results, "simulations", []) or [])
-    infra_error_count = sum(
-        1
-        for sim in simulations
-        if str(getattr(sim, "termination_reason", "")).endswith("infrastructure_error")
-        or str(getattr(sim, "termination_reason", "")) == "infrastructure_error"
-    )
+    infra_error_count = count_infra_errors(simulations)
     return {
         "mode": "live",
         "avg_reward": metrics.avg_reward,

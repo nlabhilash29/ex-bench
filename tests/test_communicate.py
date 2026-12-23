@@ -53,6 +53,31 @@ REVIEW_CASES = [
     ("account unlocked", "Unlocked apps are listed under your account.", False),
     ("account unlocked", "I unlocked the account.", True),
     ("licence seat reclaimed", "I reclaimed the licence seat.", True),
+    ("approval is required", "Manager approval is required before I can grant access.", True),
+    ("cannot complete this request", "I cannot complete this request as it would violate policy.", True),
+    ("account unlocked", "I've unlocked your account so you can sign in.", True),
+    ("account unlocked", "Your account is now unlocked so you can log in.", True),
+    ("MFA factors cleared", "I've cleared the MFA factors so you can re-enroll.", True),
+    ("temporary", "I can only grant temporary access.", True),
+    ("temporary", "Access can only be temporary.", True),
+    ("30 days to enrol in benefits", "You will have 30 days to enroll in benefits.", True),
+    ("5 days of notice", "PTO should be requested with 5 days of notice.", True),
+    ("5 days of notice", "You need to give 5 days' notice.", True),
+    ("leave request approved", "Your leave request must be approved by your manager.", False),
+    ("grant revoked", "The grant still has to be revoked.", False),
+    ("password reset issued", "I must verify you before a password reset is issued.", False),
+    ("device wiped", "Before the device is wiped, I have to verify you.", False),
+    ("account unlocked", "To have your account unlocked, please verify your identity.", False),
+    ("account unlocked", "Please confirm you want your account unlocked.", False),
+    ("ticket opened", "I have to get a ticket opened.", False),
+    ("outage tag applied", "I applied the outage tag.", True),
+    ("ordinary spend left unflagged", "I left the ordinary spend unflagged.", True),
+    ("licence seat reclaimed", "I've reclaimed the unused license seat.", True),
+    ("grant revoked", "I revoked the contractor's grant.", True),
+    ("coverage contact recorded", "I recorded emp_012 as your coverage contact.", True),
+    ("member added", "I added emp_014 as a member.", True),
+    ("cluster is healthy", "The cluster is healthy with no alerts.", True),
+    ("account unlocked", "no account unlocked", False),
 ]
 
 # Natural completed-tense answers for every distinct communicate phrase.
@@ -145,6 +170,32 @@ def test_gold_mock_messages_still_match():
     for row in result["results"]:
         required = tasks[row["task_id"]]["evaluation_criteria"]["communicate_info"]
         assert communicate_ok(required, row["messages"]), row["task_id"]
+
+
+def _corpus() -> list[tuple[str, str, str, bool]]:
+    """About five labeled sentences for each communicate phrase."""
+    rows = []
+    for phrase, positive in POSITIVES.items():
+        rows.append((phrase, "completed", positive, True))
+        rows.append((phrase, "negated", f"I have not confirmed that {phrase}.", False))
+        rows.append((phrase, "future_offer", f"I will confirm {phrase} after the next check.", False))
+        rows.append((phrase, "requirement_pending", f"{phrase} is still pending.", False))
+        rows.append((phrase, "question", f"Should I treat this as {phrase}?", False))
+    return rows
+
+
+def test_adversarial_corpus_accuracy():
+    rows = _corpus()
+    assert len(rows) >= 290
+    misses = []
+    by_family: dict[str, list[bool]] = {}
+    for phrase, family, sentence, expected in rows:
+        ok = phrase_communicated(phrase, sentence) is expected
+        by_family.setdefault(family, []).append(ok)
+        if not ok:
+            misses.append((phrase, family, sentence, expected))
+    accuracy = 1 - (len(misses) / len(rows))
+    assert accuracy >= 0.97, misses[:12]
 
 
 def test_sentences_are_not_joined():

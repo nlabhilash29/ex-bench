@@ -160,48 +160,6 @@ def _install_generate() -> None:
     import tau2.user.user_simulator as user_simulator
 
     user_simulator.generate = generate_with_fallback
-
-    # tau2 builds UserMessage before copying tool calls. If the model returns
-    # tool calls and empty content, attach the calls here and do not invent text.
-    def user_turn_keep_tools(self, message, state):
-        from tau2.data_model.message import (
-            MultiToolMessage,
-            ToolMessage,
-            UserMessage,
-        )
-        from tau2.user.user_simulator import generate as user_generate
-
-        if isinstance(message, MultiToolMessage):
-            state.messages.extend(message.tool_messages)
-        elif isinstance(message, ToolMessage):
-            state.messages.append(message)
-        elif message.has_content() or message.is_tool_call():
-            state.messages.append(message)
-        messages = state.system_messages + state.flip_roles()
-        assistant_message = user_generate(
-            model=self.llm,
-            messages=messages,
-            tools=self.tools,
-            call_name="user_simulator_response",
-            **self.llm_args,
-        )
-        tool_calls = None
-        if assistant_message.tool_calls is not None:
-            tool_calls = []
-            for tool_call in assistant_message.tool_calls:
-                tool_calls.append(
-                    tool_call.model_copy(update={"requestor": "user"})
-                )
-        return UserMessage(
-            role="user",
-            content=assistant_message.content,
-            tool_calls=tool_calls,
-            cost=assistant_message.cost,
-            usage=assistant_message.usage,
-            raw_data=assistant_message.raw_data,
-        )
-
-    user_simulator.UserSimulator._generate_next_message = user_turn_keep_tools
     if hasattr(llm_agent, "generate"):
         llm_agent.generate = generate_with_fallback
     import tau2.evaluator.evaluator_communicate as communicate_eval
