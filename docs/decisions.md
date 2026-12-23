@@ -51,7 +51,9 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
 ## Other defaults adopted from the design report
 
 - Fresh repo, MIT licence, depend on pinned tau2 rather than forking.
-- 80 tasks, splits 40 / 16 / 24, plus an 8-task dual-control slice.
+- 96 tasks after the Console playbook addendum: 81 backbone and 15 gap-fill.
+- Splits 48 / 18 / 30, plus a 12-task dual-control slice.
+- About 48 agent tools in the design; M1 ships the original 30, the 18 addendum tools, and a few narrow tools needed so SSO, VDI, spend, alerts, vulnerabilities, outages, and VIP priority can change the gold hash.
 - Test split is public because the data is synthetic.
 - Dual-control slice is included.
 - Leaderboard model plan is recorded in the README; paid baselines are M3.

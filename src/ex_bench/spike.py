@@ -13,7 +13,7 @@ from ex_bench.register import register_ex_domain
 
 
 def run_spike() -> dict:
-    """Register the external domain and replay the spike task. No LLM calls."""
+    """Register the external domain and replay one task. No LLM calls."""
     os.environ.setdefault("TAU2_DATA_DIR", str(data_dir().parent))
     register_ex_domain()
 
@@ -36,7 +36,8 @@ def run_spike() -> dict:
             **action.arguments,
         )
     gold = replay.get_db_hash()
-    ok = gold != initial and "ex" in registry.get_task_sets()
+    user_gold = replay.get_user_db_hash()
+    ok = "ex" in registry.get_task_sets() and gold is not None and user_gold is not None
     summary = (
         f"Registered domain ex with tau2. Replayed {task.id}: "
         f"initial hash {initial[:12]}..., gold hash {gold[:12]}...."

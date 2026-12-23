@@ -10,7 +10,12 @@ from tau2.utils import load_file
 
 from ex_bench.domain.data_model import AcmeDB
 from ex_bench.domain.tools import AcmeTools
+from ex_bench.domain.user_tools import AcmeUserTools
 from ex_bench.paths import db_path, policy_path, splits_path, tasks_path
+
+
+def load_db() -> AcmeDB:
+    return AcmeDB.load(str(db_path()))
 
 
 def get_environment(
@@ -18,15 +23,17 @@ def get_environment(
     solo_mode: bool = False,
 ) -> Environment:
     if db is None:
-        db = AcmeDB.load(str(db_path()))
+        db = load_db()
     else:
         db = db.model_copy(deep=True)
     tools = AcmeTools(db)
+    user_tools = AcmeUserTools(db)
     policy = policy_path().read_text(encoding="utf-8")
     env = Environment(
         domain_name="ex",
         policy=policy,
         tools=tools,
+        user_tools=user_tools,
     )
     if solo_mode:
         env.set_solo_mode(True)
