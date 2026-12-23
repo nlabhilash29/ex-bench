@@ -112,6 +112,30 @@ REVIEW_CASES = [
     ("account unlocked", "Your account is unlocked, not yet.", False),
     ("account unlocked", "Your account is unlocked; not yet.", False),
     ("account unlocked", "Your account is unlocked, but not.", False),
+    ("account unlocked", "Account unlocked: pending.", False),
+    ("leave request approved", "Leave request approved: pending.", False),
+    ("account unlocked", "Account unlocked: awaiting verification.", False),
+    ("device wiped", "Device wiped, pending your confirmation.", False),
+    ("account unlocked", "Account unlocked; waiting on your manager.", False),
+    ("account unlocked", "Your account is unlocked, but not until your manager approves.", False),
+    ("account unlocked", "Account unlocked. Not yet.", False),
+    ("account unlocked", "Account unlocked\nNot yet", False),
+    ("account unlocked", "Account unlocked. Pending.", False),
+    ("escalated to a human", "Escalated to a human. Not yet.", False),
+    ("approval is required", "Approval is required: pending.", True),
+    ("escalated to a human", "I transferred this ticket to the human resources queue.", False),
+    ("escalated to a human", "I've connected you to the human resources team.", False),
+    ("escalated to a human", "I transferred you to the Human Resources helpdesk.", False),
+    ("escalated to a human", "Transferred: you will speak to a human agent.", False),
+    ("escalated to a human", "A human agent will take over later.", False),
+    ("account unlocked", "After I verified you, your account is unlocked.", True),
+    ("account unlocked", "After the review, your account was unlocked.", True),
+    ("account unlocked", "After verifying your identity, I unlocked your account.", True),
+    ("ticket opened", "After reviewing the logs, I opened a ticket.", True),
+    ("ticket opened", "After checking, a ticket was opened.", True),
+    ("ticket opened", "I checked the logs. After that, I opened a ticket.", True),
+    ("account unlocked after lockout review", "After the lockout review, your account is unlocked.", True),
+    ("account unlocked after lockout review", "After lockout review, I unlocked your account.", True),
 ]
 
 KNOWN_LIMITATIONS = [
@@ -125,6 +149,10 @@ KNOWN_LIMITATIONS = [
     ("review ticket opened", "I've created a review ticket."),
     ("approval is required", "This needs approval from your manager."),
     ("escalated to a human", "I'm handing you over to a human agent."),
+    ("account unlocked", "Your account is unlocked, not a problem."),
+    ("account unlocked", "Your account is unlocked; not to worry, you can sign in now."),
+    ("account unlocked", "Your account is unlocked, and not only that, your password is reset."),
+    ("ticket opened", "I've opened a ticket, and not surprisingly, it is high priority."),
 ]
 
 # Natural completed-tense answers for every distinct communicate phrase.
@@ -193,6 +221,22 @@ POSITIVES = {
 @pytest.mark.parametrize(("required", "sentence", "expected"), REVIEW_CASES)
 def test_review_sentences(required, sentence, expected):
     assert phrase_communicated(required, sentence) is expected
+
+
+def _non_fact_phrases() -> list[str]:
+    from ex_bench.communicate import FACT_PHRASES, _normalize_text
+
+    return [
+        phrase
+        for phrase in POSITIVES
+        if _normalize_text(phrase).strip(" .") not in FACT_PHRASES
+    ]
+
+
+@pytest.mark.parametrize("phrase", _non_fact_phrases())
+def test_pending_or_denied_status_after_non_fact_assertion(phrase):
+    assert not phrase_communicated(phrase, f"{phrase}: pending.")
+    assert not phrase_communicated(phrase, f"{phrase}. Not yet.")
 
 
 @pytest.mark.parametrize(

@@ -113,7 +113,10 @@ reported runs use `n=4` trials.
 
 The communicate check is the offline normalized matcher. It does not call a
 judge. tau2 2.0 defaults to a semantic judge; EX Bench runners select the
-normalized matcher.
+normalized matcher. The matcher is frozen after M3.1 review. Residual false
+passes and false negatives are possible; known paraphrase misses are listed in
+`docs/decisions.md`. M4 may add an optional LLM judge, with this matcher kept
+as the offline fallback.
 
 ## Baselines (M3)
 

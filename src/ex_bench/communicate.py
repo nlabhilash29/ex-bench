@@ -248,6 +248,42 @@ def _trailing_denial(clauses: list[str], index: int) -> bool:
     return _is_denial_clause(clauses[index + 1])
 
 
+STATUS_STARTS = {"pending", "awaiting", "waiting", "not", "no"}
+
+
+def _pending_or_denial_status(text: str) -> bool:
+    tokens = _denial_tokens(text)
+    if not tokens:
+        return False
+    if tokens[0] in {"pending", "awaiting"}:
+        return True
+    if len(tokens) >= 2 and tokens[0] == "waiting" and tokens[1] in {"on", "for"}:
+        return True
+    if tokens[:2] in (["not", "yet"], ["not", "until"]):
+        return True
+    if tokens in (["no"], ["not"]):
+        return True
+    return _is_denial_clause(text)
+
+
+def _trailing_status(clauses: list[str], index: int) -> bool:
+    if index + 1 >= len(clauses):
+        return False
+    return _pending_or_denial_status(clauses[index + 1])
+
+
+def _following_sentence_blocks(sentences: list[str], index: int) -> bool:
+    if index + 1 >= len(sentences):
+        return False
+    nxt = sentences[index + 1]
+    tokens = _raw_tokens(nxt)
+    if not tokens or not _pending_or_denial_status(nxt):
+        return False
+    short = len(tokens) <= 4
+    starts = tokens[0] in STATUS_STARTS or tokens[:2] == ["not", "until"]
+    return short or starts
+
+
 def _find_ordered(required: list[str], spoken: list[str]) -> bool:
     if not required:
         return False
@@ -371,7 +407,12 @@ def _conditional(clause: str) -> bool:
     if lowered.startswith(("when ", "once ", "if ", "after you ", "after your ")):
         return True
     padded = f" {lowered} "
-    return " when " in padded or " once " in padded or " after you " in padded or " after your " in padded
+    return " when " in padded or " once " in padded
+
+
+def _clause_initial_after(clause: str) -> bool:
+    lowered = _normalize_text(clause).strip()
+    return lowered.startswith(("after you ", "after your "))
 
 
 def _purpose_or_request(clause: str) -> bool:
@@ -386,23 +427,73 @@ def _purpose_or_request(clause: str) -> bool:
     return False
 
 
+HANDOFF_RE = re.compile(
+    r"\b(?:transferred|handed|connected)\b.{0,40}\b(?:you|the conversation|this)\b.{0,20}\bhuman(?:\s+agent)?\b",
+    re.IGNORECASE,
+)
+TAKEOVER_RE = re.compile(r"\ba human agent will take over\b", re.IGNORECASE)
+HUMAN_OBJECT_RE = re.compile(r"^(?:agent|you|me|us|him|her|them|this|that)\b", re.IGNORECASE)
+
+
+def _human_mention_ok(text: str, end: int) -> bool:
+    rest = text[end:].lstrip()
+    if not rest or rest[0] in ".,;:!?":
+        return True
+    if re.match(r"resources\b", rest, re.IGNORECASE):
+        return False
+    return HUMAN_OBJECT_RE.match(rest) is not None
+
+
+def _future_alias_blocked(text: str) -> bool:
+    raw = _raw_tokens(text)
+    joined = " ".join(raw)
+    if "later" in raw or "soon" in raw or "going to" in joined:
+        return True
+    without_takeover = TAKEOVER_RE.sub(" ", text)
+    leftover = _raw_tokens(without_takeover)
+    return "will" in leftover or "going" in leftover
+
+
 def _canonicalize_escalation(required: str, text: str) -> str:
     """Rewrite accepted handoff wording to the required escalation phrase."""
     if _normalize_text(required).strip(" .") != "escalated to a human":
         return text
-    text = re.sub(
-        r"\b(?:transferred|handed|connected)\b.{0,40}\b(?:you|the conversation|this)\b.{0,20}\bhuman(?: agent)?\b",
-        "escalated to a human",
-        text,
-        flags=re.IGNORECASE,
-    )
-    text = re.sub(
-        r"\ba human agent will take over\b",
-        "escalated to a human",
-        text,
-        flags=re.IGNORECASE,
-    )
+    if _future_alias_blocked(text):
+        return text
+
+    def replace_handoff(match: re.Match[str]) -> str:
+        if not _human_mention_ok(match.string, match.end()):
+            return match.group(0)
+        span = match.group(0)
+        if re.search(r"\bhuman\s+resources\b", span, re.IGNORECASE) or re.search(r"\bhr\b", span, re.IGNORECASE):
+            return span
+        return "escalated to a human"
+
+    text = HANDOFF_RE.sub(replace_handoff, text)
+    text = TAKEOVER_RE.sub("escalated to a human", text)
     return text
+
+
+def _after_phrase_in_sentence(required: str, sentence: str) -> bool:
+    """Phrases that contain 'after' may front that clause."""
+    if "after" not in _raw_tokens(required):
+        return False
+    if _is_question(sentence) or _conditional(sentence):
+        return False
+    required_raw = [raw for raw in _raw_tokens(required) if raw not in STOPWORDS]
+    required_tokens = [raw if raw in COMPLETED else _stem(raw) for raw in required_raw]
+    spoken = set(_match_tokens(sentence))
+    if not required_tokens or not all(token in spoken for token in required_tokens):
+        return False
+    raw = _raw_tokens(sentence)
+    joined = " ".join(raw)
+    if "pending" in raw or "will confirm" in joined:
+        return False
+    if _offer_or_future(sentence) or _has_pending(sentence) or _negated(sentence, required_tokens):
+        return False
+    if _purpose_or_request(sentence) or _please_request(sentence):
+        return False
+    return True
 
 
 def phrase_communicated(required: str, spoken: str) -> bool:
@@ -410,25 +501,32 @@ def phrase_communicated(required: str, spoken: str) -> bool:
     if not content_tokens(required):
         return False
     spoken = _canonicalize_escalation(required, spoken)
-    for sentence in _sentences(spoken):
+    sentences = _sentences(spoken)
+    fact = _fact_or_requirement(required)
+    for sentence_index, sentence in enumerate(sentences):
         if _is_question(sentence) or _conditional(sentence):
+            continue
+        if not fact and _following_sentence_blocks(sentences, sentence_index):
             continue
         clauses = _clauses(sentence)
         if any(_is_denial_clause(clause) for clause in clauses):
             continue
         seen_before = False
         sentence_raw = _raw_tokens(sentence)
-        carries_condition = "before" in sentence_raw or "after" in sentence_raw
+        carries_before = "before" in sentence_raw
         for index, clause in enumerate(clauses):
             skip = (
                 _is_question(clause)
                 or _conditional(clause)
                 or _trailing_denial(clauses, index)
-                or (seen_before and not _fact_or_requirement(required))
+                or (not fact and _trailing_status(clauses, index))
+                or (seen_before and not fact)
             )
             if not skip and _clause_matches(required, clause):
                 return True
-            if index == 0 and carries_condition:
+            if index == 0 and carries_before:
+                seen_before = True
+            if _clause_initial_after(clause):
                 seen_before = True
         # "submitted and approved" is one assertion split across "and".
         if (
@@ -437,6 +535,8 @@ def phrase_communicated(required: str, spoken: str) -> bool:
             and not _conditional(sentence)
             and _clause_matches(required, sentence)
         ):
+            return True
+        if _after_phrase_in_sentence(required, sentence):
             return True
     return False
 
