@@ -52,7 +52,7 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
 
 - Fresh repo, MIT licence, depend on pinned tau2 rather than forking.
 - 96 tasks after the Console playbook addendum: 81 backbone and 15 gap-fill.
-- Splits 48 / 18 / 30, plus a 12-task dual-control slice.
+- Splits 48 / 18 / 30, plus a 13-task dual-control slice.
 - About 48 agent tools in the design; M1 ships the original 30, the 18 addendum tools, and a few narrow tools needed so SSO, VDI, spend, alerts, vulnerabilities, outages, and VIP priority can change the gold hash.
 - Test split is public because the data is synthetic.
 - Dual-control slice is included.
@@ -65,7 +65,7 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
 - Each task sets `session.requester_id` from the caller in `known_info`. `complete_verification` rejects a verification for a different employee, except `manager_confirm`.
 - Known limitation: the requester id is seeded from the task, not inferred from a live identity service. A caller who lies about who they are is still a simulator problem, not a directory lookup.
 - The test split has 30 slots and the benchmark has 36 families. Test includes one task from 30 families, including social, identity, onboarding, offboarding, JIT, and HR. The six families left out of test appear in dev.
-- Dual-control split is exactly the 12 tasks whose gold path calls a user tool.
+- Dual-control split is exactly the 13 tasks whose gold path calls a user tool, including `ex-vdi-001`.
 
 ## Scoring: free-text fields
 

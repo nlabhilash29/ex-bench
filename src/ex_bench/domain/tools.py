@@ -633,6 +633,16 @@ class AcmeTools(ToolKitBase):
         if approval_id not in self.db.approvals:
             raise ValueError(f"Unknown approval {approval_id}")
         approval = self.db.approvals[approval_id]
+        if approval.kind == "vdi":
+            raise ValueError(
+                "Virtual desktop approvals must be decided by the user tool manager_decide"
+            )
+        return self._decide_approval(approval_id, approver_id, decision)
+
+    def _decide_approval(self, approval_id: str, approver_id: str, decision: str) -> dict:
+        if approval_id not in self.db.approvals:
+            raise ValueError(f"Unknown approval {approval_id}")
+        approval = self.db.approvals[approval_id]
         if approval.status != "pending":
             raise ValueError(f"Approval {approval_id} is {approval.status}")
         if approval.current_step >= len(approval.chain):
@@ -1579,7 +1589,6 @@ class AcmeTools(ToolKitBase):
         Args:
             detail: Mismatch description.
         """
-        if detail not in self.db.session.inventory_mismatches:
-            self.db.session.inventory_mismatches.append(detail)
+        self.db.session.inventory_mismatches.append(detail)
         return {"recorded": detail}
 

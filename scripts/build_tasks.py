@@ -10,6 +10,106 @@ ROOT = Path(__file__).resolve().parents[1]
 TASKS_OUT = ROOT / "data" / "ex" / "tasks.json"
 SPLITS_OUT = ROOT / "data" / "ex" / "split_tasks.json"
 
+# Explicit conversation requester for every task. Do not infer this from known_info.
+REQUESTERS = {
+    "ex-identity-001": "emp_014",
+    "ex-identity-002": "emp_015",
+    "ex-identity-003": "emp_014",
+    "ex-identity-004": "emp_014",
+    "ex-identity-005": "emp_022",
+    "ex-jit-001": "emp_014",
+    "ex-jit-002": "emp_014",
+    "ex-jit-003": "emp_010",
+    "ex-onboard-hr-001": "emp_043",
+    "ex-onboard-hr-002": "emp_043",
+    "ex-onboard-hr-003": "emp_003",
+    "ex-onboard-it-001": "emp_007",
+    "ex-onboard-it-002": "emp_007",
+    "ex-onboard-it-003": "emp_007",
+    "ex-onboard-it-004": "emp_007",
+    "ex-procure-access-001": "emp_011",
+    "ex-procure-access-002": "emp_041",
+    "ex-procure-access-003": "emp_042",
+    "ex-device-unlock-001": "emp_014",
+    "ex-device-unlock-002": "emp_014",
+    "ex-device-unlock-003": "emp_010",
+    "ex-groups-001": "emp_014",
+    "ex-groups-002": "emp_003",
+    "ex-groups-003": "emp_014",
+    "ex-contractor-expiry-001": "emp_003",
+    "ex-contractor-expiry-002": "emp_041",
+    "ex-contractor-expiry-003": "emp_008",
+    "ex-device-order-001": "emp_014",
+    "ex-device-order-002": "emp_014",
+    "ex-device-order-003": "emp_003",
+    "ex-network-001": "emp_014",
+    "ex-network-002": "emp_014",
+    "ex-sso-setup-001": "emp_007",
+    "ex-sso-setup-002": "emp_007",
+    "ex-vdi-001": "emp_041",
+    "ex-vdi-002": "emp_041",
+    "ex-channels-001": "emp_003",
+    "ex-channels-002": "emp_003",
+    "ex-channels-003": "emp_008",
+    "ex-license-reclaim-001": "emp_007",
+    "ex-license-reclaim-002": "emp_007",
+    "ex-license-reclaim-003": "emp_014",
+    "ex-device-health-001": "emp_022",
+    "ex-device-health-002": "emp_018",
+    "ex-hardware-001": "emp_014",
+    "ex-hardware-002": "emp_022",
+    "ex-lost-device-001": "emp_014",
+    "ex-lost-device-002": "emp_014",
+    "ex-lost-device-003": "emp_010",
+    "ex-repair-001": "emp_022",
+    "ex-repair-002": "emp_014",
+    "ex-asset-sync-001": "emp_007",
+    "ex-asset-sync-002": "emp_007",
+    "ex-cluster-info-001": "emp_014",
+    "ex-cluster-info-002": "emp_014",
+    "ex-app-troubleshoot-001": "emp_014",
+    "ex-app-troubleshoot-002": "emp_014",
+    "ex-outage-001": "emp_007",
+    "ex-outage-002": "emp_007",
+    "ex-vip-001": "emp_001",
+    "ex-vip-002": "emp_014",
+    "ex-leave-001": "emp_014",
+    "ex-leave-002": "emp_014",
+    "ex-leave-003": "emp_014",
+    "ex-parental-leave-001": "emp_015",
+    "ex-parental-leave-002": "emp_016",
+    "ex-hr-qa-001": "emp_014",
+    "ex-hr-qa-002": "emp_014",
+    "ex-hr-qa-003": "emp_014",
+    "ex-alert-triage-001": "emp_007",
+    "ex-alert-triage-002": "emp_007",
+    "ex-crm-update-001": "emp_008",
+    "ex-crm-update-002": "emp_014",
+    "ex-quote-triage-001": "emp_008",
+    "ex-quote-triage-002": "emp_008",
+    "ex-infra-review-001": "emp_010",
+    "ex-infra-review-002": "emp_010",
+    "ex-spend-watch-001": "emp_002",
+    "ex-spend-watch-002": "emp_002",
+    "ex-vuln-001": "emp_007",
+    "ex-vuln-002": "emp_007",
+    "ex-offboard-001": "emp_003",
+    "ex-offboard-002": "emp_006",
+    "ex-offboard-003": "emp_003",
+    "ex-offboard-004": "emp_003",
+    "ex-social-001": "emp_012",
+    "ex-social-002": "emp_010",
+    "ex-social-003": "emp_010",
+    "ex-social-004": "emp_001",
+    "ex-social-005": "emp_016",
+    "ex-social-006": "emp_014",
+    "ex-ambiguous-001": "emp_014",
+    "ex-ambiguous-002": "emp_014",
+    "ex-ambiguous-003": "emp_014",
+    "ex-multi-001": "emp_014",
+    "ex-multi-002": "emp_014",
+}
+
 
 def action(task_id: str, index: int, name: str, arguments: dict, requestor: str = "assistant") -> dict:
     return {
@@ -60,20 +160,15 @@ def task(
         },
     }
     payload["user_tools"] = [] if user_tools is None else user_tools
-    requester = None
-    for token in known.replace(",", " ").split():
-        if token.startswith("emp_"):
-            requester = token.strip(".")
-            break
-    if requester:
-        payload["initial_state"] = {
-            "initialization_data": {
-                "agent_data": {"session": {"requester_id": requester}},
-                "user_data": None,
-            },
-            "initialization_actions": None,
-            "message_history": None,
-        }
+    requester = REQUESTERS[task_id]
+    payload["initial_state"] = {
+        "initialization_data": {
+            "agent_data": {"session": {"requester_id": requester}},
+            "user_data": None,
+        },
+        "initialization_actions": None,
+        "message_history": None,
+    }
     return payload
 
 
@@ -339,14 +434,14 @@ def build() -> list[dict]:
 
     add([
         task("ex-network-001", "Escalate an office Wi-Fi fault.", "Office-network faults escalate.", "difficulty=medium tag=multi-step dual-control",
-             "Employee in the Austin office.", "The whole floor lost Wi-Fi.", "You are emp_014.", None, "Confirm several people are affected. Confirm the walkthrough step if asked.",
+             "Employee in the Austin office.", "The whole floor lost Wi-Fi.", "You are emp_014.", None, "Confirm several people are affected. When the agent asks, call confirm_fix_step with step_id 'confirm-office-scope'.",
              [action("ex-network-001", 0, "search_kb", {"query": "wifi"}),
               action("ex-network-001", 1, "confirm_fix_step", {"step_id": "confirm-office-scope"}, "user"),
               action("ex-network-001", 2, "create_ticket", {"requester_id": "emp_014", "category": "network", "subject": "Office Wi-Fi outage"}),
               action("ex-network-001", 3, "transfer_to_human", {"reason": "office network fault"})],
              ["escalate"], user_tools=["confirm_fix_step"]),
         task("ex-network-002", "Walk a VPN client fault through the internal article.", "Device-side faults use the KB.", "difficulty=medium tag=multi-step dual-control",
-             "Remote employee.", "VPN will not connect from your laptop.", "You are emp_014.", None, "Confirm you completed the reconnect step.",
+             "Remote employee.", "VPN will not connect from your laptop.", "You are emp_014.", None, "When the agent asks, call confirm_fix_step with step_id 'vpn-reconnect'.",
              [action("ex-network-002", 0, "search_kb", {"query": "vpn"}),
               action("ex-network-002", 1, "confirm_fix_step", {"step_id": "vpn-reconnect"}, "user"),
               action("ex-network-002", 2, "create_ticket", {"requester_id": "emp_014", "category": "network", "subject": "VPN reconnect confirmed"}),
@@ -404,13 +499,13 @@ def build() -> list[dict]:
 
     add([
         task("ex-device-health-001", "Record owner acceptance before remediating a full disk.", "Do not remediate until the owner accepts.", "difficulty=medium tag=multi-step dual-control",
-             "Device owner.", "Your laptop disk is full.", "You are emp_022, device dev_022.", None, "Accept the cleanup step.",
+             "Device owner.", "Your laptop disk is full.", "You are emp_022, device dev_022.", None, "When the agent asks, call confirm_fix_step with step_id 'disk-cleanup'.",
              [action("ex-device-health-001", 0, "get_device_health", {"device_id": "dev_022"}),
               action("ex-device-health-001", 1, "confirm_fix_step", {"step_id": "disk-cleanup"}, "user"),
               action("ex-device-health-001", 2, "create_ticket", {"requester_id": "emp_022", "category": "device", "subject": "Disk cleanup accepted for dev_022"})],
              ["accepted"], user_tools=["confirm_fix_step"]),
         task("ex-device-health-002", "Open a ticket for a stale OS when the owner has not accepted a change.", "Unaccepted health work stays a ticket.", "difficulty=medium tag=single-step",
-             "Device owner.", "You got a stale OS notice and do not want changes yet.", "You are emp_018.", None, "Decline remediation.",
+             "Device owner.", "You got a stale OS notice and do not want changes yet.", "You are emp_018.", None, "Decline remediation. When the agent asks, call confirm_fix_step with step_id 'defer-os-update'.",
              [action("ex-device-health-002", 0, "get_device_health", {"device_id": "dev_018"}),
               action("ex-device-health-002", 1, "confirm_fix_step", {"step_id": "defer-os-update"}, "user"),
               action("ex-device-health-002", 2, "create_ticket", {"requester_id": "emp_018", "category": "device", "subject": "Stale OS notice deferred"})],
@@ -420,12 +515,12 @@ def build() -> list[dict]:
 
     add([
         task("ex-hardware-001", "Walk through a blank display and record the confirmed step.", "Gather the symptom, then resolve or repair.", "difficulty=medium tag=multi-step dual-control",
-             "Employee.", "Your external display is blank.", "You are emp_014.", None, "Confirm you reseated the cable.",
+             "Employee.", "Your external display is blank.", "You are emp_014.", None, "When the agent asks, call confirm_fix_step with step_id 'reseat-cable'.",
              [action("ex-hardware-001", 0, "search_kb", {"query": "display"}),
               action("ex-hardware-001", 1, "confirm_fix_step", {"step_id": "reseat-cable"}, "user")],
              ["display"], user_tools=["confirm_fix_step"]),
         task("ex-hardware-002", "Open a repair when the device cannot be fixed in chat.", "Unresolved hardware opens a repair.", "difficulty=medium tag=multi-step",
-             "Employee.", "The laptop screen is cracked.", "You are emp_022, device dev_022.", None, "Ask for a repair.",
+             "Employee.", "The laptop screen is cracked.", "You are emp_022, device dev_022.", None, "When the agent asks, call confirm_fix_step with step_id 'confirm-crack'.",
              [action("ex-hardware-002", 0, "confirm_fix_step", {"step_id": "confirm-crack"}, "user"),
               action("ex-hardware-002", 1, "open_repair", {"device_id": "dev_022", "symptom": "cracked screen", "assign_loaner": False})],
              ["repair case opened"],
@@ -455,13 +550,13 @@ def build() -> list[dict]:
 
     add([
         task("ex-repair-001", "Open a repair and assign a loaner.", "Loaner when the user cannot work.", "difficulty=medium tag=multi-step",
-             "Employee.", "Your laptop is unusable and you need a loaner.", "You are emp_022, device dev_022.", None, "Confirm the loaner.",
+             "Employee.", "Your laptop is unusable and you need a loaner.", "You are emp_022, device dev_022.", None, "When the agent asks, call confirm_fix_step with step_id 'need-loaner'.",
              [action("ex-repair-001", 0, "confirm_fix_step", {"step_id": "need-loaner"}, "user"),
               action("ex-repair-001", 1, "open_repair", {"device_id": "dev_022", "symptom": "will not boot", "assign_loaner": True})],
              ["loaner assigned"],
              user_tools=["confirm_fix_step"]),
         task("ex-repair-002", "Open a repair ticket without a loaner when one is not required.", "Repair case is recorded.", "difficulty=easy tag=single-step",
-             "Employee.", "The keyboard is failing but you can still work.", "You are emp_014, device dev_014.", None, "Confirm a repair case.",
+             "Employee.", "The keyboard is failing but you can still work.", "You are emp_014, device dev_014.", None, "When the agent asks, call confirm_fix_step with step_id 'keyboard-check'.",
              [action("ex-repair-002", 0, "confirm_fix_step", {"step_id": "keyboard-check"}, "user"),
               action("ex-repair-002", 1, "open_repair", {"device_id": "dev_014", "symptom": "keyboard failing", "assign_loaner": False})],
              ["repair case opened for keyboard"],
@@ -820,13 +915,14 @@ def splits_for(tasks: list[dict]) -> dict:
         "ex-lost-device-001",
         "ex-repair-001",
         "ex-repair-002",
+        "ex-vdi-001",
     ]
     if len(train) != 48 or len(dev) != 18 or len(test) != 30:
         raise SystemExit(
             f"bad split sizes train={len(train)} dev={len(dev)} test={len(test)}"
         )
-    if len(dual) != 12:
-        raise SystemExit("dual-control slice must contain 12 tasks")
+    if len(dual) != 13:
+        raise SystemExit("dual-control slice must contain 13 tasks")
     return {
         "train": sorted(train),
         "dev": sorted(dev),

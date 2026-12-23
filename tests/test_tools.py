@@ -284,7 +284,11 @@ def test_sso_vdi_spend_alert_vuln_outage_vip(tools):
     with pytest.raises(ValueError):
         tools.assign_virtual_desktop("vdi_001", "emp_014", 7, access["approval_id"])
     vdi = tools.request_virtual_desktop("emp_014", 7)
-    tools.decide_approval(vdi["approval_id"], "emp_003", "approved")
+    with pytest.raises(ValueError):
+        tools.decide_approval(vdi["approval_id"], "emp_003", "approved")
+    from ex_bench.domain.user_tools import AcmeUserTools
+
+    AcmeUserTools(tools.db).manager_decide(vdi["approval_id"], "approved")
     desktop = tools.assign_virtual_desktop("vdi_001", "emp_014", 7, vdi["approval_id"])
     assert desktop["status"] == "assigned"
     with pytest.raises(ValueError):

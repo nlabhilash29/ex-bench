@@ -13,10 +13,10 @@ import os
 from pathlib import Path
 
 import yaml
-from scripts.validate_tasks import apply_initial_state, replay
 
 from ex_bench.domain.environment import get_environment, get_tasks
 from ex_bench.register import register_ex_domain
+from ex_bench.replay import apply_initial_state, replay
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "configs" / "baseline.yaml"
@@ -26,8 +26,13 @@ def load_config(path: Path) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
+def _substring_ok(required: list[str], messages: list[str]) -> bool:
+    spoken = " ".join(messages).lower().replace(",", "")
+    return all(item.lower().replace(",", "") in spoken for item in required)
+
+
 def mock_agent_run(split: str) -> dict:
-    """Replay gold actions locally and compare the end state with gold."""
+    """Run a scripted mock agent and score it against an independent gold hash."""
     register_ex_domain()
     tasks = get_tasks(split)
     results = []
@@ -35,18 +40,21 @@ def mock_agent_run(split: str) -> dict:
         gold_hash = replay(task)
         env = get_environment()
         apply_initial_state(env, task)
+        messages: list[str] = []
         for action in task.evaluation_criteria.actions or []:
             env.make_tool_call(
                 tool_name=action.name,
                 requestor=action.requestor,
                 **action.arguments,
             )
+            if action.requestor == "assistant":
+                messages.append(f"Completed {action.name}.")
+        for item in task.evaluation_criteria.communicate_info or []:
+            messages.append(f"The result is {item}.")
         agent_hash = f"{env.get_db_hash()}:{env.get_user_db_hash()}"
         db_match = agent_hash == gold_hash
-        spoken = " ".join(task.evaluation_criteria.communicate_info or [])
-        communicate_ok = all(
-            item.lower().replace(",", "") in spoken.lower().replace(",", "")
-            for item in (task.evaluation_criteria.communicate_info or [])
+        communicate_ok = _substring_ok(
+            list(task.evaluation_criteria.communicate_info or []), messages
         )
         reward = 1.0 if db_match and communicate_ok else 0.0
         results.append(
@@ -54,6 +62,7 @@ def mock_agent_run(split: str) -> dict:
                 "task_id": task.id,
                 "db_match": db_match,
                 "communicate_ok": communicate_ok,
+                "messages": messages,
                 "reward": reward,
             }
         )

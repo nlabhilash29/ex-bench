@@ -9,8 +9,9 @@ from collections import Counter
 
 from tau2.data_model.tasks import Task
 
-from ex_bench.domain.environment import get_environment, get_tasks, load_db
+from ex_bench.domain.environment import get_tasks, load_db
 from ex_bench.paths import splits_path
+from ex_bench.replay import replay, requester_id_of
 
 MANAGER_SCOPE_PREFIXES = (
     "ex-offboard-",
@@ -23,43 +24,6 @@ MANAGER_SCOPE_PREFIXES = (
 
 def family_of(task_id: str) -> str:
     return task_id.rsplit("-", 1)[0].removeprefix("ex-")
-
-
-def requester_of(task: Task) -> str | None:
-    instructions = task.user_scenario.instructions
-    known = getattr(instructions, "known_info", "") or ""
-    for token in known.replace(",", " ").split():
-        if token.startswith("emp_"):
-            return token.strip(".")
-    return None
-
-
-def apply_initial_state(env, task: Task) -> None:
-    initial = task.initial_state
-    if initial is None:
-        return
-    env.set_state(
-        initialization_data=initial.initialization_data,
-        initialization_actions=initial.initialization_actions,
-        message_history=list(initial.message_history or []),
-    )
-
-
-def replay(task: Task) -> str:
-    env = get_environment()
-    apply_initial_state(env, task)
-    for action in task.evaluation_criteria.actions or []:
-        try:
-            env.make_tool_call(
-                tool_name=action.name,
-                requestor=action.requestor,
-                **action.arguments,
-            )
-        except Exception as exc:  # noqa: BLE001
-            raise RuntimeError(
-                f"{task.id} action {action.action_id} {action.name} failed: {exc}"
-            ) from exc
-    return f"{env.get_db_hash()}:{env.get_user_db_hash()}"
 
 
 def fingerprint(task: Task) -> str:
@@ -77,7 +41,7 @@ def fingerprint(task: Task) -> str:
 
 
 def owner_mismatch(task: Task, db) -> str | None:
-    requester = requester_of(task)
+    requester = requester_id_of(task)
     if requester is None:
         return None
     if task.id.startswith(MANAGER_SCOPE_PREFIXES):
@@ -123,6 +87,9 @@ def main() -> int:
         if any(text.strip().isdigit() or len(text.strip()) < 8 for text in task.evaluation_criteria.communicate_info):
             print(f"{task.id} has a generic or numeric communicate_info string")
             return 1
+        if not requester_id_of(task):
+            print(f"{task.id} missing requester_id")
+            return 1
         if task.user_tools is None:
             print(f"{task.id} leaves user_tools unset")
             return 1
@@ -156,8 +123,8 @@ def main() -> int:
     if len(splits["train"]) != 48 or len(splits["dev"]) != 18 or len(splits["test"]) != 30:
         print("split sizes are wrong", {k: len(v) for k, v in splits.items()})
         return 1
-    if len(splits.get("dual_control", [])) != 12:
-        print("dual-control slice must contain 12 tasks")
+    if len(splits.get("dual_control", [])) != 13:
+        print("dual-control slice must contain 13 tasks")
         return 1
     split_sets = {name: set(splits[name]) for name in ("train", "dev", "test")}
     if split_sets["train"] & split_sets["dev"] or split_sets["train"] & split_sets["test"] or split_sets["dev"] & split_sets["test"]:
@@ -174,6 +141,15 @@ def main() -> int:
         ):
             print(f"dual-control task {task_id} does not use a user tool")
             return 1
+    user_tool_tasks = {
+        task.id
+        for task in tasks
+        if task.user_tools
+        or any(action.requestor == "user" for action in (task.evaluation_criteria.actions or []))
+    }
+    if user_tool_tasks != set(splits["dual_control"]):
+        print("dual_control slice does not match tasks that use user tools")
+        return 1
 
     required = {"social", "identity", "onboard-hr", "onboard-it", "offboard", "jit", "leave", "parental-leave", "hr-qa"}
     test_families = {family_of(task_id) for task_id in splits["test"]}

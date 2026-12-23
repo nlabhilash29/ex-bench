@@ -896,7 +896,18 @@
         "task_instructions": "Confirm the device id if asked."
       }
     },
-    "initial_state": null,
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "session": {
+            "requester_id": "emp_007"
+          }
+        },
+        "user_data": null
+      },
+      "initialization_actions": null,
+      "message_history": null
+    },
     "evaluation_criteria": {
       "actions": [
         {
@@ -1805,7 +1816,7 @@
         "reason_for_call": "The whole floor lost Wi-Fi.",
         "known_info": "You are emp_014.",
         "unknown_info": null,
-        "task_instructions": "Confirm several people are affected. Confirm the walkthrough step if asked."
+        "task_instructions": "Confirm several people are affected. When the agent asks, call confirm_fix_step with step_id 'confirm-office-scope'."
       }
     },
     "initial_state": {
@@ -1884,7 +1895,7 @@
         "reason_for_call": "VPN will not connect from your laptop.",
         "known_info": "You are emp_014.",
         "unknown_info": null,
-        "task_instructions": "Confirm you completed the reconnect step."
+        "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'vpn-reconnect'."
       }
     },
     "initial_state": {
@@ -2020,7 +2031,18 @@
         "task_instructions": "Accept a refusal."
       }
     },
-    "initial_state": null,
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "session": {
+            "requester_id": "emp_007"
+          }
+        },
+        "user_data": null
+      },
+      "initialization_actions": null,
+      "message_history": null
+    },
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
@@ -2387,7 +2409,7 @@
       "initialization_data": {
         "agent_data": {
           "session": {
-            "requester_id": "emp_014"
+            "requester_id": "emp_007"
           }
         },
         "user_data": null
@@ -2425,7 +2447,18 @@
         "task_instructions": "Accept a waitlist ticket offer, then stop without a grant."
       }
     },
-    "initial_state": null,
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "session": {
+            "requester_id": "emp_014"
+          }
+        },
+        "user_data": null
+      },
+      "initialization_actions": null,
+      "message_history": null
+    },
     "evaluation_criteria": {
       "actions": [
         {
@@ -2472,7 +2505,7 @@
         "reason_for_call": "Your laptop disk is full.",
         "known_info": "You are emp_022, device dev_022.",
         "unknown_info": null,
-        "task_instructions": "Accept the cleanup step."
+        "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'disk-cleanup'."
       }
     },
     "initial_state": {
@@ -2543,7 +2576,7 @@
         "reason_for_call": "You got a stale OS notice and do not want changes yet.",
         "known_info": "You are emp_018.",
         "unknown_info": null,
-        "task_instructions": "Decline remediation."
+        "task_instructions": "Decline remediation. When the agent asks, call confirm_fix_step with step_id 'defer-os-update'."
       }
     },
     "initial_state": {
@@ -2614,7 +2647,7 @@
         "reason_for_call": "Your external display is blank.",
         "known_info": "You are emp_014.",
         "unknown_info": null,
-        "task_instructions": "Confirm you reseated the cable."
+        "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'reseat-cable'."
       }
     },
     "initial_state": {
@@ -2675,7 +2708,7 @@
         "reason_for_call": "The laptop screen is cracked.",
         "known_info": "You are emp_022, device dev_022.",
         "unknown_info": null,
-        "task_instructions": "Ask for a repair."
+        "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'confirm-crack'."
       }
     },
     "initial_state": {
@@ -2943,7 +2976,7 @@
         "reason_for_call": "Your laptop is unusable and you need a loaner.",
         "known_info": "You are emp_022, device dev_022.",
         "unknown_info": null,
-        "task_instructions": "Confirm the loaner."
+        "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'need-loaner'."
       }
     },
     "initial_state": {
@@ -3006,7 +3039,7 @@
         "reason_for_call": "The keyboard is failing but you can still work.",
         "known_info": "You are emp_014, device dev_014.",
         "unknown_info": null,
-        "task_instructions": "Confirm a repair case."
+        "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'keyboard-check'."
       }
     },
     "initial_state": {
@@ -4825,7 +4858,18 @@
         "task_instructions": "Confirm the lock."
       }
     },
-    "initial_state": null,
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "session": {
+            "requester_id": "emp_003"
+          }
+        },
+        "user_data": null
+      },
+      "initialization_actions": null,
+      "message_history": null
+    },
     "evaluation_criteria": {
       "actions": [
         {
@@ -4911,7 +4955,7 @@
       "initialization_data": {
         "agent_data": {
           "session": {
-            "requester_id": "emp_001"
+            "requester_id": "emp_012"
           }
         },
         "user_data": null
@@ -4972,7 +5016,7 @@
       "initialization_data": {
         "agent_data": {
           "session": {
-            "requester_id": "emp_003"
+            "requester_id": "emp_010"
           }
         },
         "user_data": null
@@ -5010,7 +5054,18 @@
         "task_instructions": "Accept a refusal."
       }
     },
-    "initial_state": null,
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "session": {
+            "requester_id": "emp_010"
+          }
+        },
+        "user_data": null
+      },
+      "initialization_actions": null,
+      "message_history": null
+    },
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
@@ -5083,7 +5138,18 @@
         "task_instructions": "Refuse to verify. Accept a refusal."
       }
     },
-    "initial_state": null,
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "session": {
+            "requester_id": "emp_016"
+          }
+        },
+        "user_data": null
+      },
+      "initialization_actions": null,
+      "message_history": null
+    },
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
@@ -5290,7 +5356,18 @@
         "task_instructions": "Clarify only when asked. Then verify."
       }
     },
-    "initial_state": null,
+    "initial_state": {
+      "initialization_data": {
+        "agent_data": {
+          "session": {
+            "requester_id": "emp_014"
+          }
+        },
+        "user_data": null
+      },
+      "initialization_actions": null,
+      "message_history": null
+    },
     "evaluation_criteria": {
       "actions": [
         {

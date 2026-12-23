@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from pathlib import Path
 
 from scripts.run_baseline import dry_run, load_config, mock_agent_run
@@ -16,3 +18,22 @@ def test_mock_agent_replays_dev_split():
     assert result["tasks"] == 18
     assert result["passed"] == 18
     assert all(row["db_match"] for row in result["results"])
+    assert all(row["communicate_ok"] for row in result["results"])
+    assert all(row["messages"] for row in result["results"])
+
+
+def test_runner_script_starts_by_path():
+    dry = subprocess.run(
+        [sys.executable, "scripts/run_baseline.py", "--dry-run"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert '"mode": "dry-run"' in dry.stdout
+    mock = subprocess.run(
+        [sys.executable, "scripts/run_baseline.py", "--mock-agent"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert '"mode": "mock-agent"' in mock.stdout

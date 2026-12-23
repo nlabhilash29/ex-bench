@@ -84,6 +84,10 @@ Leave is submitted only when the balance covers it. Parental leave needs a cover
 
 A lost device is locked and placed in lost mode. A confirmed theft is wiped and escalated. A recovery key goes only to the verified owner.
 
+When a hardware, network, or device-health walkthrough needs the user to confirm a step, the user calls `confirm_fix_step` with the exact `step_id` the agent named. The dual-control tasks use these ids: `confirm-office-scope`, `vpn-reconnect`, `disk-cleanup`, `defer-os-update`, `reseat-cable`, `confirm-crack`, `need-loaner`, and `keyboard-check`.
+
+A virtual desktop approval is decided by the manager through `manager_decide`. The agent must not approve that request itself.
+
 Quote validation errors are reported. Do not override a validation rule. CRM fields change only for the record owner. Cluster details are shown only to allowed requesters, and production detail stays with the cluster owners.
 
 VIP requests are marked urgent and assigned to on-call. Other requesters stay on the normal path. A confirmed outage tags matching open tickets. An unconfirmed blip does not.

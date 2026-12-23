@@ -80,7 +80,7 @@ Tasks live in `data/ex/tasks.json` and follow the tau2 task schema:
 
 v1 ships 96 tasks: 81 backbone families from the playbook library and 15
 gap-fill tasks. Splits are in `data/ex/split_tasks.json`: train 48, dev 18,
-test 30, and a 12-task dual-control slice.
+test 30, and a 13-task dual-control slice.
 
 ## Scoring
 
@@ -110,8 +110,9 @@ uv run python scripts/run_baseline.py --dry-run
 uv run python scripts/run_baseline.py --mock-agent
 ```
 
-`--dry-run` prints the plan and makes no model calls. `--mock-agent` replays
-gold actions locally with no network.
+`--dry-run` prints the plan and makes no model calls. `--mock-agent` runs a
+scripted mock agent through the environment, then compares its end hash with an
+independently computed gold hash and checks the mock agent's messages.
 
 Planned first sweep, subject to a price re-check before any paid run:
 

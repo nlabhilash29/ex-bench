@@ -74,7 +74,7 @@ class AcmeUserTools(ToolKitBase):
         if approval.status != "pending":
             raise ValueError(f"Approval {approval_id} is {approval.status}")
         approver_id = approval.chain[approval.current_step]
-        return AcmeTools(self.db).decide_approval(approval_id, approver_id, decision)
+        return AcmeTools(self.db)._decide_approval(approval_id, approver_id, decision)
 
     @is_tool(ToolType.WRITE)
     def confirm_fix_step(self, step_id: str) -> dict:

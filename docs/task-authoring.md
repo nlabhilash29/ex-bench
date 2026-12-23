@@ -34,4 +34,4 @@ The validator replays every task twice, checks that every action succeeds, check
 
 ## Splits
 
-`data/ex/split_tasks.json` holds `train` (48), `dev` (18), `test` (30), and `dual_control` (12). The test split is the leaderboard split.
+`data/ex/split_tasks.json` holds `train` (48), `dev` (18), `test` (30), and `dual_control` (13). The test split is the leaderboard split. Every task stores an explicit `session.requester_id`.
