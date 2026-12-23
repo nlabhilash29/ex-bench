@@ -6,7 +6,11 @@ import argparse
 import json
 import sys
 
-from ex_bench.register import register_ex_domain
+from ex_bench.tau2_setup import ensure_tau2_data_dir
+
+ensure_tau2_data_dir()
+
+from ex_bench.register import register_ex_domain  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:

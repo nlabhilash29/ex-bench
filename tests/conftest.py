@@ -1,8 +1,12 @@
 import pytest
 
-from ex_bench.domain.environment import get_environment, load_db
-from ex_bench.domain.tools import AcmeTools
-from ex_bench.domain.user_tools import AcmeUserTools
+from ex_bench.tau2_setup import ensure_tau2_data_dir
+
+ensure_tau2_data_dir()
+
+from ex_bench.domain.environment import get_environment, load_db  # noqa: E402
+from ex_bench.domain.tools import AcmeTools  # noqa: E402
+from ex_bench.domain.user_tools import AcmeUserTools  # noqa: E402
 
 
 @pytest.fixture

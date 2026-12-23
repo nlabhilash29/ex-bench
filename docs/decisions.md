@@ -87,4 +87,5 @@ Live Groq baselines showed benchmark defects. The fixes are:
 - `mfa_push` is refused unless the task gives the user `complete_mfa_push`.
 - `decide_approval` always refuses. Approvals are recorded only by `manager_decide`.
 - `get_application` returns every entitlement, with a default flag.
-- The runner exposes `--task-ids`, `--max-concurrency`, `--save-to`, and `--user-model`. Groq models use a free-tier token pace. Other providers pace only on HTTP 429. Usage and prices are logged, and empty replies are recovered.
+- The runner exposes `--task-ids`, `--max-concurrency`, `--save-to`, and `--user-model`. Groq models use a free-tier token pace. Other providers pace only on HTTP 429. Usage and prices are logged. An empty reply is retried once; a second empty reply raises and the simulation is recorded as an infrastructure error. The runner does not invent model text.
+- The communicate matcher is rule-based. It does not judge meaning. It can miss an unusual paraphrase, and a completed-tense sentence that uses the required words in an unexpected sense can still pass. Clause splitting can also separate a phrase that a person would read as one statement. Those limits are accepted so scoring stays offline and deterministic.

@@ -212,9 +212,18 @@ def live_run(
     metrics = compute_metrics(results)
     results_path = getattr(results, "path", None) or save_to
     totals = usage_totals(usage_log)
+    simulations = list(getattr(results, "simulations", []) or [])
+    infra_error_count = sum(
+        1
+        for sim in simulations
+        if str(getattr(sim, "termination_reason", "")).endswith("infrastructure_error")
+        or str(getattr(sim, "termination_reason", "")) == "infrastructure_error"
+    )
     return {
         "mode": "live",
         "avg_reward": metrics.avg_reward,
+        "infra_error_count": infra_error_count,
+        "evaluated_count": len(simulations) - infra_error_count,
         "pass_hat_1": metrics.pass_hat_ks.get(1),
         "pass_hat_2": metrics.pass_hat_ks.get(2),
         "pass_hat_3": metrics.pass_hat_ks.get(3),

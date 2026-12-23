@@ -12,7 +12,7 @@ import time
 from collections import defaultdict, deque
 from pathlib import Path
 
-from ex_bench.communicate import phrase_communicated
+from ex_bench.communicate import communicate_ok
 from ex_bench.user_persona import ex_persona, guidelines_for
 
 _lock = threading.Lock()
@@ -88,7 +88,7 @@ def _install_communicate() -> None:
                 spoken.append(content)
         checks = []
         for info in communicate_info:
-            met = any(phrase_communicated(info, message) for message in spoken)
+            met = communicate_ok([info], spoken)
             checks.append(
                 CommunicateCheck(
                     info=info,
@@ -148,13 +148,10 @@ def _install_generate() -> None:
         if not _empty_reply(reply):
             return reply
         call_name = kwargs.get("call_name") or ""
-        reply.content = (
-            "Please continue."
-            if "user" in call_name
-            else "I need a moment to continue."
+        _log({"event": "empty_reply", "call_name": call_name})
+        raise RuntimeError(
+            f"Empty model reply after one retry ({call_name or 'generate'})"
         )
-        _log({"event": "empty_reply_fallback", "call_name": call_name})
-        return reply
 
     llm_utils.completion = paced_completion
     llm_utils.generate = generate_with_fallback

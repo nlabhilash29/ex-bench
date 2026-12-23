@@ -701,7 +701,9 @@ class AcmeTools(ToolKitBase):
 
     @is_tool(ToolType.WRITE)
     def decide_approval(self, approval_id: str, approver_id: str, decision: str) -> dict:
-        """Record an approval decision from the current chain step.
+        """Refuse approval recording. The agent cannot record approvals.
+
+        Approvals come from the approver through the user tool manager_decide.
 
         Args:
             approval_id: Approval id.

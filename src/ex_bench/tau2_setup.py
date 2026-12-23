@@ -18,25 +18,16 @@ def pack_path(data_root: Path) -> Path:
     return data_root / "tau2" / "multilingual" / "en" / "pack.yaml"
 
 
-def _point_tau2_at(data_root: Path) -> None:
-    """Refresh tau2's cached data directory if tau2 is already imported."""
-    import sys
-
-    for name in ("tau2.utils.utils", "tau2.utils"):
-        module = sys.modules.get(name)
-        if module is not None and hasattr(module, "DATA_DIR"):
-            module.DATA_DIR = data_root
-
-
 def ensure_tau2_data_dir() -> Path:
-    """Set TAU2_DATA_DIR when it is unset or missing the English pack."""
+    """Set TAU2_DATA_DIR when it is unset or missing the English pack.
+
+    Call this before importing tau2. The runner and pytest conftest do that.
+    """
     current = os.environ.get("TAU2_DATA_DIR")
     if current and pack_path(Path(current)).is_file():
-        _point_tau2_at(Path(current))
         return Path(current)
     if pack_path(VENDORED_DATA).is_file():
         os.environ["TAU2_DATA_DIR"] = str(VENDORED_DATA)
-        _point_tau2_at(VENDORED_DATA)
         return VENDORED_DATA
     if current:
         return Path(current)

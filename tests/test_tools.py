@@ -52,6 +52,8 @@ def test_get_device_hides_secret(tools):
 def test_search_policy_and_tickets(tools):
     hits = tools.search_policy("PTO")
     assert hits
+    assert tools.search_policy("expense")
+    assert tools.search_policy("expenses")
     benefits = tools.search_policy("benefits enrollment deadline")
     assert any(row["policy_id"] == "pol_benefits" for row in benefits)
     tickets = tools.find_tickets("emp_014", status="open")
