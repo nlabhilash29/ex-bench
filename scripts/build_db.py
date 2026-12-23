@@ -60,6 +60,8 @@ def build() -> dict:
             dept, manager, title, etype, status = "dept_it", "emp_001", "IT Security Lead", "fte", "active"
         elif i == 8:
             dept, manager, title, etype, status = "dept_sales", "emp_001", "Sales Director", "fte", "active"
+        elif i == 11:
+            dept, manager, title, etype, status = "dept_fin", "emp_002", "Financial Analyst", "fte", "active"
         elif i == 14:
             dept, manager, title, etype, status = "dept_eng", "emp_003", "Software Engineer", "fte", "active"
         elif i == 15:
@@ -108,7 +110,7 @@ def build() -> dict:
                 "dept_exec": "grp_exec",
             }[dept]
         )
-        device_ids = [f"dev_{i:03d}"] if i <= 36 else []
+        device_ids = [f"dev_{i:03d}"] if i <= 32 else []
         employees[eid] = {
             "employee_id": eid,
             "name": f"{first} {last}",
@@ -266,6 +268,15 @@ def build() -> dict:
     devices["dev_032"]["assigned_to"] = "emp_040"
     employees["emp_032"]["device_ids"] = []
     employees["emp_040"]["device_ids"] = ["dev_032"]
+    for eid, gid in (
+        ("emp_002", "grp_payroll_admin"),
+        ("emp_003", "grp_prod_admin"),
+        ("emp_003", "grp_oncall"),
+        ("emp_007", "grp_idp_admin"),
+        ("emp_007", "grp_oncall"),
+    ):
+        if gid not in employees[eid]["groups"]:
+            employees[eid]["groups"].append(gid)
     devices["dev_014"]["hostname"] = "acme-mac-014"
     devices["dev_014"]["platform"] = "macos"
 
@@ -398,10 +409,10 @@ def build() -> dict:
             "failed_verifications": {},
             "password_reset_issued": [],
             "sessions_revoked": [],
-            "device_prompts_read": [],
             "confirmed_fix_steps": [],
             "welcome_sent": [],
             "inventory_mismatches": ["dev_018 enrolled to emp_018 but health is stale_os"],
+            "requester_id": None,
         },
         "counters": {
             "verification": 0,

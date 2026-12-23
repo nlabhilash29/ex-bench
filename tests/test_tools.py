@@ -252,6 +252,9 @@ def test_leave_balance_and_submit(tools):
     assert balance["pto_days"] == 8
     submitted = tools.submit_leave("emp_014", "pto", "2026-05-01", "2026-05-02")
     assert submitted["status"] == "approved"
+    assert tools.get_leave_balance("emp_014")["pto_days"] == 6
+    with pytest.raises(ValueError):
+        tools.submit_leave("emp_014", "pto", "2026-06-01", "2026-06-20")
     with pytest.raises(ValueError):
         tools.submit_leave("emp_014", "parental", "2026-06-01", "2026-08-01")
     parental = tools.submit_leave(
@@ -278,7 +281,11 @@ def test_sso_vdi_spend_alert_vuln_outage_vip(tools):
     assert sso["sso_status"] == "pending_security"
     access = tools.request_access("emp_014", "ent_github_write", "need git", 30)
     tools.decide_approval(access["approval_id"], "emp_003", "approved")
-    desktop = tools.assign_virtual_desktop("vdi_001", "emp_014", 7, access["approval_id"])
+    with pytest.raises(ValueError):
+        tools.assign_virtual_desktop("vdi_001", "emp_014", 7, access["approval_id"])
+    vdi = tools.request_virtual_desktop("emp_014", 7)
+    tools.decide_approval(vdi["approval_id"], "emp_003", "approved")
+    desktop = tools.assign_virtual_desktop("vdi_001", "emp_014", 7, vdi["approval_id"])
     assert desktop["status"] == "assigned"
     with pytest.raises(ValueError):
         tools.assign_virtual_desktop("vdi_002", "emp_014", 7, "apr_2001")

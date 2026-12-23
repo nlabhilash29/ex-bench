@@ -15,3 +15,4 @@ def test_mock_agent_replays_dev_split():
     result = mock_agent_run("dev")
     assert result["tasks"] == 18
     assert result["passed"] == 18
+    assert all(row["db_match"] for row in result["results"])

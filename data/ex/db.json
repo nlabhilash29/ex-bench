@@ -42,7 +42,8 @@
       "mfa_enrolled": true,
       "groups": [
         "grp_all",
-        "grp_fin"
+        "grp_fin",
+        "grp_payroll_admin"
       ],
       "device_ids": [
         "dev_002"
@@ -67,7 +68,9 @@
       "mfa_enrolled": true,
       "groups": [
         "grp_all",
-        "grp_eng"
+        "grp_eng",
+        "grp_prod_admin",
+        "grp_oncall"
       ],
       "device_ids": [
         "dev_003"
@@ -167,7 +170,9 @@
       "mfa_enrolled": true,
       "groups": [
         "grp_all",
-        "grp_it"
+        "grp_it",
+        "grp_idp_admin",
+        "grp_oncall"
       ],
       "device_ids": [
         "dev_007"
@@ -255,9 +260,9 @@
       "employee_id": "emp_011",
       "name": "Jamie Singh",
       "email": "jamie.singh@acme.example",
-      "department_id": "dept_it",
-      "manager_id": "emp_007",
-      "title": "IT Specialist",
+      "department_id": "dept_fin",
+      "manager_id": "emp_002",
+      "title": "Financial Analyst",
       "employment_type": "fte",
       "status": "active",
       "start_date": "2023-06-01",
@@ -267,7 +272,7 @@
       "mfa_enrolled": true,
       "groups": [
         "grp_all",
-        "grp_it"
+        "grp_fin"
       ],
       "device_ids": [
         "dev_011"
@@ -817,9 +822,7 @@
         "grp_all",
         "grp_fin"
       ],
-      "device_ids": [
-        "dev_033"
-      ],
+      "device_ids": [],
       "vip": false,
       "location_policy": "us",
       "engagement_owner_id": null
@@ -842,9 +845,7 @@
         "grp_all",
         "grp_people"
       ],
-      "device_ids": [
-        "dev_034"
-      ],
+      "device_ids": [],
       "vip": false,
       "location_policy": "us",
       "engagement_owner_id": null
@@ -867,9 +868,7 @@
         "grp_all",
         "grp_it"
       ],
-      "device_ids": [
-        "dev_035"
-      ],
+      "device_ids": [],
       "vip": false,
       "location_policy": "uk",
       "engagement_owner_id": null
@@ -892,9 +891,7 @@
         "grp_all",
         "grp_eng"
       ],
-      "device_ids": [
-        "dev_036"
-      ],
+      "device_ids": [],
       "vip": false,
       "location_policy": "us",
       "engagement_owner_id": null
@@ -1326,6 +1323,7 @@
       "members": [
         "emp_002",
         "emp_009",
+        "emp_011",
         "emp_021",
         "emp_027",
         "emp_033",
@@ -1359,7 +1357,6 @@
       "members": [
         "emp_005",
         "emp_007",
-        "emp_011",
         "emp_017",
         "emp_023",
         "emp_029",
@@ -3331,12 +3328,12 @@
     "failed_verifications": {},
     "password_reset_issued": [],
     "sessions_revoked": [],
-    "device_prompts_read": [],
     "confirmed_fix_steps": [],
     "welcome_sent": [],
     "inventory_mismatches": [
       "dev_018 enrolled to emp_018 but health is stale_os"
-    ]
+    ],
+    "requester_id": null
   },
   "counters": {
     "verification": 0,

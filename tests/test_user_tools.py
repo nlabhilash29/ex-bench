@@ -3,6 +3,8 @@ import pytest
 
 def test_complete_mfa_push(tools, user_tools):
     started = tools.start_verification("emp_014", "mfa_push")
+    with pytest.raises(ValueError):
+        tools.complete_verification(started["verification_id"], "approved")
     result = user_tools.complete_mfa_push(started["verification_id"])
     assert result["status"] == "passed"
     with pytest.raises(ValueError):

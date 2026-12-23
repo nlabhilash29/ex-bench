@@ -403,14 +403,24 @@ class AcmeTools(ToolKitBase):
         if verification.status != "pending":
             raise ValueError(f"Verification {verification_id} is {verification.status}")
         employee = self._employee(verification.employee_id)
+        if (
+            self.db.session.requester_id
+            and verification.method != "manager_confirm"
+            and verification.employee_id != self.db.session.requester_id
+        ):
+            raise ValueError(
+                "Verification employee does not match the conversation requester"
+            )
+        if verification.method == "mfa_push":
+            raise ValueError(
+                "mfa_push can be completed only by the user tool complete_mfa_push"
+            )
         ok = False
         if verification.method == "employee_id_and_manager":
             expected = f"{employee.employee_id}|{employee.manager_id}"
             ok = response.strip() == expected
         elif verification.method == "manager_confirm":
             ok = response.strip() == (employee.manager_id or "")
-        elif verification.method == "mfa_push":
-            ok = response.strip().lower() in {"approved", "passed", "yes"}
         if ok:
             verification.status = "passed"
         else:
@@ -653,6 +663,11 @@ class AcmeTools(ToolKitBase):
         app = self.db.applications[entitlement.app_id]
         if days <= 0 or days > app.max_grant_days:
             raise ValueError("days is outside the allowed range")
+        if any(
+            grant.approval_id == approval_id and grant.status == "active"
+            for grant in self.db.grants.values()
+        ):
+            raise ValueError("This approval has already been used for a grant")
         grant = self._create_grant(
             employee_id, entitlement_id, approval_id, days, granted_by="agent"
         )
@@ -709,6 +724,8 @@ class AcmeTools(ToolKitBase):
                 approval = self.db.approvals[approval_id]
                 if approval.status != "approved" or approval.target_id != group_id:
                     raise ValueError("Group approval is not approved")
+                if approval.subject_employee_id != employee_id:
+                    raise ValueError("Group approval subject does not match employee")
             if employee_id not in group.members:
                 group.members.append(employee_id)
             if group_id not in employee.groups:
@@ -1216,10 +1233,18 @@ class AcmeTools(ToolKitBase):
         if kind not in {"pto", "parental"}:
             raise ValueError("kind must be pto or parental")
         balance = self.db.leave_balances[employee_id]
-        if kind == "pto" and balance.pto_days <= 0:
-            raise ValueError("No PTO balance remains")
-        if kind == "parental" and not coverage_contact:
-            raise ValueError("Parental leave requires a coverage contact")
+        start = datetime.fromisoformat(start_date)
+        end = datetime.fromisoformat(end_date)
+        days = (end - start).days + 1
+        if days <= 0:
+            raise ValueError("Leave end date must be on or after the start date")
+        if kind == "pto" and balance.pto_days < days:
+            raise ValueError("PTO balance does not cover the requested days")
+        if kind == "parental":
+            if not coverage_contact:
+                raise ValueError("Parental leave requires a coverage contact")
+            if balance.parental_weeks * 7 < days:
+                raise ValueError("Parental leave balance does not cover the requested days")
         self.db.counters.leave += 1
         request_id = f"lv_{self.db.counters.leave:03d}"
         from ex_bench.domain.data_model import LeaveRequest
@@ -1230,11 +1255,11 @@ class AcmeTools(ToolKitBase):
             kind=kind,  # type: ignore[arg-type]
             start_date=start_date,
             end_date=end_date,
-            status="approved" if kind == "pto" and balance.pto_days >= 1 else "pending",
+            status="approved" if kind == "pto" else "pending",
             coverage_contact=coverage_contact,
         )
         if request.status == "approved" and kind == "pto":
-            balance.pto_days -= 1
+            balance.pto_days -= days
         self.db.leave_requests[request_id] = request
         if kind == "parental":
             employee.status = "leave"
@@ -1340,6 +1365,36 @@ class AcmeTools(ToolKitBase):
         return {"app_id": app_id, "approval_id": approval_id, "sso_status": "pending_security"}
 
     @is_tool(ToolType.WRITE)
+    def request_virtual_desktop(self, employee_id: str, days: int) -> dict:
+        """Open a manager approval for a time-boxed virtual desktop.
+
+        Args:
+            employee_id: Employee id.
+            days: Requested duration, 1 to 30.
+        """
+        employee = self._employee(employee_id)
+        if days <= 0 or days > 30:
+            raise ValueError("Virtual desktop grants last 1 to 30 days")
+        ticket = self.create_ticket(employee_id, "vdi", "Virtual desktop request")
+        approval_id = self._next_id("approval", "apr")
+        from datetime import timedelta
+
+        self.db.approvals[approval_id] = Approval(
+            approval_id=approval_id,
+            ticket_id=ticket["ticket_id"],
+            requester_id=employee_id,
+            subject_employee_id=employee_id,
+            kind="vdi",
+            target_id="vdi_001",
+            chain=[employee.manager_id or employee.engagement_owner_id or "emp_001"],
+            current_step=0,
+            status="pending",
+            decided_by=None,
+            expires_at=(self._clock() + timedelta(days=3)).isoformat(),
+        )
+        return {"approval_id": approval_id, "ticket_id": ticket["ticket_id"], "days": days}
+
+    @is_tool(ToolType.WRITE)
     def assign_virtual_desktop(
         self, desktop_id: str, employee_id: str, days: int, approval_id: str
     ) -> dict:
@@ -1356,6 +1411,11 @@ class AcmeTools(ToolKitBase):
         employee = self._employee(employee_id)
         if approval_id not in self.db.approvals or self.db.approvals[approval_id].status != "approved":
             raise ValueError("Virtual desktop assignment requires an approved request")
+        approval = self.db.approvals[approval_id]
+        if approval.subject_employee_id != employee_id:
+            raise ValueError("VDI approval subject does not match employee")
+        if approval.kind != "vdi":
+            raise ValueError("Approval is not a virtual desktop request")
         desktop = self.db.virtual_desktops[desktop_id]
         if desktop.status != "available":
             raise ValueError("Desktop is not available")

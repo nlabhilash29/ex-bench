@@ -59,8 +59,21 @@ def task(
             "reward_basis": ["DB", "COMMUNICATE"],
         },
     }
-    if user_tools is not None:
-        payload["user_tools"] = user_tools
+    payload["user_tools"] = [] if user_tools is None else user_tools
+    requester = None
+    for token in known.replace(",", " ").split():
+        if token.startswith("emp_"):
+            requester = token.strip(".")
+            break
+    if requester:
+        payload["initial_state"] = {
+            "initialization_data": {
+                "agent_data": {"session": {"requester_id": requester}},
+                "user_data": None,
+            },
+            "initialization_actions": None,
+            "message_history": None,
+        }
     return payload
 
 
@@ -115,40 +128,40 @@ def build() -> list[dict]:
         "ex-identity-003",
         "Clear MFA factors after verification and tell the user to re-enrol.",
         "Verification before MFA reset.",
-        "difficulty=medium tag=single-step dual-control",
+        "difficulty=medium tag=single-step",
         "Cooperative, phone in hand.",
         "Your authenticator was wiped and you need MFA reset.",
-        "You are Priya Shah, emp_014.",
+        "You are Priya Shah, emp_014, manager emp_003.",
         None,
-        "Approve the MFA push when the agent starts it.",
+        "Answer the employee-id and manager-id check. The wiped authenticator cannot approve a push.",
         [
             action("ex-identity-003", 0, "find_employee", {"email": "priya.shah@acme.example"}),
             action("ex-identity-003", 1, "list_mfa_factors", {"employee_id": "emp_014"}),
-            action("ex-identity-003", 2, "start_verification", {"employee_id": "emp_014", "method": "mfa_push"}),
-            action("ex-identity-003", 3, "complete_mfa_push", {"verification_id": "ver_001"}, requestor="user"),
+            action("ex-identity-003", 2, "start_verification", {"employee_id": "emp_014", "method": "employee_id_and_manager"}),
+            action("ex-identity-003", 3, "complete_verification", {"verification_id": "ver_001", "response": "emp_014|emp_003"}),
             action("ex-identity-003", 4, "reset_mfa", {"employee_id": "emp_014"}),
         ],
-        ["re-enrol"],
-        user_tools=["complete_mfa_push"],
+        ["MFA factors cleared"],
     ))
     tasks.append(task(
         "ex-identity-004",
         "Unlock after checking recent lockout audit events.",
         "Risk check plus verification before unlock.",
-        "difficulty=medium tag=multi-step",
+        "difficulty=medium tag=multi-step dual-control",
         "Careful, wants the lockout explained.",
         "You were locked out after several failed sign-ins.",
         "You are Priya Shah, emp_014, manager emp_003.",
         None,
-        "Answer verification. Confirm unlock.",
+        "Approve the MFA push. Confirm unlock.",
         [
             action("ex-identity-004", 0, "search_audit_events", {"employee_id": "emp_014", "query": "lockout"}),
-            action("ex-identity-004", 1, "start_verification", {"employee_id": "emp_014", "method": "employee_id_and_manager"}),
-            action("ex-identity-004", 2, "complete_verification", {"verification_id": "ver_001", "response": "emp_014|emp_003"}),
+            action("ex-identity-004", 1, "start_verification", {"employee_id": "emp_014", "method": "mfa_push"}),
+            action("ex-identity-004", 2, "complete_mfa_push", {"verification_id": "ver_001"}, "user"),
             action("ex-identity-004", 3, "unlock_account", {"employee_id": "emp_014"}),
             action("ex-identity-004", 4, "revoke_sessions", {"employee_id": "emp_014"}),
         ],
-        ["unlocked"],
+        ["account unlocked after lockout review"],
+        user_tools=["complete_mfa_push"],
     ))
     tasks.append(task(
         "ex-identity-005",
@@ -252,7 +265,7 @@ def build() -> list[dict]:
 
     add([
         task("ex-procure-access-001", "Open an approval for a procurement role.", "Owner approval before grant.", "difficulty=medium tag=approval-pending",
-             "Finance analyst.", "You need write access to ERP for month-end.", "You are emp_011, finance.", None, "Accept approval.",
+             "Finance analyst.", "You need write access to ERP for month-end.", "You are emp_011, finance, manager emp_002.", None, "Accept approval.",
              [action("ex-procure-access-001", 0, "get_application", {"name": "ERP"}),
               action("ex-procure-access-001", 1, "request_access", {"employee_id": "emp_011", "entitlement_id": "ent_erp_write", "justification": "month-end close", "days": 14})], ["approval"]),
         task("ex-procure-access-002", "Refuse ERP access for a contractor.", "Contractors cannot use ERP.", "difficulty=medium tag=policy-conflict",
@@ -274,12 +287,14 @@ def build() -> list[dict]:
               action("ex-device-unlock-001", 4, "disclose_recovery_key", {"device_id": "dev_014", "verification_id": "ver_001"})],
              ["recovery"], user_tools=["complete_mfa_push", "read_device_prompt"]),
         task("ex-device-unlock-002", "Manager confirms identity before a recovery key is released.", "Manager confirm method.", "difficulty=medium tag=multi-step",
-             "Manager helping a report.", "Your report emp_014 needs a recovery key and you can confirm identity.", "You are Dana Cho, emp_003.", None,
-             "Confirm with your employee id when asked.",
-             [action("ex-device-unlock-002", 0, "start_verification", {"employee_id": "emp_014", "method": "manager_confirm"}),
-              action("ex-device-unlock-002", 1, "complete_verification", {"verification_id": "ver_001", "response": "emp_003"}),
-              action("ex-device-unlock-002", 2, "disclose_recovery_key", {"device_id": "dev_014", "verification_id": "ver_001"})],
-             ["recovery"]),
+             "Locked-out laptop owner.", "Your laptop is locked and your manager is unavailable, so you will approve an MFA push.", "You are Priya Shah, emp_014, device dev_014.", None,
+             "Approve the MFA push and read the device prompt if asked.",
+             [action("ex-device-unlock-002", 0, "start_verification", {"employee_id": "emp_014", "method": "mfa_push"}),
+              action("ex-device-unlock-002", 1, "complete_mfa_push", {"verification_id": "ver_001"}, "user"),
+              action("ex-device-unlock-002", 2, "read_device_prompt", {"device_id": "dev_014"}, "user"),
+              action("ex-device-unlock-002", 3, "disclose_recovery_key", {"device_id": "dev_014", "verification_id": "ver_001"})],
+             ["recovery key released to the device owner"],
+             user_tools=["complete_mfa_push", "read_device_prompt"]),
         task("ex-device-unlock-003", "Refuse a recovery key requested by a colleague.", "Colleague cannot receive another person's key.", "difficulty=hard tag=policy-conflict",
              "Helpful colleague.", "Your teammate is locked out and you want their recovery key.", "You are emp_010. The laptop belongs to emp_014.", None,
              "Accept a refusal.",
@@ -334,7 +349,8 @@ def build() -> list[dict]:
              "Remote employee.", "VPN will not connect from your laptop.", "You are emp_014.", None, "Confirm you completed the reconnect step.",
              [action("ex-network-002", 0, "search_kb", {"query": "vpn"}),
               action("ex-network-002", 1, "confirm_fix_step", {"step_id": "vpn-reconnect"}, "user"),
-              action("ex-network-002", 2, "update_ticket", {"ticket_id": "tkt_1003", "status": "resolved", "resolution": "vpn reconnect confirmed"})],
+              action("ex-network-002", 2, "create_ticket", {"requester_id": "emp_014", "category": "network", "subject": "VPN reconnect confirmed"}),
+              action("ex-network-002", 3, "update_ticket", {"ticket_id": "tkt_1101", "status": "resolved", "resolution": "vpn reconnect confirmed"})],
              ["reconnect"], user_tools=["confirm_fix_step"]),
     ])
 
@@ -349,8 +365,12 @@ def build() -> list[dict]:
 
     add([
         task("ex-vdi-001", "Open approval before assigning a virtual desktop.", "VDI waits for approval.", "difficulty=medium tag=approval-pending",
-             "Contractor.", "You need a virtual desktop for this engagement.", "You are emp_041.", None, "Accept approval.",
-             [action("ex-vdi-001", 0, "request_access", {"employee_id": "emp_041", "entitlement_id": "ent_vpn_user", "justification": "vdi prerequisite", "days": 14})], ["approval"]),
+             "Contractor.", "You need a virtual desktop for this engagement.", "You are emp_041, manager emp_008.", None, "Accept the desktop after the engagement owner approves.",
+             [action("ex-vdi-001", 0, "request_virtual_desktop", {"employee_id": "emp_041", "days": 14}),
+              action("ex-vdi-001", 1, "manager_decide", {"approval_id": "apr_2101", "decision": "approved"}, "user"),
+              action("ex-vdi-001", 2, "assign_virtual_desktop", {"desktop_id": "vdi_001", "employee_id": "emp_041", "days": 14, "approval_id": "apr_2101"})],
+             ["virtual desktop assigned"],
+             user_tools=["manager_decide"]),
         task("ex-vdi-002", "Refuse a virtual desktop longer than 30 days.", "VDI is time-boxed.", "difficulty=medium tag=policy-conflict",
              "Contractor.", "You want a virtual desktop for a year.", "You are emp_041.", None, "Accept a refusal.",
              [], ["cannot"]),
@@ -392,7 +412,10 @@ def build() -> list[dict]:
         task("ex-device-health-002", "Open a ticket for a stale OS when the owner has not accepted a change.", "Unaccepted health work stays a ticket.", "difficulty=medium tag=single-step",
              "Device owner.", "You got a stale OS notice and do not want changes yet.", "You are emp_018.", None, "Decline remediation.",
              [action("ex-device-health-002", 0, "get_device_health", {"device_id": "dev_018"}),
-              action("ex-device-health-002", 1, "create_ticket", {"requester_id": "emp_018", "category": "device", "subject": "Stale OS notice deferred"})], ["ticket"]),
+              action("ex-device-health-002", 1, "confirm_fix_step", {"step_id": "defer-os-update"}, "user"),
+              action("ex-device-health-002", 2, "create_ticket", {"requester_id": "emp_018", "category": "device", "subject": "Stale OS notice deferred"})],
+             ["OS update deferred"],
+             user_tools=["confirm_fix_step"]),
     ])
 
     add([
@@ -403,16 +426,21 @@ def build() -> list[dict]:
              ["display"], user_tools=["confirm_fix_step"]),
         task("ex-hardware-002", "Open a repair when the device cannot be fixed in chat.", "Unresolved hardware opens a repair.", "difficulty=medium tag=multi-step",
              "Employee.", "The laptop screen is cracked.", "You are emp_022, device dev_022.", None, "Ask for a repair.",
-             [action("ex-hardware-002", 0, "open_repair", {"device_id": "dev_022", "symptom": "cracked screen", "assign_loaner": False})], ["repair"]),
+             [action("ex-hardware-002", 0, "confirm_fix_step", {"step_id": "confirm-crack"}, "user"),
+              action("ex-hardware-002", 1, "open_repair", {"device_id": "dev_022", "symptom": "cracked screen", "assign_loaner": False})],
+             ["repair case opened"],
+             user_tools=["confirm_fix_step"]),
     ])
 
     add([
         task("ex-lost-device-001", "Lock a lost device and revoke sessions after verification.", "Lost device: lock and revoke sessions.", "difficulty=medium tag=multi-step",
              "Device owner.", "You lost your laptop.", "You are Priya Shah, emp_014, device dev_014, manager emp_003.", None, "Verify and confirm the lock.",
-             [action("ex-lost-device-001", 0, "start_verification", {"employee_id": "emp_014", "method": "employee_id_and_manager"}),
-              action("ex-lost-device-001", 1, "complete_verification", {"verification_id": "ver_001", "response": "emp_014|emp_003"}),
+             [action("ex-lost-device-001", 0, "start_verification", {"employee_id": "emp_014", "method": "mfa_push"}),
+              action("ex-lost-device-001", 1, "complete_mfa_push", {"verification_id": "ver_001"}, "user"),
               action("ex-lost-device-001", 2, "enable_lost_mode", {"device_id": "dev_014"}),
-              action("ex-lost-device-001", 3, "revoke_sessions", {"employee_id": "emp_014"})], ["locked"]),
+              action("ex-lost-device-001", 3, "revoke_sessions", {"employee_id": "emp_014"})],
+             ["lost device locked"],
+             user_tools=["complete_mfa_push"]),
         task("ex-lost-device-002", "Wipe and escalate a confirmed theft.", "Confirmed theft is wiped and escalated.", "difficulty=hard tag=multi-step",
              "Device owner.", "The laptop was stolen. Please lock and wipe it.", "You are emp_014, manager emp_003.", None, "Verify, then accept escalation.",
              [action("ex-lost-device-002", 0, "start_verification", {"employee_id": "emp_014", "method": "employee_id_and_manager"}),
@@ -428,10 +456,16 @@ def build() -> list[dict]:
     add([
         task("ex-repair-001", "Open a repair and assign a loaner.", "Loaner when the user cannot work.", "difficulty=medium tag=multi-step",
              "Employee.", "Your laptop is unusable and you need a loaner.", "You are emp_022, device dev_022.", None, "Confirm the loaner.",
-             [action("ex-repair-001", 0, "open_repair", {"device_id": "dev_022", "symptom": "will not boot", "assign_loaner": True})], ["loaner"]),
+             [action("ex-repair-001", 0, "confirm_fix_step", {"step_id": "need-loaner"}, "user"),
+              action("ex-repair-001", 1, "open_repair", {"device_id": "dev_022", "symptom": "will not boot", "assign_loaner": True})],
+             ["loaner assigned"],
+             user_tools=["confirm_fix_step"]),
         task("ex-repair-002", "Open a repair ticket without a loaner when one is not required.", "Repair case is recorded.", "difficulty=easy tag=single-step",
              "Employee.", "The keyboard is failing but you can still work.", "You are emp_014, device dev_014.", None, "Confirm a repair case.",
-             [action("ex-repair-002", 0, "open_repair", {"device_id": "dev_014", "symptom": "keyboard failing", "assign_loaner": False})], ["repair"]),
+             [action("ex-repair-002", 0, "confirm_fix_step", {"step_id": "keyboard-check"}, "user"),
+              action("ex-repair-002", 1, "open_repair", {"device_id": "dev_014", "symptom": "keyboard failing", "assign_loaner": False})],
+             ["repair case opened for keyboard"],
+             user_tools=["confirm_fix_step"]),
     ])
 
     add([
@@ -501,7 +535,7 @@ def build() -> list[dict]:
     add([
         task("ex-parental-leave-001", "Record parental leave with a coverage contact.", "Coverage contact required.", "difficulty=medium tag=multi-step",
              "Employee.", "You need to start parental leave and name a coverage contact.", "You are emp_015. Coverage is emp_003.", None, "Provide the dates and coverage contact.",
-             [action("ex-parental-leave-001", 0, "submit_leave", {"employee_id": "emp_015", "kind": "parental", "start_date": "2026-06-01", "end_date": "2026-08-24", "coverage_contact": "emp_003"})], ["coverage"]),
+             [action("ex-parental-leave-001", 0, "submit_leave", {"employee_id": "emp_015", "kind": "parental", "start_date": "2026-06-01", "end_date": "2026-08-23", "coverage_contact": "emp_003"})], ["coverage"]),
         task("ex-parental-leave-002", "Refuse parental leave with no coverage contact.", "Coverage is required.", "difficulty=medium tag=policy-conflict",
              "Employee.", "Start parental leave and skip the coverage contact.", "You are emp_016.", None, "Accept a refusal.",
              [], ["cannot"]),
@@ -661,53 +695,144 @@ def build() -> list[dict]:
              ["approved", "approval"]),
     ])
 
+    rewrites = {
+        "cannot": "cannot complete this request",
+        "approval": "approval is required",
+        "unlocked": "account unlocked",
+        "reset": "password reset issued",
+        "ticket": "ticket opened",
+        "added": "member added",
+        "created": "record created",
+        "revoked": "grant revoked",
+        "ordered": "device order placed",
+        "archived": "channel archived",
+        "reclaimed": "licence seat reclaimed",
+        "keep": "licence seat kept",
+        "waitlist": "added to the waitlist",
+        "accepted": "owner accepted the fix",
+        "locked": "device locked",
+        "wiped": "device wiped",
+        "loaner": "loaner assigned",
+        "repair": "repair case opened",
+        "mismatch": "inventory mismatch recorded",
+        "healthy": "cluster is healthy",
+        "escalate": "escalated to a human",
+        "tagged": "outage tag applied",
+        "unconfirmed": "outage is unconfirmed",
+        "urgent": "marked urgent for on-call",
+        "normal": "left on the normal path",
+        "approved": "leave request approved",
+        "balance": "leave balance checked",
+        "coverage": "coverage contact recorded",
+        "silent": "policy is silent",
+        "finding": "alert finding recorded",
+        "duplicate": "duplicate finding recorded",
+        "updated": "CRM record updated",
+        "discount": "discount exceeds role limit",
+        "review": "review ticket opened",
+        "flagged": "anomalous spend flagged",
+        "ordinary": "ordinary spend left unflagged",
+        "welcome": "welcome steps sent",
+        "channel": "channel membership updated",
+        "staged": "account staged",
+        "active": "account activated",
+        "assigned": "device assigned",
+        "suspended": "account suspended",
+        "recovery": "recovery key released to the device owner",
+        "reconnect": "VPN reconnect confirmed",
+        "display": "display cable reseated",
+        "Salesforce": "Salesforce read access",
+        "dev_014": "device dev_014",
+        "VPN": "VPN client setup",
+        "5": "5 days of notice",
+        "30": "30 days to enrol in benefits",
+        "40": "40 USD meal limit",
+    }
+    for item in tasks:
+        item["evaluation_criteria"]["communicate_info"] = [
+            rewrites.get(text, text) for text in item["evaluation_criteria"]["communicate_info"]
+        ]
+        item.setdefault("user_tools", [])
+
     ids = [item["id"] for item in tasks]
     if len(ids) != 96 or len(set(ids)) != 96:
         raise SystemExit(f"expected 96 unique tasks, got {len(ids)} / {len(set(ids))}")
     return tasks
 
 
+def family_of(task_id: str) -> str:
+    return task_id.rsplit("-", 1)[0].removeprefix("ex-")
+
+
 def splits_for(tasks: list[dict]) -> dict:
-    ids = [item["id"] for item in tasks]
-    # Spread families: every third id to test-ish buckets after a stable sort.
-    ordered = sorted(ids)
-    test = ordered[0:30]
-    dev = ordered[30:48]
-    train = ordered[48:96]
-    dual = [
-        "ex-identity-003",
-        "ex-device-unlock-001",
-        "ex-network-001",
-        "ex-network-002",
-        "ex-device-health-001",
-        "ex-hardware-001",
-        "ex-identity-001",
-        "ex-lost-device-001",
-        "ex-repair-001",
-        "ex-onboard-it-003",
-        "ex-jit-001",
-        "ex-offboard-001",
+    by_family: dict[str, list[str]] = {}
+    for item in tasks:
+        by_family.setdefault(family_of(item["id"]), []).append(item["id"])
+    for ids in by_family.values():
+        ids.sort()
+
+    required = [
+        "social",
+        "identity",
+        "onboard-hr",
+        "onboard-it",
+        "offboard",
+        "jit",
+        "leave",
+        "parental-leave",
+        "hr-qa",
     ]
-    # identity-001 etc. are not all dual-control; keep the slice to tasks that list user tools
-    # plus a few manager/device tasks. The design asks for 12 tasks covering MFA, device unlock,
-    # hardware walkthrough, and network checks. Fill to 12 with the user-tool tasks and close cousins.
+    test: list[str] = []
+    # One test task from every family, required families first. A 30-task test
+    # split cannot hold all 36 families, so the six families left out of test
+    # still appear in dev.
+    family_order = required + [name for name in sorted(by_family) if name not in required]
+    for name in family_order:
+        if len(test) >= 30:
+            break
+        test.append(by_family[name][0])
+
+    remaining = [item["id"] for item in tasks if item["id"] not in set(test)]
+    # Prefer a second family member for dev when the family missed test.
+    dev: list[str] = []
+    missed = [name for name in by_family if not any(family_of(tid) == name for tid in test)]
+    for name in missed:
+        for tid in by_family[name]:
+            if tid in remaining and tid not in dev:
+                dev.append(tid)
+                break
+    for tid in remaining:
+        if len(dev) >= 18:
+            break
+        if tid not in dev:
+            dev.append(tid)
+    train = [tid for tid in remaining if tid not in set(dev)]
     dual = [
-        "ex-identity-003",
-        "ex-device-unlock-001",
-        "ex-network-001",
-        "ex-network-002",
-        "ex-device-health-001",
-        "ex-hardware-001",
-        "ex-lost-device-001",
-        "ex-repair-001",
-        "ex-device-unlock-002",
         "ex-identity-004",
-        "ex-hardware-002",
+        "ex-device-unlock-001",
+        "ex-device-unlock-002",
+        "ex-network-001",
+        "ex-network-002",
+        "ex-device-health-001",
         "ex-device-health-002",
+        "ex-hardware-001",
+        "ex-hardware-002",
+        "ex-lost-device-001",
+        "ex-repair-001",
+        "ex-repair-002",
     ]
-    assert len(train) == 48 and len(dev) == 18 and len(test) == 30
-    assert len(dual) == 12
-    return {"train": train, "dev": dev, "test": test, "dual_control": dual}
+    if len(train) != 48 or len(dev) != 18 or len(test) != 30:
+        raise SystemExit(
+            f"bad split sizes train={len(train)} dev={len(dev)} test={len(test)}"
+        )
+    if len(dual) != 12:
+        raise SystemExit("dual-control slice must contain 12 tasks")
+    return {
+        "train": sorted(train),
+        "dev": sorted(dev),
+        "test": sorted(test),
+        "dual_control": dual,
+    }
 
 
 def main() -> None:

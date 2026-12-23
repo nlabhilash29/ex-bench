@@ -315,10 +315,10 @@ class SessionState(StrictModel):
     failed_verifications: Dict[str, int]
     password_reset_issued: List[str]
     sessions_revoked: List[str]
-    device_prompts_read: List[str]
     confirmed_fix_steps: List[str] = Field(default_factory=list)
     welcome_sent: List[str] = Field(default_factory=list)
     inventory_mismatches: List[str] = Field(default_factory=list)
+    requester_id: Optional[str] = None
 
 
 class Counters(StrictModel):

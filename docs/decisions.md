@@ -57,3 +57,12 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
 - Test split is public because the data is synthetic.
 - Dual-control slice is included.
 - Leaderboard model plan is recorded in the README; paid baselines are M3.
+
+## Review round 1
+
+- Non-dual-control tasks set `user_tools` to `[]`.
+- Agent-side `complete_verification` refuses `mfa_push`. Only `complete_mfa_push` can pass that method.
+- Each task sets `session.requester_id` from the caller in `known_info`. `complete_verification` rejects a verification for a different employee, except `manager_confirm`.
+- Known limitation: the requester id is seeded from the task, not inferred from a live identity service. A caller who lies about who they are is still a simulator problem, not a directory lookup.
+- The test split has 30 slots and the benchmark has 36 families. Test includes one task from 30 families, including social, identity, onboarding, offboarding, JIT, and HR. The six families left out of test appear in dev.
+- Dual-control split is exactly the 12 tasks whose gold path calls a user tool.

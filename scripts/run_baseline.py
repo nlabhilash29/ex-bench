@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 
 import yaml
+from scripts.validate_tasks import apply_initial_state, replay
 
 from ex_bench.domain.environment import get_environment, get_tasks
 from ex_bench.register import register_ex_domain
@@ -26,37 +27,44 @@ def load_config(path: Path) -> dict:
 
 
 def mock_agent_run(split: str) -> dict:
-    """Replay gold actions locally. No LLM and no network."""
+    """Replay gold actions locally and compare the end state with gold."""
     register_ex_domain()
     tasks = get_tasks(split)
     results = []
     for task in tasks:
+        gold_hash = replay(task)
         env = get_environment()
-        initial = env.get_db_hash()
+        apply_initial_state(env, task)
         for action in task.evaluation_criteria.actions or []:
             env.make_tool_call(
                 tool_name=action.name,
                 requestor=action.requestor,
                 **action.arguments,
             )
-        gold = env.get_db_hash()
+        agent_hash = f"{env.get_db_hash()}:{env.get_user_db_hash()}"
+        db_match = agent_hash == gold_hash
         spoken = " ".join(task.evaluation_criteria.communicate_info or [])
         communicate_ok = all(
             item.lower().replace(",", "") in spoken.lower().replace(",", "")
             for item in (task.evaluation_criteria.communicate_info or [])
         )
+        reward = 1.0 if db_match and communicate_ok else 0.0
         results.append(
             {
                 "task_id": task.id,
-                "db_match": True,
+                "db_match": db_match,
                 "communicate_ok": communicate_ok,
-                "initial_hash": initial,
-                "gold_hash": gold,
-                "reward": 1.0 if communicate_ok else 0.0,
+                "reward": reward,
             }
         )
     passed = sum(1 for row in results if row["reward"] == 1.0)
-    return {"mode": "mock-agent", "split": split, "tasks": len(results), "passed": passed}
+    return {
+        "mode": "mock-agent",
+        "split": split,
+        "tasks": len(results),
+        "passed": passed,
+        "results": results,
+    }
 
 
 def dry_run(config: dict) -> dict:
@@ -68,6 +76,7 @@ def dry_run(config: dict) -> dict:
         "split": config.get("split"),
         "tasks": len(tasks),
         "num_trials": config.get("num_trials"),
+        "max_steps": config.get("max_steps"),
         "agent_model": config["agent"]["model"],
         "user_model": config["user"]["model"],
         "communicate_scorer": config.get("communicate_scorer"),
@@ -78,31 +87,44 @@ def dry_run(config: dict) -> dict:
 
 
 def live_run(config: dict) -> dict:
-    key = os.getenv("GROQ_API_KEY")
-    if not key:
+    if not os.getenv("GROQ_API_KEY"):
         raise SystemExit("GROQ_API_KEY is not set. Refusing to start a paid run.")
-    # LiteLLM reads GROQ_API_KEY from the environment. Do not copy the key into argv.
-    os.environ["GROQ_API_KEY"] = key
     from tau2.data_model.semantic_communication import (
         CommunicateScorer,
         CommunicateScoring,
     )
     from tau2.data_model.simulation import TextRunConfig
+    from tau2.metrics.agent_metrics import compute_metrics
     from tau2.run import run_domain
 
     register_ex_domain()
+    save_to = config.get("save_to", "ex-baseline")
     run_config = TextRunConfig(
         domain="ex",
         agent="llm_agent",
         user="user_simulator",
         llm_agent=config["agent"]["model"],
         llm_user=config["user"]["model"],
+        llm_args_agent={"temperature": config["agent"].get("temperature", 0.0)},
+        llm_args_user={"temperature": config["user"].get("temperature", 0.0)},
         num_trials=config.get("num_trials", 4),
+        max_steps=config.get("max_steps", 40),
         task_split_name=config.get("split"),
+        save_to=save_to,
         communicate_scoring=CommunicateScoring(scorer=CommunicateScorer.SUBSTRING),
     )
     results = run_domain(run_config)
-    return {"mode": "live", "results": str(type(results))}
+    metrics = compute_metrics(results)
+    results_path = getattr(results, "path", None) or save_to
+    return {
+        "mode": "live",
+        "avg_reward": metrics.avg_reward,
+        "pass_hat_1": metrics.pass_hat_ks.get(1),
+        "pass_hat_2": metrics.pass_hat_ks.get(2),
+        "pass_hat_3": metrics.pass_hat_ks.get(3),
+        "pass_hat_4": metrics.pass_hat_ks.get(4),
+        "results_path": str(results_path),
+    }
 
 
 def main() -> None:
@@ -115,12 +137,11 @@ def main() -> None:
     if args.mock_agent:
         print(json.dumps(mock_agent_run(config.get("split", "dev")), indent=2))
         return
-    if args.dry_run or not os.getenv("GROQ_API_KEY"):
-        payload = dry_run(config)
-        if not args.dry_run and not os.getenv("GROQ_API_KEY"):
-            payload["note"] = "GROQ_API_KEY is unset, so this stayed a dry run."
-        print(json.dumps(payload, indent=2))
+    if args.dry_run:
+        print(json.dumps(dry_run(config), indent=2))
         return
+    if not os.getenv("GROQ_API_KEY"):
+        raise SystemExit("GROQ_API_KEY is not set. Refusing to start a paid run.")
     print(json.dumps(live_run(config), indent=2))
 
 
