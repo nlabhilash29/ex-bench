@@ -1,0 +1,15 @@
+# M3 baseline runner config. No secrets belong in this file.
+domain: ex
+split: test
+num_trials: 4
+max_steps: 40
+communicate_scorer: substring
+agent:
+  implementation: llm_agent
+  model: groq/openai/gpt-oss-20b
+  temperature: 0.0
+user:
+  implementation: user_simulator
+  model: groq/openai/gpt-oss-20b
+  temperature: 0.0
+api_key_env: GROQ_API_KEY

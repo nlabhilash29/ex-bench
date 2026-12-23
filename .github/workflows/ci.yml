@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Install package
+        run: uv sync --extra dev
+      - name: Lint
+        run: uv run ruff check src tests scripts
+      - name: Unit tests
+        run: uv run pytest
+        env:
+          # Tests must not call paid APIs. The key is intentionally unset.
+          GROQ_API_KEY: ""
+      - name: Task validation
+        run: uv run python scripts/validate_tasks.py
+        env:
+          GROQ_API_KEY: ""
+      - name: Baseline runner smoke
+        run: |
+          uv run python scripts/run_baseline.py --dry-run
+          uv run python scripts/run_baseline.py --mock-agent
+        env:
+          GROQ_API_KEY: ""

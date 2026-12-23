@@ -1,0 +1,33 @@
+import pytest
+
+from ex_bench.domain.environment import get_environment, load_db
+from ex_bench.domain.tools import AcmeTools
+from ex_bench.domain.user_tools import AcmeUserTools
+
+
+@pytest.fixture
+def db():
+    return load_db()
+
+
+@pytest.fixture
+def tools(db):
+    return AcmeTools(db)
+
+
+@pytest.fixture
+def user_tools(db):
+    return AcmeUserTools(db)
+
+
+@pytest.fixture
+def env():
+    return get_environment()
+
+
+def verify(tools, employee_id: str, manager_id: str) -> str:
+    started = tools.start_verification(employee_id, "employee_id_and_manager")
+    tools.complete_verification(
+        started["verification_id"], f"{employee_id}|{manager_id}"
+    )
+    return started["verification_id"]

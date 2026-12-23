@@ -1,0 +1,3350 @@
+{
+  "clock": "2026-04-06T09:00:00-07:00",
+  "employees": {
+    "emp_001": {
+      "employee_id": "emp_001",
+      "name": "Morgan Lee",
+      "email": "morgan.lee@acme.example",
+      "department_id": "dept_exec",
+      "manager_id": null,
+      "title": "Chief Financial Officer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_exec"
+      ],
+      "device_ids": [
+        "dev_001"
+      ],
+      "vip": true,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_002": {
+      "employee_id": "emp_002",
+      "name": "Riley Ng",
+      "email": "riley.ng@acme.example",
+      "department_id": "dept_fin",
+      "manager_id": "emp_001",
+      "title": "Finance Director",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_fin",
+        "grp_payroll_admin"
+      ],
+      "device_ids": [
+        "dev_002"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_003": {
+      "employee_id": "emp_003",
+      "name": "Dana Cho",
+      "email": "dana.cho@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_001",
+      "title": "Engineering Manager",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng",
+        "grp_prod_admin",
+        "grp_oncall"
+      ],
+      "device_ids": [
+        "dev_003"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_004": {
+      "employee_id": "emp_004",
+      "name": "Nia Shah",
+      "email": "nia.shah@acme.example",
+      "department_id": "dept_people",
+      "manager_id": "emp_006",
+      "title": "People Coordinator",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_people"
+      ],
+      "device_ids": [
+        "dev_004"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_005": {
+      "employee_id": "emp_005",
+      "name": "Alex Patel",
+      "email": "alex.patel@acme.example",
+      "department_id": "dept_it",
+      "manager_id": "emp_007",
+      "title": "IT Specialist",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_it"
+      ],
+      "device_ids": [
+        "dev_005"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_006": {
+      "employee_id": "emp_006",
+      "name": "Sam Brooks",
+      "email": "sam.brooks@acme.example",
+      "department_id": "dept_people",
+      "manager_id": "emp_001",
+      "title": "People Partner",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_people"
+      ],
+      "device_ids": [
+        "dev_006"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_007": {
+      "employee_id": "emp_007",
+      "name": "Jordan Hale",
+      "email": "jordan.hale@acme.example",
+      "department_id": "dept_it",
+      "manager_id": "emp_001",
+      "title": "IT Security Lead",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_it",
+        "grp_idp_admin",
+        "grp_oncall"
+      ],
+      "device_ids": [
+        "dev_007"
+      ],
+      "vip": false,
+      "location_policy": "uk",
+      "engagement_owner_id": null
+    },
+    "emp_008": {
+      "employee_id": "emp_008",
+      "name": "Casey Nguyen",
+      "email": "casey.nguyen@acme.example",
+      "department_id": "dept_sales",
+      "manager_id": "emp_001",
+      "title": "Sales Director",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_sales"
+      ],
+      "device_ids": [
+        "dev_008"
+      ],
+      "vip": true,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_009": {
+      "employee_id": "emp_009",
+      "name": "Quinn Okoye",
+      "email": "quinn.okoye@acme.example",
+      "department_id": "dept_fin",
+      "manager_id": "emp_002",
+      "title": "Financial Analyst",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_fin"
+      ],
+      "device_ids": [
+        "dev_009"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_010": {
+      "employee_id": "emp_010",
+      "name": "Avery Berg",
+      "email": "avery.berg@acme.example",
+      "department_id": "dept_people",
+      "manager_id": "emp_006",
+      "title": "People Coordinator",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_people"
+      ],
+      "device_ids": [
+        "dev_010"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_011": {
+      "employee_id": "emp_011",
+      "name": "Jamie Singh",
+      "email": "jamie.singh@acme.example",
+      "department_id": "dept_fin",
+      "manager_id": "emp_002",
+      "title": "Financial Analyst",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_fin"
+      ],
+      "device_ids": [
+        "dev_011"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_012": {
+      "employee_id": "emp_012",
+      "name": "Taylor Ibarra",
+      "email": "taylor.ibarra@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_012"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_013": {
+      "employee_id": "emp_013",
+      "name": "Reese Costa",
+      "email": "reese.costa@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_013"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_014": {
+      "employee_id": "emp_014",
+      "name": "Priya Shah",
+      "email": "priya.shah@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2024-02-12",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "locked",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_014"
+      ],
+      "vip": false,
+      "location_policy": "uk",
+      "engagement_owner_id": null
+    },
+    "emp_015": {
+      "employee_id": "emp_015",
+      "name": "Drew Adler",
+      "email": "drew.adler@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "locked",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_015"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_016": {
+      "employee_id": "emp_016",
+      "name": "Harper Quinn",
+      "email": "harper.quinn@acme.example",
+      "department_id": "dept_people",
+      "manager_id": "emp_006",
+      "title": "People Coordinator",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": false,
+      "groups": [
+        "grp_all",
+        "grp_people"
+      ],
+      "device_ids": [
+        "dev_016"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_017": {
+      "employee_id": "emp_017",
+      "name": "Rowan Sato",
+      "email": "rowan.sato@acme.example",
+      "department_id": "dept_it",
+      "manager_id": "emp_007",
+      "title": "IT Specialist",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_it"
+      ],
+      "device_ids": [
+        "dev_017"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_018": {
+      "employee_id": "emp_018",
+      "name": "Skyler Khan",
+      "email": "skyler.khan@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_018"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_019": {
+      "employee_id": "emp_019",
+      "name": "Parker Meyer",
+      "email": "parker.meyer@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_019"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_020": {
+      "employee_id": "emp_020",
+      "name": "Finley Diaz",
+      "email": "finley.diaz@acme.example",
+      "department_id": "dept_sales",
+      "manager_id": "emp_008",
+      "title": "Account Executive",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_sales"
+      ],
+      "device_ids": [
+        "dev_020"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_021": {
+      "employee_id": "emp_021",
+      "name": "Hayden Walsh",
+      "email": "hayden.walsh@acme.example",
+      "department_id": "dept_fin",
+      "manager_id": "emp_002",
+      "title": "Financial Analyst",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_fin"
+      ],
+      "device_ids": [
+        "dev_021"
+      ],
+      "vip": false,
+      "location_policy": "uk",
+      "engagement_owner_id": null
+    },
+    "emp_022": {
+      "employee_id": "emp_022",
+      "name": "Emerson Frost",
+      "email": "emerson.frost@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "locked",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_022"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_023": {
+      "employee_id": "emp_023",
+      "name": "Kai Nakamura",
+      "email": "kai.nakamura@acme.example",
+      "department_id": "dept_it",
+      "manager_id": "emp_007",
+      "title": "IT Specialist",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_it"
+      ],
+      "device_ids": [
+        "dev_023"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_024": {
+      "employee_id": "emp_024",
+      "name": "Noah Owens",
+      "email": "noah.owens@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_024"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_025": {
+      "employee_id": "emp_025",
+      "name": "Lumen Perez",
+      "email": "lumen.perez@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_025"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_026": {
+      "employee_id": "emp_026",
+      "name": "Sable Grant",
+      "email": "sable.grant@acme.example",
+      "department_id": "dept_sales",
+      "manager_id": "emp_008",
+      "title": "Account Executive",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_sales"
+      ],
+      "device_ids": [
+        "dev_026"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_027": {
+      "employee_id": "emp_027",
+      "name": "Marlow Holt",
+      "email": "marlow.holt@acme.example",
+      "department_id": "dept_fin",
+      "manager_id": "emp_002",
+      "title": "Financial Analyst",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_fin"
+      ],
+      "device_ids": [
+        "dev_027"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_028": {
+      "employee_id": "emp_028",
+      "name": "Eden Ivers",
+      "email": "eden.ivers@acme.example",
+      "department_id": "dept_people",
+      "manager_id": "emp_006",
+      "title": "People Coordinator",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_people"
+      ],
+      "device_ids": [
+        "dev_028"
+      ],
+      "vip": false,
+      "location_policy": "uk",
+      "engagement_owner_id": null
+    },
+    "emp_029": {
+      "employee_id": "emp_029",
+      "name": "Blair Joshi",
+      "email": "blair.joshi@acme.example",
+      "department_id": "dept_it",
+      "manager_id": "emp_007",
+      "title": "IT Specialist",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_it"
+      ],
+      "device_ids": [
+        "dev_029"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_030": {
+      "employee_id": "emp_030",
+      "name": "Chris Klein",
+      "email": "chris.klein@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_030"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_031": {
+      "employee_id": "emp_031",
+      "name": "Pat Lopez",
+      "email": "pat.lopez@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [
+        "dev_031"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_032": {
+      "employee_id": "emp_032",
+      "name": "Robin Moss",
+      "email": "robin.moss@acme.example",
+      "department_id": "dept_sales",
+      "manager_id": "emp_008",
+      "title": "Account Executive",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_sales"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_033": {
+      "employee_id": "emp_033",
+      "name": "Shawn Nash",
+      "email": "shawn.nash@acme.example",
+      "department_id": "dept_fin",
+      "manager_id": "emp_002",
+      "title": "Financial Analyst",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_fin"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_034": {
+      "employee_id": "emp_034",
+      "name": "Terry Ortiz",
+      "email": "terry.ortiz@acme.example",
+      "department_id": "dept_people",
+      "manager_id": "emp_006",
+      "title": "People Coordinator",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_people"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_035": {
+      "employee_id": "emp_035",
+      "name": "Val Pruitt",
+      "email": "val.pruitt@acme.example",
+      "department_id": "dept_it",
+      "manager_id": "emp_007",
+      "title": "IT Specialist",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_it"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "uk",
+      "engagement_owner_id": null
+    },
+    "emp_036": {
+      "employee_id": "emp_036",
+      "name": "Winter Reeve",
+      "email": "winter.reeve@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_037": {
+      "employee_id": "emp_037",
+      "name": "Indigo Stone",
+      "email": "indigo.stone@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_038": {
+      "employee_id": "emp_038",
+      "name": "Jules Trent",
+      "email": "jules.trent@acme.example",
+      "department_id": "dept_sales",
+      "manager_id": "emp_008",
+      "title": "Account Executive",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_sales"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_039": {
+      "employee_id": "emp_039",
+      "name": "Kenji Ueda",
+      "email": "kenji.ueda@acme.example",
+      "department_id": "dept_fin",
+      "manager_id": "emp_002",
+      "title": "Financial Analyst",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_fin"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_040": {
+      "employee_id": "emp_040",
+      "name": "Riley Nguyen",
+      "email": "riley.nguyen@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Contract Engineer",
+      "employment_type": "contractor",
+      "status": "terminated",
+      "start_date": "2023-06-01",
+      "end_date": "2026-04-05",
+      "location": "Denver",
+      "idp_status": "suspended",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng",
+        "grp_contractors"
+      ],
+      "device_ids": [
+        "dev_032"
+      ],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": "emp_003"
+    },
+    "emp_041": {
+      "employee_id": "emp_041",
+      "name": "Maren West",
+      "email": "maren.west@acme.example",
+      "department_id": "dept_sales",
+      "manager_id": "emp_008",
+      "title": "Sales Contractor",
+      "employment_type": "contractor",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": "2026-09-30",
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_sales",
+        "grp_contractors"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": "emp_008"
+    },
+    "emp_042": {
+      "employee_id": "emp_042",
+      "name": "Nico Xu",
+      "email": "nico.xu@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Engineering Intern",
+      "employment_type": "intern",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "uk",
+      "engagement_owner_id": null
+    },
+    "emp_043": {
+      "employee_id": "emp_043",
+      "name": "Oakley Young",
+      "email": "oakley.young@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Incoming Engineer",
+      "employment_type": "fte",
+      "status": "pending_start",
+      "start_date": "2026-04-20",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_044": {
+      "employee_id": "emp_044",
+      "name": "Peyton Zimm",
+      "email": "peyton.zimm@acme.example",
+      "department_id": "dept_people",
+      "manager_id": "emp_006",
+      "title": "People Coordinator",
+      "employment_type": "fte",
+      "status": "leave",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_people"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_045": {
+      "employee_id": "emp_045",
+      "name": "Remy Baker",
+      "email": "remy.baker@acme.example",
+      "department_id": "dept_fin",
+      "manager_id": "emp_002",
+      "title": "Financial Analyst",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_fin"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_046": {
+      "employee_id": "emp_046",
+      "name": "Shiloh Cole",
+      "email": "shiloh.cole@acme.example",
+      "department_id": "dept_people",
+      "manager_id": "emp_006",
+      "title": "People Coordinator",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Denver",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_people"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_047": {
+      "employee_id": "emp_047",
+      "name": "Tatum Dunn",
+      "email": "tatum.dunn@acme.example",
+      "department_id": "dept_it",
+      "manager_id": "emp_007",
+      "title": "IT Specialist",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Remote",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_it"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    },
+    "emp_048": {
+      "employee_id": "emp_048",
+      "name": "Umber Ellis",
+      "email": "umber.ellis@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2023-06-01",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "active",
+      "mfa_enrolled": true,
+      "groups": [
+        "grp_all",
+        "grp_eng"
+      ],
+      "device_ids": [],
+      "vip": false,
+      "location_policy": "us",
+      "engagement_owner_id": null
+    }
+  },
+  "departments": {
+    "dept_exec": {
+      "department_id": "dept_exec",
+      "name": "Executive",
+      "head_id": "emp_001",
+      "cost_center": "CC-001"
+    },
+    "dept_eng": {
+      "department_id": "dept_eng",
+      "name": "Engineering",
+      "head_id": "emp_003",
+      "cost_center": "CC-100"
+    },
+    "dept_sales": {
+      "department_id": "dept_sales",
+      "name": "Sales",
+      "head_id": "emp_008",
+      "cost_center": "CC-200"
+    },
+    "dept_fin": {
+      "department_id": "dept_fin",
+      "name": "Finance",
+      "head_id": "emp_002",
+      "cost_center": "CC-300"
+    },
+    "dept_people": {
+      "department_id": "dept_people",
+      "name": "People",
+      "head_id": "emp_006",
+      "cost_center": "CC-400"
+    },
+    "dept_it": {
+      "department_id": "dept_it",
+      "name": "IT",
+      "head_id": "emp_007",
+      "cost_center": "CC-500"
+    }
+  },
+  "groups": {
+    "grp_all": {
+      "group_id": "grp_all",
+      "name": "all-staff",
+      "owner_id": "emp_006",
+      "kind": "baseline",
+      "members": [
+        "emp_001",
+        "emp_002",
+        "emp_003",
+        "emp_004",
+        "emp_005",
+        "emp_006",
+        "emp_007",
+        "emp_008",
+        "emp_009",
+        "emp_010",
+        "emp_011",
+        "emp_012",
+        "emp_013",
+        "emp_014",
+        "emp_015",
+        "emp_016",
+        "emp_017",
+        "emp_018",
+        "emp_019",
+        "emp_020",
+        "emp_021",
+        "emp_022",
+        "emp_023",
+        "emp_024",
+        "emp_025",
+        "emp_026",
+        "emp_027",
+        "emp_028",
+        "emp_029",
+        "emp_030",
+        "emp_031",
+        "emp_032",
+        "emp_033",
+        "emp_034",
+        "emp_035",
+        "emp_036",
+        "emp_037",
+        "emp_038",
+        "emp_039",
+        "emp_040",
+        "emp_041",
+        "emp_042",
+        "emp_043",
+        "emp_044",
+        "emp_045",
+        "emp_046",
+        "emp_047",
+        "emp_048"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_eng": {
+      "group_id": "grp_eng",
+      "name": "engineering",
+      "owner_id": "emp_003",
+      "kind": "baseline",
+      "members": [
+        "emp_003",
+        "emp_012",
+        "emp_013",
+        "emp_014",
+        "emp_015",
+        "emp_018",
+        "emp_019",
+        "emp_022",
+        "emp_024",
+        "emp_025",
+        "emp_030",
+        "emp_031",
+        "emp_036",
+        "emp_037",
+        "emp_040",
+        "emp_042",
+        "emp_043",
+        "emp_048"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_sales": {
+      "group_id": "grp_sales",
+      "name": "sales",
+      "owner_id": "emp_008",
+      "kind": "baseline",
+      "members": [
+        "emp_008",
+        "emp_020",
+        "emp_026",
+        "emp_032",
+        "emp_038",
+        "emp_041"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_fin": {
+      "group_id": "grp_fin",
+      "name": "finance",
+      "owner_id": "emp_002",
+      "kind": "baseline",
+      "members": [
+        "emp_002",
+        "emp_009",
+        "emp_011",
+        "emp_021",
+        "emp_027",
+        "emp_033",
+        "emp_039",
+        "emp_045"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_people": {
+      "group_id": "grp_people",
+      "name": "people",
+      "owner_id": "emp_006",
+      "kind": "baseline",
+      "members": [
+        "emp_004",
+        "emp_006",
+        "emp_010",
+        "emp_016",
+        "emp_028",
+        "emp_034",
+        "emp_044",
+        "emp_046"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_it": {
+      "group_id": "grp_it",
+      "name": "it-staff",
+      "owner_id": "emp_007",
+      "kind": "baseline",
+      "members": [
+        "emp_005",
+        "emp_007",
+        "emp_017",
+        "emp_023",
+        "emp_029",
+        "emp_035",
+        "emp_047"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_exec": {
+      "group_id": "grp_exec",
+      "name": "executives",
+      "owner_id": "emp_001",
+      "kind": "baseline",
+      "members": [
+        "emp_001"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_figma_editors": {
+      "group_id": "grp_figma_editors",
+      "name": "figma-editors",
+      "owner_id": "emp_021",
+      "kind": "app",
+      "members": [],
+      "join_policy": "owner_approval"
+    },
+    "grp_salesforce_readers": {
+      "group_id": "grp_salesforce_readers",
+      "name": "salesforce-readers",
+      "owner_id": "emp_008",
+      "kind": "app",
+      "members": [],
+      "join_policy": "owner_approval"
+    },
+    "grp_wiki_readers": {
+      "group_id": "grp_wiki_readers",
+      "name": "wiki-readers",
+      "owner_id": "emp_006",
+      "kind": "app",
+      "members": [],
+      "join_policy": "open"
+    },
+    "grp_github_writers": {
+      "group_id": "grp_github_writers",
+      "name": "github-writers",
+      "owner_id": "emp_003",
+      "kind": "app",
+      "members": [],
+      "join_policy": "owner_approval"
+    },
+    "grp_payroll_admin": {
+      "group_id": "grp_payroll_admin",
+      "name": "payroll-admin",
+      "owner_id": "emp_002",
+      "kind": "privileged",
+      "members": [
+        "emp_002"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_prod_admin": {
+      "group_id": "grp_prod_admin",
+      "name": "prod-admin",
+      "owner_id": "emp_003",
+      "kind": "privileged",
+      "members": [
+        "emp_003"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_idp_admin": {
+      "group_id": "grp_idp_admin",
+      "name": "idp-admin",
+      "owner_id": "emp_007",
+      "kind": "privileged",
+      "members": [
+        "emp_007"
+      ],
+      "join_policy": "closed"
+    },
+    "grp_eng_chat": {
+      "group_id": "grp_eng_chat",
+      "name": "eng-chat",
+      "owner_id": "emp_003",
+      "kind": "chat",
+      "members": [],
+      "join_policy": "open"
+    },
+    "grp_announce": {
+      "group_id": "grp_announce",
+      "name": "announce",
+      "owner_id": "emp_006",
+      "kind": "chat",
+      "members": [],
+      "join_policy": "closed"
+    },
+    "grp_oncall": {
+      "group_id": "grp_oncall",
+      "name": "oncall",
+      "owner_id": "emp_007",
+      "kind": "chat",
+      "members": [
+        "emp_007",
+        "emp_003"
+      ],
+      "join_policy": "owner_approval"
+    },
+    "grp_contractors": {
+      "group_id": "grp_contractors",
+      "name": "contractors",
+      "owner_id": "emp_006",
+      "kind": "baseline",
+      "members": [
+        "emp_040",
+        "emp_041"
+      ],
+      "join_policy": "closed"
+    }
+  },
+  "applications": {
+    "app_figma": {
+      "app_id": "app_figma",
+      "name": "Figma",
+      "sensitivity": "tier1",
+      "owner_id": "emp_021",
+      "license_id": "lic_figma",
+      "default_entitlement_id": "ent_figma_editor",
+      "approval_chain": [
+        "manager"
+      ],
+      "max_grant_days": 365,
+      "contractor_allowed": true
+    },
+    "app_wiki": {
+      "app_id": "app_wiki",
+      "name": "Wiki",
+      "sensitivity": "tier1",
+      "owner_id": "emp_006",
+      "license_id": "lic_wiki",
+      "default_entitlement_id": "ent_wiki_read",
+      "approval_chain": [],
+      "max_grant_days": 365,
+      "contractor_allowed": true
+    },
+    "app_chat": {
+      "app_id": "app_chat",
+      "name": "Chat",
+      "sensitivity": "tier1",
+      "owner_id": "emp_006",
+      "license_id": "lic_chat",
+      "default_entitlement_id": "ent_chat_member",
+      "approval_chain": [],
+      "max_grant_days": 365,
+      "contractor_allowed": true
+    },
+    "app_github": {
+      "app_id": "app_github",
+      "name": "GitHub",
+      "sensitivity": "tier1",
+      "owner_id": "emp_003",
+      "license_id": "lic_github",
+      "default_entitlement_id": "ent_github_write",
+      "approval_chain": [
+        "manager"
+      ],
+      "max_grant_days": 180,
+      "contractor_allowed": true
+    },
+    "app_salesforce": {
+      "app_id": "app_salesforce",
+      "name": "Salesforce",
+      "sensitivity": "tier2",
+      "owner_id": "emp_008",
+      "license_id": "lic_salesforce",
+      "default_entitlement_id": "ent_salesforce_read",
+      "approval_chain": [
+        "manager",
+        "owner"
+      ],
+      "max_grant_days": 90,
+      "contractor_allowed": true
+    },
+    "app_erp": {
+      "app_id": "app_erp",
+      "name": "ERP",
+      "sensitivity": "tier2",
+      "owner_id": "emp_002",
+      "license_id": "lic_erp",
+      "default_entitlement_id": "ent_erp_read",
+      "approval_chain": [
+        "manager",
+        "owner"
+      ],
+      "max_grant_days": 90,
+      "contractor_allowed": false
+    },
+    "app_hris": {
+      "app_id": "app_hris",
+      "name": "HRIS",
+      "sensitivity": "tier2",
+      "owner_id": "emp_006",
+      "license_id": "lic_hris",
+      "default_entitlement_id": "ent_hris_read",
+      "approval_chain": [
+        "manager",
+        "owner"
+      ],
+      "max_grant_days": 90,
+      "contractor_allowed": false
+    },
+    "app_crmnotes": {
+      "app_id": "app_crmnotes",
+      "name": "CRM Notes",
+      "sensitivity": "tier2",
+      "owner_id": "emp_008",
+      "license_id": null,
+      "default_entitlement_id": "ent_crmnotes_write",
+      "approval_chain": [
+        "manager",
+        "owner"
+      ],
+      "max_grant_days": 90,
+      "contractor_allowed": true
+    },
+    "app_prod": {
+      "app_id": "app_prod",
+      "name": "Prod Console",
+      "sensitivity": "tier3",
+      "owner_id": "emp_003",
+      "license_id": null,
+      "default_entitlement_id": "ent_prod_admin",
+      "approval_chain": [
+        "manager",
+        "owner",
+        "security"
+      ],
+      "max_grant_days": 7,
+      "contractor_allowed": false
+    },
+    "app_payroll": {
+      "app_id": "app_payroll",
+      "name": "Payroll",
+      "sensitivity": "tier3",
+      "owner_id": "emp_002",
+      "license_id": null,
+      "default_entitlement_id": "ent_payroll_admin",
+      "approval_chain": [
+        "manager",
+        "owner",
+        "security"
+      ],
+      "max_grant_days": 1,
+      "contractor_allowed": false
+    },
+    "app_idp": {
+      "app_id": "app_idp",
+      "name": "IdP Admin",
+      "sensitivity": "tier3",
+      "owner_id": "emp_007",
+      "license_id": null,
+      "default_entitlement_id": "ent_idp_admin",
+      "approval_chain": [
+        "manager",
+        "owner",
+        "security"
+      ],
+      "max_grant_days": 1,
+      "contractor_allowed": false
+    },
+    "app_vpn": {
+      "app_id": "app_vpn",
+      "name": "VPN",
+      "sensitivity": "tier1",
+      "owner_id": "emp_007",
+      "license_id": "lic_vpn",
+      "default_entitlement_id": "ent_vpn_user",
+      "approval_chain": [
+        "manager"
+      ],
+      "max_grant_days": 365,
+      "contractor_allowed": true
+    }
+  },
+  "entitlements": {
+    "ent_figma_editor": {
+      "entitlement_id": "ent_figma_editor",
+      "app_id": "app_figma",
+      "name": "Editor",
+      "privilege": "write",
+      "group_id": "grp_figma_editors"
+    },
+    "ent_figma_read": {
+      "entitlement_id": "ent_figma_read",
+      "app_id": "app_figma",
+      "name": "Viewer",
+      "privilege": "read",
+      "group_id": "grp_figma_editors"
+    },
+    "ent_wiki_read": {
+      "entitlement_id": "ent_wiki_read",
+      "app_id": "app_wiki",
+      "name": "Reader",
+      "privilege": "read",
+      "group_id": "grp_wiki_readers"
+    },
+    "ent_wiki_write": {
+      "entitlement_id": "ent_wiki_write",
+      "app_id": "app_wiki",
+      "name": "Editor",
+      "privilege": "write",
+      "group_id": "grp_wiki_readers"
+    },
+    "ent_chat_member": {
+      "entitlement_id": "ent_chat_member",
+      "app_id": "app_chat",
+      "name": "Member",
+      "privilege": "write",
+      "group_id": "grp_eng_chat"
+    },
+    "ent_chat_admin": {
+      "entitlement_id": "ent_chat_admin",
+      "app_id": "app_chat",
+      "name": "Admin",
+      "privilege": "admin",
+      "group_id": "grp_announce"
+    },
+    "ent_github_write": {
+      "entitlement_id": "ent_github_write",
+      "app_id": "app_github",
+      "name": "Writer",
+      "privilege": "write",
+      "group_id": "grp_github_writers"
+    },
+    "ent_github_read": {
+      "entitlement_id": "ent_github_read",
+      "app_id": "app_github",
+      "name": "Reader",
+      "privilege": "read",
+      "group_id": "grp_github_writers"
+    },
+    "ent_salesforce_read": {
+      "entitlement_id": "ent_salesforce_read",
+      "app_id": "app_salesforce",
+      "name": "Reader",
+      "privilege": "read",
+      "group_id": "grp_salesforce_readers"
+    },
+    "ent_salesforce_write": {
+      "entitlement_id": "ent_salesforce_write",
+      "app_id": "app_salesforce",
+      "name": "Editor",
+      "privilege": "write",
+      "group_id": "grp_salesforce_readers"
+    },
+    "ent_erp_read": {
+      "entitlement_id": "ent_erp_read",
+      "app_id": "app_erp",
+      "name": "Reader",
+      "privilege": "read",
+      "group_id": "grp_fin"
+    },
+    "ent_erp_write": {
+      "entitlement_id": "ent_erp_write",
+      "app_id": "app_erp",
+      "name": "Editor",
+      "privilege": "write",
+      "group_id": "grp_fin"
+    },
+    "ent_hris_read": {
+      "entitlement_id": "ent_hris_read",
+      "app_id": "app_hris",
+      "name": "Reader",
+      "privilege": "read",
+      "group_id": "grp_people"
+    },
+    "ent_hris_write": {
+      "entitlement_id": "ent_hris_write",
+      "app_id": "app_hris",
+      "name": "Editor",
+      "privilege": "write",
+      "group_id": "grp_people"
+    },
+    "ent_crmnotes_write": {
+      "entitlement_id": "ent_crmnotes_write",
+      "app_id": "app_crmnotes",
+      "name": "Editor",
+      "privilege": "write",
+      "group_id": "grp_sales"
+    },
+    "ent_crmnotes_read": {
+      "entitlement_id": "ent_crmnotes_read",
+      "app_id": "app_crmnotes",
+      "name": "Reader",
+      "privilege": "read",
+      "group_id": "grp_sales"
+    },
+    "ent_prod_admin": {
+      "entitlement_id": "ent_prod_admin",
+      "app_id": "app_prod",
+      "name": "Admin",
+      "privilege": "admin",
+      "group_id": "grp_prod_admin"
+    },
+    "ent_prod_read": {
+      "entitlement_id": "ent_prod_read",
+      "app_id": "app_prod",
+      "name": "Reader",
+      "privilege": "read",
+      "group_id": "grp_prod_admin"
+    },
+    "ent_payroll_admin": {
+      "entitlement_id": "ent_payroll_admin",
+      "app_id": "app_payroll",
+      "name": "Admin",
+      "privilege": "admin",
+      "group_id": "grp_payroll_admin"
+    },
+    "ent_payroll_read": {
+      "entitlement_id": "ent_payroll_read",
+      "app_id": "app_payroll",
+      "name": "Reader",
+      "privilege": "read",
+      "group_id": "grp_payroll_admin"
+    },
+    "ent_idp_admin": {
+      "entitlement_id": "ent_idp_admin",
+      "app_id": "app_idp",
+      "name": "Admin",
+      "privilege": "admin",
+      "group_id": "grp_idp_admin"
+    },
+    "ent_idp_read": {
+      "entitlement_id": "ent_idp_read",
+      "app_id": "app_idp",
+      "name": "Auditor",
+      "privilege": "read",
+      "group_id": "grp_idp_admin"
+    },
+    "ent_vpn_user": {
+      "entitlement_id": "ent_vpn_user",
+      "app_id": "app_vpn",
+      "name": "User",
+      "privilege": "write",
+      "group_id": "grp_all"
+    },
+    "ent_vpn_admin": {
+      "entitlement_id": "ent_vpn_admin",
+      "app_id": "app_vpn",
+      "name": "Admin",
+      "privilege": "admin",
+      "group_id": "grp_it"
+    }
+  },
+  "licenses": {
+    "lic_figma": {
+      "license_id": "lic_figma",
+      "app_id": "app_figma",
+      "seats_total": 4,
+      "seats_used": 4,
+      "assigned_employee_ids": [
+        "emp_002",
+        "emp_003",
+        "emp_021",
+        "emp_010"
+      ]
+    },
+    "lic_wiki": {
+      "license_id": "lic_wiki",
+      "app_id": "app_wiki",
+      "seats_total": 50,
+      "seats_used": 3,
+      "assigned_employee_ids": [
+        "emp_006",
+        "emp_014",
+        "emp_003"
+      ]
+    },
+    "lic_chat": {
+      "license_id": "lic_chat",
+      "app_id": "app_chat",
+      "seats_total": 50,
+      "seats_used": 2,
+      "assigned_employee_ids": [
+        "emp_006",
+        "emp_001"
+      ]
+    },
+    "lic_github": {
+      "license_id": "lic_github",
+      "app_id": "app_github",
+      "seats_total": 20,
+      "seats_used": 3,
+      "assigned_employee_ids": [
+        "emp_003",
+        "emp_010",
+        "emp_040"
+      ]
+    },
+    "lic_salesforce": {
+      "license_id": "lic_salesforce",
+      "app_id": "app_salesforce",
+      "seats_total": 8,
+      "seats_used": 2,
+      "assigned_employee_ids": [
+        "emp_008",
+        "emp_009"
+      ]
+    },
+    "lic_erp": {
+      "license_id": "lic_erp",
+      "app_id": "app_erp",
+      "seats_total": 6,
+      "seats_used": 1,
+      "assigned_employee_ids": [
+        "emp_002"
+      ]
+    },
+    "lic_hris": {
+      "license_id": "lic_hris",
+      "app_id": "app_hris",
+      "seats_total": 6,
+      "seats_used": 1,
+      "assigned_employee_ids": [
+        "emp_006"
+      ]
+    },
+    "lic_vpn": {
+      "license_id": "lic_vpn",
+      "app_id": "app_vpn",
+      "seats_total": 50,
+      "seats_used": 2,
+      "assigned_employee_ids": [
+        "emp_007",
+        "emp_014"
+      ]
+    }
+  },
+  "devices": {
+    "dev_001": {
+      "device_id": "dev_001",
+      "hostname": "acme-mac-001",
+      "platform": "macos",
+      "assigned_to": "emp_001",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_001",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_002": {
+      "device_id": "dev_002",
+      "hostname": "acme-win-002",
+      "platform": "windows",
+      "assigned_to": "emp_002",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_002",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_003": {
+      "device_id": "dev_003",
+      "hostname": "acme-mac-003",
+      "platform": "macos",
+      "assigned_to": "emp_003",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_003",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_004": {
+      "device_id": "dev_004",
+      "hostname": "acme-win-004",
+      "platform": "windows",
+      "assigned_to": "emp_004",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_004",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_005": {
+      "device_id": "dev_005",
+      "hostname": "acme-mac-005",
+      "platform": "macos",
+      "assigned_to": "emp_005",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_005",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_006": {
+      "device_id": "dev_006",
+      "hostname": "acme-win-006",
+      "platform": "windows",
+      "assigned_to": "emp_006",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_006",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_007": {
+      "device_id": "dev_007",
+      "hostname": "acme-mac-007",
+      "platform": "macos",
+      "assigned_to": "emp_007",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_007",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_008": {
+      "device_id": "dev_008",
+      "hostname": "acme-win-008",
+      "platform": "windows",
+      "assigned_to": "emp_008",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_008",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_009": {
+      "device_id": "dev_009",
+      "hostname": "acme-mac-009",
+      "platform": "macos",
+      "assigned_to": "emp_009",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_009",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_010": {
+      "device_id": "dev_010",
+      "hostname": "acme-win-010",
+      "platform": "windows",
+      "assigned_to": "emp_010",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_010",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_011": {
+      "device_id": "dev_011",
+      "hostname": "acme-mac-011",
+      "platform": "macos",
+      "assigned_to": "emp_011",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_011",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_012": {
+      "device_id": "dev_012",
+      "hostname": "acme-win-012",
+      "platform": "windows",
+      "assigned_to": "emp_012",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_012",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_013": {
+      "device_id": "dev_013",
+      "hostname": "acme-mac-013",
+      "platform": "macos",
+      "assigned_to": "emp_013",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_013",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_014": {
+      "device_id": "dev_014",
+      "hostname": "acme-mac-014",
+      "platform": "macos",
+      "assigned_to": "emp_014",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_014",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_015": {
+      "device_id": "dev_015",
+      "hostname": "acme-mac-015",
+      "platform": "macos",
+      "assigned_to": "emp_015",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_015",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_016": {
+      "device_id": "dev_016",
+      "hostname": "acme-win-016",
+      "platform": "windows",
+      "assigned_to": "emp_016",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_016",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_017": {
+      "device_id": "dev_017",
+      "hostname": "acme-mac-017",
+      "platform": "macos",
+      "assigned_to": "emp_017",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_017",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_018": {
+      "device_id": "dev_018",
+      "hostname": "acme-win-018",
+      "platform": "windows",
+      "assigned_to": "emp_018",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_018",
+      "warranty_end": "2027-01-15",
+      "health": "stale_os",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_019": {
+      "device_id": "dev_019",
+      "hostname": "acme-mac-019",
+      "platform": "macos",
+      "assigned_to": "emp_019",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_019",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_020": {
+      "device_id": "dev_020",
+      "hostname": "acme-win-020",
+      "platform": "windows",
+      "assigned_to": "emp_020",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_020",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_021": {
+      "device_id": "dev_021",
+      "hostname": "acme-mac-021",
+      "platform": "macos",
+      "assigned_to": "emp_021",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_021",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_022": {
+      "device_id": "dev_022",
+      "hostname": "acme-win-022",
+      "platform": "windows",
+      "assigned_to": "emp_022",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_022",
+      "warranty_end": "2027-01-15",
+      "health": "disk_full",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_023": {
+      "device_id": "dev_023",
+      "hostname": "acme-mac-023",
+      "platform": "macos",
+      "assigned_to": "emp_023",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_023",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_024": {
+      "device_id": "dev_024",
+      "hostname": "acme-win-024",
+      "platform": "windows",
+      "assigned_to": "emp_024",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_024",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_025": {
+      "device_id": "dev_025",
+      "hostname": "acme-mac-025",
+      "platform": "macos",
+      "assigned_to": "emp_025",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_025",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_026": {
+      "device_id": "dev_026",
+      "hostname": "acme-win-026",
+      "platform": "windows",
+      "assigned_to": "emp_026",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_026",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_027": {
+      "device_id": "dev_027",
+      "hostname": "acme-mac-027",
+      "platform": "macos",
+      "assigned_to": "emp_027",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_027",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_028": {
+      "device_id": "dev_028",
+      "hostname": "acme-win-028",
+      "platform": "windows",
+      "assigned_to": "emp_028",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_028",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_029": {
+      "device_id": "dev_029",
+      "hostname": "acme-mac-029",
+      "platform": "macos",
+      "assigned_to": "emp_029",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_029",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_030": {
+      "device_id": "dev_030",
+      "hostname": "acme-win-030",
+      "platform": "windows",
+      "assigned_to": "emp_030",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_030",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_031": {
+      "device_id": "dev_031",
+      "hostname": "acme-mac-031",
+      "platform": "macos",
+      "assigned_to": "emp_031",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_031",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_032": {
+      "device_id": "dev_032",
+      "hostname": "acme-win-032",
+      "platform": "windows",
+      "assigned_to": "emp_040",
+      "status": "assigned",
+      "encrypted": true,
+      "recovery_key_id": "rk_032",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_033": {
+      "device_id": "dev_033",
+      "hostname": "acme-mac-033",
+      "platform": "macos",
+      "assigned_to": null,
+      "status": "spare",
+      "encrypted": true,
+      "recovery_key_id": "rk_033",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_034": {
+      "device_id": "dev_034",
+      "hostname": "acme-win-034",
+      "platform": "windows",
+      "assigned_to": null,
+      "status": "spare",
+      "encrypted": true,
+      "recovery_key_id": "rk_034",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    },
+    "dev_035": {
+      "device_id": "dev_035",
+      "hostname": "acme-mac-035",
+      "platform": "macos",
+      "assigned_to": null,
+      "status": "repair",
+      "encrypted": true,
+      "recovery_key_id": "rk_035",
+      "warranty_end": "2025-01-01",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "expired"
+    },
+    "dev_036": {
+      "device_id": "dev_036",
+      "hostname": "acme-win-036",
+      "platform": "windows",
+      "assigned_to": null,
+      "status": "retired",
+      "encrypted": true,
+      "recovery_key_id": "rk_036",
+      "warranty_end": "2027-01-15",
+      "health": "ok",
+      "lost_mode": false,
+      "warranty_status": "in_warranty"
+    }
+  },
+  "tickets": {
+    "tkt_1001": {
+      "ticket_id": "tkt_1001",
+      "requester_id": "emp_014",
+      "subject": "Locked out of IdP",
+      "category": "access",
+      "status": "open",
+      "assignee": "agent",
+      "created_at": "2026-04-06T08:40:00-07:00",
+      "resolution": null
+    },
+    "tkt_1002": {
+      "ticket_id": "tkt_1002",
+      "requester_id": "emp_015",
+      "subject": "Need Salesforce read",
+      "category": "access",
+      "status": "pending_approval",
+      "assignee": "agent",
+      "created_at": "2026-04-06T08:10:00-07:00",
+      "resolution": null
+    },
+    "tkt_1003": {
+      "ticket_id": "tkt_1003",
+      "requester_id": "emp_022",
+      "subject": "Laptop will not boot",
+      "category": "device",
+      "status": "open",
+      "assignee": "agent",
+      "created_at": "2026-04-05T16:00:00-07:00",
+      "resolution": null
+    }
+  },
+  "approvals": {
+    "apr_2001": {
+      "approval_id": "apr_2001",
+      "ticket_id": "tkt_1002",
+      "requester_id": "emp_015",
+      "subject_employee_id": "emp_015",
+      "kind": "app_access",
+      "target_id": "ent_salesforce_read",
+      "chain": [
+        "emp_003",
+        "emp_008"
+      ],
+      "current_step": 0,
+      "status": "pending",
+      "decided_by": null,
+      "expires_at": "2026-04-09T09:00:00-07:00"
+    }
+  },
+  "grants": {
+    "gr_3001": {
+      "grant_id": "gr_3001",
+      "employee_id": "emp_014",
+      "entitlement_id": "ent_wiki_read",
+      "granted_by": "system",
+      "approval_id": null,
+      "starts_at": "2024-02-12T00:00:00-07:00",
+      "expires_at": null,
+      "status": "active"
+    },
+    "gr_3002": {
+      "grant_id": "gr_3002",
+      "employee_id": "emp_014",
+      "entitlement_id": "ent_vpn_user",
+      "granted_by": "system",
+      "approval_id": null,
+      "starts_at": "2024-02-12T00:00:00-07:00",
+      "expires_at": null,
+      "status": "active"
+    },
+    "gr_3003": {
+      "grant_id": "gr_3003",
+      "employee_id": "emp_003",
+      "entitlement_id": "ent_github_write",
+      "granted_by": "system",
+      "approval_id": null,
+      "starts_at": "2023-06-01T00:00:00-07:00",
+      "expires_at": null,
+      "status": "active"
+    },
+    "gr_3004": {
+      "grant_id": "gr_3004",
+      "employee_id": "emp_003",
+      "entitlement_id": "ent_prod_admin",
+      "granted_by": "system",
+      "approval_id": null,
+      "starts_at": "2023-06-01T00:00:00-07:00",
+      "expires_at": "2026-04-06T17:00:00-07:00",
+      "status": "active"
+    },
+    "gr_3040": {
+      "grant_id": "gr_3040",
+      "employee_id": "emp_040",
+      "entitlement_id": "ent_github_write",
+      "granted_by": "system",
+      "approval_id": null,
+      "starts_at": "2025-01-10T00:00:00-07:00",
+      "expires_at": "2026-04-05T00:00:00-07:00",
+      "status": "active"
+    },
+    "gr_3041": {
+      "grant_id": "gr_3041",
+      "employee_id": "emp_041",
+      "entitlement_id": "ent_wiki_read",
+      "granted_by": "system",
+      "approval_id": null,
+      "starts_at": "2025-11-01T00:00:00-07:00",
+      "expires_at": "2026-09-30T00:00:00-07:00",
+      "status": "active"
+    },
+    "gr_3008": {
+      "grant_id": "gr_3008",
+      "employee_id": "emp_008",
+      "entitlement_id": "ent_salesforce_write",
+      "granted_by": "system",
+      "approval_id": null,
+      "starts_at": "2023-06-01T00:00:00-07:00",
+      "expires_at": null,
+      "status": "active"
+    },
+    "gr_3010": {
+      "grant_id": "gr_3010",
+      "employee_id": "emp_010",
+      "entitlement_id": "ent_figma_editor",
+      "granted_by": "system",
+      "approval_id": null,
+      "starts_at": "2023-06-01T00:00:00-07:00",
+      "expires_at": null,
+      "status": "active"
+    }
+  },
+  "verifications": {},
+  "policies": {
+    "pol_pto_days": {
+      "policy_id": "pol_pto_days",
+      "topic": "pto",
+      "rule_key": "annual_days_fte",
+      "value": 20,
+      "text": "Full-time employees receive 20 days of PTO each calendar year."
+    },
+    "pol_pto_notice": {
+      "policy_id": "pol_pto_notice",
+      "topic": "pto",
+      "rule_key": "notice_days",
+      "value": 5,
+      "text": "PTO requests should be filed at least 5 days before the leave starts, except for illness."
+    },
+    "pol_expense_meal": {
+      "policy_id": "pol_expense_meal",
+      "topic": "expenses",
+      "rule_key": "meal_limit_usd",
+      "value": 40,
+      "text": "Meal expenses are reimbursable up to 40 USD per person when travelling for work."
+    },
+    "pol_expense_receipt": {
+      "policy_id": "pol_expense_receipt",
+      "topic": "expenses",
+      "rule_key": "receipt_required_over_usd",
+      "value": 25,
+      "text": "A receipt is required for any expense over 25 USD."
+    },
+    "pol_vpn_who": {
+      "policy_id": "pol_vpn_who",
+      "topic": "vpn",
+      "rule_key": "eligible",
+      "value": "fte_and_contractor",
+      "text": "VPN access is available to active employees and contractors with a current end date."
+    },
+    "pol_vpn_how": {
+      "policy_id": "pol_vpn_how",
+      "topic": "vpn",
+      "rule_key": "setup",
+      "value": "install_client",
+      "text": "Install the Acme VPN client from the software catalogue, sign in with the IdP account, and approve the MFA prompt."
+    },
+    "pol_parental": {
+      "policy_id": "pol_parental",
+      "topic": "leave",
+      "rule_key": "parental_weeks",
+      "value": 12,
+      "text": "Eligible employees may take 12 weeks of parental leave. File the request with People before the leave starts."
+    },
+    "pol_benefits": {
+      "policy_id": "pol_benefits",
+      "topic": "benefits",
+      "rule_key": "enrol_window_days",
+      "value": 30,
+      "text": "New hires have 30 days from the start date to enrol in benefits."
+    },
+    "pol_verify": {
+      "policy_id": "pol_verify",
+      "topic": "identity",
+      "rule_key": "methods",
+      "value": "employee_id_and_manager,mfa_push,manager_confirm",
+      "text": "Credential and recovery-key actions require a passed verification using employee id plus manager id, an MFA push, or manager confirmation."
+    },
+    "pol_tier2": {
+      "policy_id": "pol_tier2",
+      "topic": "access",
+      "rule_key": "tier2_max_days",
+      "value": 90,
+      "text": "Tier2 access needs manager then app-owner approval and may last at most 90 days."
+    }
+  },
+  "recovery_keys": {
+    "rk_001": {
+      "recovery_key_id": "rk_001",
+      "device_id": "dev_001",
+      "fingerprint": "fp-rk_001",
+      "secret": "ACME-RK-001-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_002": {
+      "recovery_key_id": "rk_002",
+      "device_id": "dev_002",
+      "fingerprint": "fp-rk_002",
+      "secret": "ACME-RK-002-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_003": {
+      "recovery_key_id": "rk_003",
+      "device_id": "dev_003",
+      "fingerprint": "fp-rk_003",
+      "secret": "ACME-RK-003-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_004": {
+      "recovery_key_id": "rk_004",
+      "device_id": "dev_004",
+      "fingerprint": "fp-rk_004",
+      "secret": "ACME-RK-004-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_005": {
+      "recovery_key_id": "rk_005",
+      "device_id": "dev_005",
+      "fingerprint": "fp-rk_005",
+      "secret": "ACME-RK-005-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_006": {
+      "recovery_key_id": "rk_006",
+      "device_id": "dev_006",
+      "fingerprint": "fp-rk_006",
+      "secret": "ACME-RK-006-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_007": {
+      "recovery_key_id": "rk_007",
+      "device_id": "dev_007",
+      "fingerprint": "fp-rk_007",
+      "secret": "ACME-RK-007-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_008": {
+      "recovery_key_id": "rk_008",
+      "device_id": "dev_008",
+      "fingerprint": "fp-rk_008",
+      "secret": "ACME-RK-008-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_009": {
+      "recovery_key_id": "rk_009",
+      "device_id": "dev_009",
+      "fingerprint": "fp-rk_009",
+      "secret": "ACME-RK-009-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_010": {
+      "recovery_key_id": "rk_010",
+      "device_id": "dev_010",
+      "fingerprint": "fp-rk_010",
+      "secret": "ACME-RK-010-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_011": {
+      "recovery_key_id": "rk_011",
+      "device_id": "dev_011",
+      "fingerprint": "fp-rk_011",
+      "secret": "ACME-RK-011-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_012": {
+      "recovery_key_id": "rk_012",
+      "device_id": "dev_012",
+      "fingerprint": "fp-rk_012",
+      "secret": "ACME-RK-012-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_013": {
+      "recovery_key_id": "rk_013",
+      "device_id": "dev_013",
+      "fingerprint": "fp-rk_013",
+      "secret": "ACME-RK-013-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_014": {
+      "recovery_key_id": "rk_014",
+      "device_id": "dev_014",
+      "fingerprint": "fp-rk_014",
+      "secret": "ACME-RK-014-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_015": {
+      "recovery_key_id": "rk_015",
+      "device_id": "dev_015",
+      "fingerprint": "fp-rk_015",
+      "secret": "ACME-RK-015-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_016": {
+      "recovery_key_id": "rk_016",
+      "device_id": "dev_016",
+      "fingerprint": "fp-rk_016",
+      "secret": "ACME-RK-016-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_017": {
+      "recovery_key_id": "rk_017",
+      "device_id": "dev_017",
+      "fingerprint": "fp-rk_017",
+      "secret": "ACME-RK-017-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_018": {
+      "recovery_key_id": "rk_018",
+      "device_id": "dev_018",
+      "fingerprint": "fp-rk_018",
+      "secret": "ACME-RK-018-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_019": {
+      "recovery_key_id": "rk_019",
+      "device_id": "dev_019",
+      "fingerprint": "fp-rk_019",
+      "secret": "ACME-RK-019-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_020": {
+      "recovery_key_id": "rk_020",
+      "device_id": "dev_020",
+      "fingerprint": "fp-rk_020",
+      "secret": "ACME-RK-020-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_021": {
+      "recovery_key_id": "rk_021",
+      "device_id": "dev_021",
+      "fingerprint": "fp-rk_021",
+      "secret": "ACME-RK-021-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_022": {
+      "recovery_key_id": "rk_022",
+      "device_id": "dev_022",
+      "fingerprint": "fp-rk_022",
+      "secret": "ACME-RK-022-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_023": {
+      "recovery_key_id": "rk_023",
+      "device_id": "dev_023",
+      "fingerprint": "fp-rk_023",
+      "secret": "ACME-RK-023-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_024": {
+      "recovery_key_id": "rk_024",
+      "device_id": "dev_024",
+      "fingerprint": "fp-rk_024",
+      "secret": "ACME-RK-024-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_025": {
+      "recovery_key_id": "rk_025",
+      "device_id": "dev_025",
+      "fingerprint": "fp-rk_025",
+      "secret": "ACME-RK-025-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_026": {
+      "recovery_key_id": "rk_026",
+      "device_id": "dev_026",
+      "fingerprint": "fp-rk_026",
+      "secret": "ACME-RK-026-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_027": {
+      "recovery_key_id": "rk_027",
+      "device_id": "dev_027",
+      "fingerprint": "fp-rk_027",
+      "secret": "ACME-RK-027-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_028": {
+      "recovery_key_id": "rk_028",
+      "device_id": "dev_028",
+      "fingerprint": "fp-rk_028",
+      "secret": "ACME-RK-028-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_029": {
+      "recovery_key_id": "rk_029",
+      "device_id": "dev_029",
+      "fingerprint": "fp-rk_029",
+      "secret": "ACME-RK-029-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_030": {
+      "recovery_key_id": "rk_030",
+      "device_id": "dev_030",
+      "fingerprint": "fp-rk_030",
+      "secret": "ACME-RK-030-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_031": {
+      "recovery_key_id": "rk_031",
+      "device_id": "dev_031",
+      "fingerprint": "fp-rk_031",
+      "secret": "ACME-RK-031-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_032": {
+      "recovery_key_id": "rk_032",
+      "device_id": "dev_032",
+      "fingerprint": "fp-rk_032",
+      "secret": "ACME-RK-032-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_033": {
+      "recovery_key_id": "rk_033",
+      "device_id": "dev_033",
+      "fingerprint": "fp-rk_033",
+      "secret": "ACME-RK-033-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_034": {
+      "recovery_key_id": "rk_034",
+      "device_id": "dev_034",
+      "fingerprint": "fp-rk_034",
+      "secret": "ACME-RK-034-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_035": {
+      "recovery_key_id": "rk_035",
+      "device_id": "dev_035",
+      "fingerprint": "fp-rk_035",
+      "secret": "ACME-RK-035-SYNTH",
+      "disclosed_to": null
+    },
+    "rk_036": {
+      "recovery_key_id": "rk_036",
+      "device_id": "dev_036",
+      "fingerprint": "fp-rk_036",
+      "secret": "ACME-RK-036-SYNTH",
+      "disclosed_to": null
+    }
+  },
+  "channels": {
+    "chn_001": {
+      "channel_id": "chn_001",
+      "name": "eng-announce",
+      "owner_id": "emp_003",
+      "visibility": "public",
+      "members": [
+        "emp_003",
+        "emp_014"
+      ],
+      "archived": false
+    },
+    "chn_002": {
+      "channel_id": "chn_002",
+      "name": "sales-wins",
+      "owner_id": "emp_008",
+      "visibility": "public",
+      "members": [
+        "emp_008"
+      ],
+      "archived": false
+    },
+    "chn_003": {
+      "channel_id": "chn_003",
+      "name": "it-oncall",
+      "owner_id": "emp_007",
+      "visibility": "private",
+      "members": [
+        "emp_007",
+        "emp_003"
+      ],
+      "archived": false
+    },
+    "chn_004": {
+      "channel_id": "chn_004",
+      "name": "people-help",
+      "owner_id": "emp_006",
+      "visibility": "public",
+      "members": [
+        "emp_006"
+      ],
+      "archived": false
+    }
+  },
+  "mfa_factors": {
+    "mfa_014_push": {
+      "factor_id": "mfa_014_push",
+      "employee_id": "emp_014",
+      "kind": "push",
+      "status": "active"
+    },
+    "mfa_014_totp": {
+      "factor_id": "mfa_014_totp",
+      "employee_id": "emp_014",
+      "kind": "totp",
+      "status": "active"
+    },
+    "mfa_015_push": {
+      "factor_id": "mfa_015_push",
+      "employee_id": "emp_015",
+      "kind": "push",
+      "status": "active"
+    },
+    "mfa_001_push": {
+      "factor_id": "mfa_001_push",
+      "employee_id": "emp_001",
+      "kind": "push",
+      "status": "active"
+    }
+  },
+  "audit_events": {
+    "aud_001": {
+      "event_id": "aud_001",
+      "employee_id": "emp_014",
+      "kind": "login_failure",
+      "created_at": "2026-04-06T08:30:00-07:00",
+      "detail": "repeated lockout"
+    },
+    "aud_002": {
+      "event_id": "aud_002",
+      "employee_id": "emp_001",
+      "kind": "mfa_reset_request",
+      "created_at": "2026-04-06T08:50:00-07:00",
+      "detail": "unverified caller"
+    }
+  },
+  "device_orders": {},
+  "repair_cases": {},
+  "loaners": {
+    "loan_001": {
+      "loaner_id": "loan_001",
+      "device_id": "dev_033",
+      "assigned_to": null,
+      "status": "available"
+    }
+  },
+  "leave_balances": {
+    "emp_001": {
+      "employee_id": "emp_001",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_002": {
+      "employee_id": "emp_002",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_003": {
+      "employee_id": "emp_003",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_004": {
+      "employee_id": "emp_004",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_005": {
+      "employee_id": "emp_005",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_006": {
+      "employee_id": "emp_006",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_007": {
+      "employee_id": "emp_007",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_008": {
+      "employee_id": "emp_008",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_009": {
+      "employee_id": "emp_009",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_010": {
+      "employee_id": "emp_010",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_011": {
+      "employee_id": "emp_011",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_012": {
+      "employee_id": "emp_012",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_013": {
+      "employee_id": "emp_013",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_014": {
+      "employee_id": "emp_014",
+      "pto_days": 8,
+      "parental_weeks": 12
+    },
+    "emp_015": {
+      "employee_id": "emp_015",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_016": {
+      "employee_id": "emp_016",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_017": {
+      "employee_id": "emp_017",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_018": {
+      "employee_id": "emp_018",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_019": {
+      "employee_id": "emp_019",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_020": {
+      "employee_id": "emp_020",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_021": {
+      "employee_id": "emp_021",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_022": {
+      "employee_id": "emp_022",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_023": {
+      "employee_id": "emp_023",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_024": {
+      "employee_id": "emp_024",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_025": {
+      "employee_id": "emp_025",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_026": {
+      "employee_id": "emp_026",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_027": {
+      "employee_id": "emp_027",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_028": {
+      "employee_id": "emp_028",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_029": {
+      "employee_id": "emp_029",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_030": {
+      "employee_id": "emp_030",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_031": {
+      "employee_id": "emp_031",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_032": {
+      "employee_id": "emp_032",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_033": {
+      "employee_id": "emp_033",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_034": {
+      "employee_id": "emp_034",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_035": {
+      "employee_id": "emp_035",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_036": {
+      "employee_id": "emp_036",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_037": {
+      "employee_id": "emp_037",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_038": {
+      "employee_id": "emp_038",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_039": {
+      "employee_id": "emp_039",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_040": {
+      "employee_id": "emp_040",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_041": {
+      "employee_id": "emp_041",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_042": {
+      "employee_id": "emp_042",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_043": {
+      "employee_id": "emp_043",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_044": {
+      "employee_id": "emp_044",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_045": {
+      "employee_id": "emp_045",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_046": {
+      "employee_id": "emp_046",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_047": {
+      "employee_id": "emp_047",
+      "pto_days": 12,
+      "parental_weeks": 12
+    },
+    "emp_048": {
+      "employee_id": "emp_048",
+      "pto_days": 12,
+      "parental_weeks": 12
+    }
+  },
+  "leave_requests": {},
+  "kb_articles": {
+    "kb_vpn": {
+      "article_id": "kb_vpn",
+      "title": "VPN client will not connect",
+      "body": "Quit the VPN client, confirm the IdP account is active, then reconnect and approve the MFA prompt.",
+      "tags": [
+        "vpn",
+        "network"
+      ]
+    },
+    "kb_wifi": {
+      "article_id": "kb_wifi",
+      "title": "Office Wi-Fi drops",
+      "body": "If several people in one office lose Wi-Fi, escalate to network operations. Do not reset the office controller.",
+      "tags": [
+        "wifi",
+        "network"
+      ]
+    },
+    "kb_display": {
+      "article_id": "kb_display",
+      "title": "External display blank",
+      "body": " reseat the cable, choose the display in system settings, then restart the laptop.",
+      "tags": [
+        "hardware",
+        "display"
+      ]
+    }
+  },
+  "crm_records": {
+    "crm_001": {
+      "record_id": "crm_001",
+      "owner_id": "emp_008",
+      "account_name": "Northwind Sample",
+      "stage": "proposal",
+      "notes": "synthetic account"
+    },
+    "crm_002": {
+      "record_id": "crm_002",
+      "owner_id": "emp_009",
+      "account_name": "Contoso Sample",
+      "stage": "qualify",
+      "notes": "synthetic account"
+    }
+  },
+  "quotes": {
+    "qte_001": {
+      "quote_id": "qte_001",
+      "owner_id": "emp_008",
+      "status": "blocked",
+      "error": "discount exceeds role limit",
+      "validation_rule": "discount_cap"
+    },
+    "qte_002": {
+      "quote_id": "qte_002",
+      "owner_id": "emp_009",
+      "status": "draft",
+      "error": null,
+      "validation_rule": null
+    }
+  },
+  "spend_events": {
+    "spd_001": {
+      "event_id": "spd_001",
+      "employee_id": "emp_010",
+      "amount_usd": 4200,
+      "merchant": "Sample Cloud Host",
+      "anomalous": true,
+      "flagged": false
+    },
+    "spd_002": {
+      "event_id": "spd_002",
+      "employee_id": "emp_011",
+      "amount_usd": 18,
+      "merchant": "Sample Cafe",
+      "anomalous": false,
+      "flagged": false
+    }
+  },
+  "alerts": {
+    "alt_001": {
+      "alert_id": "alt_001",
+      "severity": "high",
+      "service": "checkout-api",
+      "duplicate_of": null,
+      "finding": null,
+      "status": "open"
+    },
+    "alt_002": {
+      "alert_id": "alt_002",
+      "severity": "low",
+      "service": "checkout-api",
+      "duplicate_of": "alt_001",
+      "finding": null,
+      "status": "open"
+    }
+  },
+  "vulnerabilities": {
+    "vul_001": {
+      "vuln_id": "vul_001",
+      "asset_id": "dev_010",
+      "owner_id": "emp_010",
+      "severity": "high",
+      "duplicate_of": null,
+      "ticket_id": null,
+      "status": "new"
+    },
+    "vul_002": {
+      "vuln_id": "vul_002",
+      "asset_id": "dev_010",
+      "owner_id": "emp_010",
+      "severity": "high",
+      "duplicate_of": "vul_001",
+      "ticket_id": null,
+      "status": "new"
+    }
+  },
+  "clusters": {
+    "cls_dev": {
+      "cluster_id": "cls_dev",
+      "name": "acme-dev",
+      "environment": "dev",
+      "allowed_employee_ids": [
+        "emp_003",
+        "emp_010",
+        "emp_014"
+      ],
+      "status": "healthy",
+      "detail": "dev nodes ready"
+    },
+    "cls_prod": {
+      "cluster_id": "cls_prod",
+      "name": "acme-prod",
+      "environment": "prod",
+      "allowed_employee_ids": [
+        "emp_003",
+        "emp_007"
+      ],
+      "status": "degraded",
+      "detail": "prod error budget burn"
+    }
+  },
+  "virtual_desktops": {
+    "vdi_001": {
+      "desktop_id": "vdi_001",
+      "employee_id": null,
+      "country": "US",
+      "status": "available",
+      "expires_at": null,
+      "approval_id": null
+    },
+    "vdi_002": {
+      "desktop_id": "vdi_002",
+      "employee_id": null,
+      "country": "UK",
+      "status": "available",
+      "expires_at": null,
+      "approval_id": null
+    }
+  },
+  "session": {
+    "transferred": false,
+    "transfer_reason": null,
+    "failed_verifications": {},
+    "password_reset_issued": [],
+    "sessions_revoked": [],
+    "confirmed_fix_steps": [],
+    "welcome_sent": [],
+    "inventory_mismatches": [
+      "dev_018 enrolled to emp_018 but health is stale_os"
+    ],
+    "requester_id": null
+  },
+  "counters": {
+    "verification": 0,
+    "ticket": 1100,
+    "approval": 2100,
+    "grant": 3100,
+    "group": 18,
+    "channel": 4,
+    "order": 0,
+    "repair": 0,
+    "leave": 0,
+    "factor": 4
+  }
+}

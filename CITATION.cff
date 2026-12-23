@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+title: "EX Bench: a tau-bench-style benchmark for employee-experience and IT service-desk agents"
+message: If you use EX Bench, please cite this repository and the tau-bench papers.
+type: software
+license: MIT
+repository-code: https://github.com/nlabhilash29/ex-bench
+authors:
+  - name: EX Bench contributors
+preferred-citation:
+  type: article
+  title: "EX Bench"
+  authors:
+    - name: EX Bench contributors
+references:
+  - type: article
+    title: "tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains"
+    authors:
+      - family-names: Yao
+        given-names: Shunyu
+      - family-names: Shinn
+        given-names: Noah
+      - family-names: Razavi
+        given-names: Pedram
+      - family-names: Narasimhan
+        given-names: Karthik
+    year: 2024
+    url: https://arxiv.org/abs/2406.12045
+  - type: article
+    title: "tau^2-Bench: Evaluating Conversational Agents in a Dual-Control Environment"
+    authors:
+      - family-names: Barres
+        given-names: Victor
+      - family-names: Dong
+        given-names: Honghua
+      - family-names: Ray
+        given-names: Soham
+      - family-names: Si
+        given-names: Xujie
+      - family-names: Narasimhan
+        given-names: Karthik
+    year: 2025
+    url: https://arxiv.org/abs/2506.07982

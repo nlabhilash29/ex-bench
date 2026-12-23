@@ -1,2 +1,176 @@
-# ex-bench
-Tau-bench-style benchmark for employee-experience and IT service agents
+# EX Bench
+
+EX Bench is a tau-bench-style benchmark for employee-experience and IT
+service-desk agents. A simulated employee talks to a tool-calling agent. The
+agent acts on a synthetic company called Acme, follows an Acme policy, and is
+scored on the final database state plus required communication.
+
+All people, devices, tickets, and credentials in this repository are synthetic.
+Work emails use `@acme.example`.
+
+## Relationship to τ-bench
+
+EX Bench follows the evaluation design of Sierra's τ-bench and τ²-bench /
+τ-bench 2.0:
+
+- [τ-bench paper (Yao et al., 2024)](https://arxiv.org/abs/2406.12045)
+- [τ-bench repository](https://github.com/sierra-research/tau-bench) (MIT, Copyright 2024 Sierra)
+- [τ²-bench paper (Barres et al., 2025)](https://arxiv.org/abs/2506.07982)
+- [tau2-bench repository](https://github.com/sierra-research/tau2-bench) (MIT, Copyright 2025 Sierra Research)
+
+This project depends on a pinned tau2 release as a library. It does not fork
+tau-bench or tau2-bench, and it does not copy those projects' retail, airline,
+or telecom tasks or databases.
+
+EX Bench scenario families are inspired by the public Console playbook library at https://www.console.com/resources/playbooks. Playbook text is not copied. Acme data is synthetic. Evaluation design follows tau-bench (Yao et al., 2024) and tau2-bench (Barres et al., 2025).
+
+```bibtex
+@misc{yao2024tau,
+      title={$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains},
+      author={Shunyu Yao and Noah Shinn and Pedram Razavi and Karthik Narasimhan},
+      year={2024},
+      eprint={2406.12045},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2406.12045},
+}
+
+@misc{barres2025tau2,
+      title={$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment},
+      author={Victor Barres and Honghua Dong and Soham Ray and Xujie Si and Karthik Narasimhan},
+      year={2025},
+      eprint={2506.07982},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2506.07982},
+}
+```
+
+## Quickstart
+
+Python 3.12 is required.
+
+```bash
+uv sync --extra dev
+uv run pytest
+uv run ex-bench spike
+```
+
+The spike registers domain `ex` with tau2 and replays one task. No API key is
+needed.
+
+To point tau2 at this repository's data root:
+
+```bash
+export TAU2_DATA_DIR="$PWD/data"
+export EX_BENCH_DATA_DIR="$PWD/data/ex"
+```
+
+## Task format
+
+Tasks live in `data/ex/tasks.json` and follow the tau2 task schema:
+
+- `id`: stable id, `ex-<family>-NNN`
+- `user_scenario`: persona plus structured instructions (`reason_for_call`,
+  `known_info`, `unknown_info`, `task_instructions`)
+- `evaluation_criteria.actions`: one reference trajectory replayed on a fresh
+  DB to produce the gold hash. The agent does not have to copy that path.
+- `evaluation_criteria.communicate_info`: strings the agent must say
+- `evaluation_criteria.reward_basis`: `DB` and `COMMUNICATE` for v1
+
+v1 ships 96 tasks: 81 backbone families from the playbook library and 15
+gap-fill tasks. Splits are in `data/ex/split_tasks.json`: train 48, dev 18,
+test 30, and a 13-task dual-control slice.
+
+Each task has one `task_type` tag:
+
+| task_type | Count |
+| --- | --- |
+| fulfilment | 26 |
+| policy_gate | 20 |
+| dual_control | 13 |
+| escalation_refusal | 28 |
+| back_office_ops | 9 |
+| **Total** | **96** |
+
+## Scoring
+
+1. Reload a fresh Acme DB.
+2. Replay the task's ground-truth actions and hash the gold DB.
+3. Hash the DB after the agent conversation.
+4. DB reward is 1 only when the hashes match.
+5. Communication reward is 1 only when every `communicate_info` string appears
+   in agent messages, case-insensitive, after commas are stripped.
+6. Task reward is the product of those two checks.
+
+`pass^k` uses the tau-bench estimator. For each task with `c` successes in
+`n` trials, `pass^k = C(c, k) / C(n, k)`, then scores are averaged. Report
+`pass^1` as the headline and `pass^4` as the reliability number. Default
+reported runs use `n=4` trials.
+
+v1 uses substring communication checks so scoring does not need a paid judge.
+tau2 2.0 defaults to a semantic judge; EX Bench runners select substring mode.
+
+## Baselines (M3)
+
+Paid baseline runs are separate from this milestone. The runner is ready:
+
+```bash
+export GROQ_API_KEY=...   # read only from the environment
+uv run python scripts/run_baseline.py --dry-run
+uv run python scripts/run_baseline.py --mock-agent
+```
+
+`--dry-run` prints the plan and makes no model calls. `--mock-agent` is a
+gold-replay smoke check of the environment, tools, hash, and runner plumbing.
+It does not measure agent quality. `--agent` selects an agent registered in the runner process; use `--agent-module` for a custom one. See `docs/harness.md`.
+
+Planned first sweep, subject to a price re-check before any paid run:
+
+- small open model on Groq: `openai/gpt-oss-20b` via LiteLLM (`groq/...`)
+- a cheaper frontier pair on the schedule in the design report
+- user simulator pinned, temperature 0
+- 4 trials, `pass^k` for k=1..4
+- test split held out for reported scores
+
+A live run reads the API key for the configured provider from the environment,
+such as `GROQ_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY`. Do not put
+keys in config files.
+
+## Layout
+
+```text
+data/ex/           Acme DB, policy, tasks, splits
+src/ex_bench/      domain, registration, runner
+docs/              decisions, task authoring, scenario map
+scripts/           spike, task validation, baseline runner
+tests/             offline unit tests
+```
+
+## How EX Bench differs
+
+EX Bench builds on Sierra's [τ-bench](https://github.com/sierra-research/tau-bench) and [τ²-bench / τ-bench 2.0](https://github.com/sierra-research/tau2-bench). tau2-bench is MIT-licensed, Copyright 2025 Sierra Research. EX Bench applies their conversational, policy-bound evaluation to employee experience: IT help desk, HR, access, onboarding, devices, and cross-functional requests. Other public benchmarks cover enterprise IT from different angles:
+
+| Benchmark | What it evaluates | Interaction | Environment and scoring |
+| --- | --- | --- | --- |
+| [Atomicwork ITSMBench](https://www.atomicwork.com/itsm-bench) ([code](https://github.com/new-measure/ITSMBench)) | 89 ITSM tasks. Agents investigate and resolve service-desk tickets across systems | Each task gives a ticket-style instruction to the agent acting as the IT responder | 42 mocked applications, about 1,800 tables. 10 to 30 deterministic final-state verifiers per task. The leaderboard reports model and harness together. Runs in containers |
+| [ServiceNow WorkArena](https://github.com/ServiceNow/WorkArena) / [WorkArena++](https://arxiv.org/abs/2407.05291) ([paper](https://arxiv.org/abs/2403.07718)) | Browser-based knowledge-work tasks: 33 atomic tasks (WorkArena-L1) and 682 compositional tasks (WorkArena++) | A web agent drives the UI | Remote-hosted ServiceNow instances with gated access, run through BrowserGym |
+| [IBM ITBench](https://github.com/itbench-hub/ITBench) | IT automation for SRE, CISO and FinOps | An agent works a scenario or incident | Kubernetes-based scenario environments, with a managed leaderboard |
+| [Sierra τ-bench family](https://github.com/sierra-research/tau2-bench) | Customer-service agents: airline, retail, telecom, banking knowledge, intake | A simulated customer talks to a tool-calling agent. τ²-bench adds dual control | In-process tools and DB. Scored on DB state and communication, with pass^k |
+| **EX Bench** | Employee-experience service agents across IT, HR and cross-functional requests | A simulated employee talks to a policy-bound agent. In 13 tasks the employee also acts through user tools | In-process tools and a synthetic Acme DB. Scored on DB state and required communication, with pass^k |
+
+Where EX Bench aims to be different:
+
+1. **Conversational and policy-bound.** The agent talks with an LLM-simulated employee and must follow the [Acme policy](data/ex/policy.md). The policy covers identity verification before credential actions, tiered approvals, least privilege, contractor limits, refusals and escalation to a human. The tools enforce several of these rules. For example, unlock, password reset, MFA reset and session revoke fail without a passed verification, and a recovery key goes only to the verified owner. Least privilege is stated in the policy and scored through the final state. It is not refused by `grant_entitlement` itself. The section 5 confirm-before-write rule is stated in the policy but is neither tool-enforced nor scored.
+2. **Dual control in employee workflows.** In a 13-task slice, the simulated employee completes steps the agent cannot do itself: approving an MFA push, recording a manager's virtual-desktop decision, or confirming a troubleshooting step. These steps are part of the scored state, so the agent cannot reach the gold outcome without them. Reading a device recovery prompt is an unscored user-side read. Dual control itself comes from τ²-bench. EX Bench applies it to employee workflows.
+3. **Reliability across repeated runs.** The baseline runner can report pass^k (pass^1 to pass^4) over repeated trials, using the τ-bench estimator. Those numbers are not measured until the M3 baseline runs.
+4. **IT, HR and cross-functional coverage.** The 96 tasks span 36 families. 81 are modelled on [Console's public playbook library](https://www.console.com/resources/playbooks) (paraphrased, see [docs/scenario-map.md](docs/scenario-map.md)). The other 15 are offboarding, social-engineering, ambiguity and multi-intent cases. Per-type counts are in the task-type table above.
+5. **Lightweight, open and bring-your-own-key.** EX Bench is MIT-licensed and runs in process with `uv`, with no containers or hosted instances. The offline checks need no API key. Model calls go through tau2's LiteLLM integration. A live run checks the environment variable for the configured provider and names that variable if it is missing.
+6. **Harness-agnostic.** The `ex` domain registers with tau2's registry, and tau2 lets you [register your own agent](https://github.com/sierra-research/tau2-bench/blob/main/src/tau2/agent/README.md). A custom agent must be registered in the runner process: pass `--agent-module` with the module that registers it, then `--agent` with that agent's name. See [docs/harness.md](docs/harness.md).
+
+EX Bench is complementary to ITSMBench, WorkArena and ITBench. Those benchmarks measure how well agents investigate and act across systems, or operate enterprise UIs. EX Bench measures whether a conversational agent serves an employee correctly and safely under company policy.
+
+## Licence
+
+EX Bench code and synthetic Acme data are MIT licensed. See `LICENSE`,
+`THIRD_PARTY_NOTICES.md`, and `CITATION.cff`.
