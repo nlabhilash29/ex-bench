@@ -13,14 +13,23 @@ import argparse
 import importlib
 import json
 import os
+import sys
 from pathlib import Path
 
 import yaml
 
-from ex_bench.domain.environment import get_environment, get_tasks
-from ex_bench.example_agent import register_example_agent
-from ex_bench.register import register_ex_domain
-from ex_bench.replay import apply_initial_state, replay
+# tau2 reads TAU2_DATA_DIR at import time. Set it before importing tau2.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from ex_bench.tau2_setup import ensure_tau2_data_dir  # noqa: E402
+
+ensure_tau2_data_dir()
+
+from ex_bench.communicate import communicate_ok  # noqa: E402
+from ex_bench.domain.environment import get_environment, get_tasks  # noqa: E402
+from ex_bench.example_agent import register_example_agent  # noqa: E402
+from ex_bench.live_runtime import install_live_runtime, usage_totals  # noqa: E402
+from ex_bench.register import register_ex_domain  # noqa: E402
+from ex_bench.replay import apply_initial_state, replay  # noqa: E402
 
 PROVIDER_KEY_ENV = {
     "groq": "GROQ_API_KEY",
@@ -30,21 +39,29 @@ PROVIDER_KEY_ENV = {
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "configs" / "baseline.yaml"
+DEFAULT_PRICING = ROOT / "configs" / "pricing.yaml"
 
 
 def load_config(path: Path) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def _substring_ok(required: list[str], messages: list[str]) -> bool:
-    spoken = " ".join(messages).lower().replace(",", "")
-    return all(item.lower().replace(",", "") in spoken for item in required)
+def _select_tasks(split: str, task_ids: list[str] | None):
+    tasks = get_tasks(split)
+    if not task_ids:
+        return tasks
+    wanted = set(task_ids)
+    selected = [task for task in tasks if task.id in wanted]
+    missing = sorted(wanted - {task.id for task in selected})
+    if missing:
+        raise SystemExit("Unknown task ids for this split: " + ", ".join(missing))
+    return selected
 
 
-def mock_agent_run(split: str) -> dict:
+def mock_agent_run(split: str, task_ids: list[str] | None = None) -> dict:
     """Gold-replay smoke check of env, tools, hash, and runner plumbing."""
     register_ex_domain()
-    tasks = get_tasks(split)
+    tasks = _select_tasks(split, task_ids)
     results = []
     for task in tasks:
         gold_hash = replay(task)
@@ -63,15 +80,17 @@ def mock_agent_run(split: str) -> dict:
             messages.append(f"The result is {item}.")
         agent_hash = f"{env.get_db_hash()}:{env.get_user_db_hash()}"
         db_match = agent_hash == gold_hash
-        communicate_ok = _substring_ok(
-            list(task.evaluation_criteria.communicate_info or []), messages
+        communicate_ok_flag = communicate_ok(
+            list(task.evaluation_criteria.communicate_info or []),
+            messages,
+            task_id=task.id,
         )
-        reward = 1.0 if db_match and communicate_ok else 0.0
+        reward = 1.0 if db_match and communicate_ok_flag else 0.0
         results.append(
             {
                 "task_id": task.id,
                 "db_match": db_match,
-                "communicate_ok": communicate_ok,
+                "communicate_ok": communicate_ok_flag,
                 "messages": messages,
                 "reward": reward,
             }
@@ -123,9 +142,13 @@ def resolve_agent(config: dict, agent_name: str | None) -> str:
     return name
 
 
-def dry_run(config: dict, agent_name: str | None = None) -> dict:
+def dry_run(
+    config: dict,
+    agent_name: str | None = None,
+    task_ids: list[str] | None = None,
+) -> dict:
     agent = resolve_agent(config, agent_name)
-    tasks = get_tasks(config.get("split"))
+    tasks = _select_tasks(config.get("split"), task_ids)
     key_env = required_key_env(config["agent"]["model"], config)
     return {
         "mode": "dry-run",
@@ -144,7 +167,16 @@ def dry_run(config: dict, agent_name: str | None = None) -> dict:
     }
 
 
-def live_run(config: dict, agent_name: str | None = None) -> dict:
+def live_run(
+    config: dict,
+    agent_name: str | None = None,
+    *,
+    task_ids: list[str] | None = None,
+    max_concurrency: int | None = None,
+    save_to: str | None = None,
+    llm_judge: bool = False,
+    pricing_path: Path = DEFAULT_PRICING,
+) -> dict:
     agent = resolve_agent(config, agent_name)
     require_keys(config)
     from tau2.data_model.semantic_communication import (
@@ -156,7 +188,11 @@ def live_run(config: dict, agent_name: str | None = None) -> dict:
     from tau2.run import run_domain
 
     register_ex_domain()
-    save_to = config.get("save_to", "ex-baseline")
+    save_to = save_to or config.get("save_to", "ex-baseline")
+    usage_log = Path(str(save_to) + ".usage.jsonl")
+    pricing = yaml.safe_load(pricing_path.read_text(encoding="utf-8")) if pricing_path.exists() else {}
+    install_live_runtime(usage_log=usage_log, pricing=pricing, llm_judge=llm_judge)
+    scorer = CommunicateScorer.SEMANTIC if llm_judge else CommunicateScorer.SUBSTRING
     run_config = TextRunConfig(
         domain="ex",
         agent=agent,
@@ -168,12 +204,17 @@ def live_run(config: dict, agent_name: str | None = None) -> dict:
         num_trials=config.get("num_trials", 4),
         max_steps=config.get("max_steps", 40),
         task_split_name=config.get("split"),
+        task_ids=task_ids,
         save_to=save_to,
-        communicate_scoring=CommunicateScoring(scorer=CommunicateScorer.SUBSTRING),
+        communicate_scoring=CommunicateScoring(scorer=scorer),
+        max_concurrency=max_concurrency or config.get("max_concurrency", 1),
+        # Retry the same model request in the runner. Do not restart the simulation.
+        max_retries=0,
     )
     results = run_domain(run_config)
     metrics = compute_metrics(results)
     results_path = getattr(results, "path", None) or save_to
+    totals = usage_totals(usage_log)
     return {
         "mode": "live",
         "avg_reward": metrics.avg_reward,
@@ -182,6 +223,11 @@ def live_run(config: dict, agent_name: str | None = None) -> dict:
         "pass_hat_3": metrics.pass_hat_ks.get(3),
         "pass_hat_4": metrics.pass_hat_ks.get(4),
         "results_path": str(results_path),
+        "usage_log": str(usage_log),
+        "prompt_tokens": totals["prompt_tokens"],
+        "completion_tokens": totals["completion_tokens"],
+        "cost_usd": totals["cost_usd"],
+        "communicate_scorer": "semantic" if llm_judge else "normalized",
     }
 
 
@@ -192,16 +238,44 @@ def main() -> None:
     parser.add_argument("--mock-agent", action="store_true")
     parser.add_argument("--agent", default=None)
     parser.add_argument("--agent-module", default=None)
+    parser.add_argument("--task-ids", default=None, help="Comma-separated task ids")
+    parser.add_argument("--max-concurrency", type=int, default=None)
+    parser.add_argument("--save-to", default=None)
+    parser.add_argument("--output", default=None, help="Alias for --save-to")
+    parser.add_argument("--user-model", default=None)
+    parser.add_argument("--agent-model", default=None)
+    parser.add_argument("--llm-judge", action="store_true")
+    parser.add_argument("--pricing", type=Path, default=DEFAULT_PRICING)
     args = parser.parse_args()
     config = load_config(args.config)
+    if args.user_model:
+        config.setdefault("user", {})["model"] = args.user_model
+    if args.agent_model:
+        config.setdefault("agent", {})["model"] = args.agent_model
     load_agent_module(args.agent_module)
+    task_ids = [item.strip() for item in args.task_ids.split(",") if item.strip()] if args.task_ids else None
     if args.mock_agent:
-        print(json.dumps(mock_agent_run(config.get("split", "dev")), indent=2))
+        print(json.dumps(mock_agent_run(config.get("split", "dev"), task_ids), indent=2))
         return
     if args.dry_run:
-        print(json.dumps(dry_run(config, args.agent), indent=2))
+        plan = dry_run(config, args.agent, task_ids)
+        plan["communicate_scorer"] = "semantic" if args.llm_judge else "normalized"
+        print(json.dumps(plan, indent=2))
         return
-    print(json.dumps(live_run(config, args.agent), indent=2))
+    print(
+        json.dumps(
+            live_run(
+                config,
+                args.agent,
+                task_ids=task_ids,
+                max_concurrency=args.max_concurrency,
+                save_to=args.output or args.save_to,
+                llm_judge=args.llm_judge,
+                pricing_path=args.pricing,
+            ),
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
