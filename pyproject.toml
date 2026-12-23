@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ex-bench"
+version = "0.1.0"
+description = "Tau-bench-style benchmark for employee-experience and IT service-desk agents"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "MIT"
+authors = [{ name = "EX Bench contributors" }]
+dependencies = [
+    "tau2 @ git+https://github.com/sierra-research/tau2-bench.git@v2.0.0",
+    "pydantic>=2.12",
+    "PyYAML>=6.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.5",
+    "ruff>=0.9.1",
+    "pre-commit>=4.0.0",
+]
+
+[project.scripts]
+ex-bench = "ex_bench.cli:main"
+
+[project.urls]
+Repository = "https://github.com/nlabhilash29/ex-bench"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ex_bench"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"data/ex" = "ex_bench/data/ex"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning:litellm.*:",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+ignore = ["E501"]

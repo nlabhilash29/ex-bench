@@ -1,0 +1,23 @@
+{
+  "clock": "2026-04-06T09:00:00-07:00",
+  "employees": {
+    "emp_014": {
+      "employee_id": "emp_014",
+      "name": "Priya Shah",
+      "email": "priya.shah@acme.example",
+      "department_id": "dept_eng",
+      "manager_id": "emp_003",
+      "title": "Software Engineer",
+      "employment_type": "fte",
+      "status": "active",
+      "start_date": "2024-02-12",
+      "end_date": null,
+      "location": "Austin",
+      "idp_status": "locked",
+      "mfa_enrolled": true,
+      "groups": ["grp_all", "grp_eng"],
+      "device_ids": ["dev_014"]
+    }
+  },
+  "notes": {}
+}

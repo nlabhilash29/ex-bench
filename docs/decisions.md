@@ -1,0 +1,57 @@
+# Decisions
+
+## tau2 pin and registration spike
+
+Date: 2026-12-23
+
+Goal: prove that an external domain named `ex` can register with tau2 and run
+without editing installed tau2 source.
+
+### What was tried
+
+1. Looked up the PyPI distribution named `tau2`. That package is an unrelated
+   magnetics library (`gitlab.com/chilton-group/tau2`). Sierra's runtime is not
+   published on PyPI under a unique name, so EX Bench installs tau2 from GitHub.
+2. Installed Sierra `tau2` **v2.0.0** from
+   `git+https://github.com/sierra-research/tau2-bench.git@v2.0.0`
+   (commit `989d3285ae669e49503324bdb9981bf14fccedeb`).
+3. Default install pulled the text dependencies only. Voice extras were not
+   required. Importing `tau2.registry` succeeded. Voice user registration was
+   skipped because voice packages were absent, which is acceptable for v1 text
+   runs.
+4. Called `registry.register_domain` and `registry.register_tasks` from EX Bench
+   code. Domain `ex` appeared in the registry. A fresh environment loaded, a
+   tool call mutated the DB hash, and the spike task replayed.
+
+### Outcome
+
+**tau2 2.0.0 works.** Fallback to `v1.0.1` was not required.
+
+Pinned dependency:
+
+```text
+tau2 @ git+https://github.com/sierra-research/tau2-bench.git@v2.0.0
+```
+
+Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
+
+### Notes for later milestones
+
+- Installed tau2 looks for built-in domain data under `TAU2_DATA_DIR`. EX Bench
+  loads Acme files from `data/ex` (or `EX_BENCH_DATA_DIR`) and does not need
+  tau2's retail, airline, or telecom files.
+- tau2 2.0 defaults communicate-info scoring to a semantic LLM judge. EX Bench
+  v1 scoring uses substring matching, so runners must select the substring
+  scorer. That keeps evaluation offline.
+- The CLI in tau2 freezes domain choices from the registry at parser setup.
+  EX Bench registers `ex` before invoking tau2, and also ships its own runner.
+- `TAU2_DATA_DIR` can be set to this repository's `data` directory. Built-in
+  tau2 domains will not find their files there; EX Bench runs only domain `ex`.
+
+## Other defaults adopted from the design report
+
+- Fresh repo, MIT licence, depend on pinned tau2 rather than forking.
+- 80 tasks, splits 40 / 16 / 24, plus an 8-task dual-control slice.
+- Test split is public because the data is synthetic.
+- Dual-control slice is included.
+- Leaderboard model plan is recorded in the README; paid baselines are M3.

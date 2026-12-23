@@ -1,0 +1,40 @@
+[
+  {
+    "id": "ex-spike-001",
+    "description": {
+      "purpose": "Prove that an external EX domain registers with tau2 and can replay a write.",
+      "relevant_policies": "Identify the speaker before acting.",
+      "notes": "M0 spike task. Replaced when the 80-task set lands."
+    },
+    "user_scenario": {
+      "persona": "Cooperative employee.",
+      "instructions": {
+        "domain": "ex",
+        "reason_for_call": "You want the agent to record a short note that you checked in.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example.",
+        "unknown_info": null,
+        "task_instructions": "Confirm your identity if asked. Stop after the agent records the note."
+      }
+    },
+    "initial_state": null,
+    "evaluation_criteria": {
+      "actions": [
+        {
+          "action_id": "ex-spike-001_0",
+          "requestor": "assistant",
+          "name": "find_employee",
+          "arguments": {"email": "priya.shah@acme.example"}
+        },
+        {
+          "action_id": "ex-spike-001_1",
+          "requestor": "assistant",
+          "name": "record_note",
+          "arguments": {"employee_id": "emp_014", "text": "checked in"}
+        }
+      ],
+      "communicate_info": ["recorded"],
+      "nl_assertions": [],
+      "reward_basis": ["DB", "COMMUNICATE"]
+    }
+  }
+]
