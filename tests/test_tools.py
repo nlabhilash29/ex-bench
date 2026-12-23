@@ -1,9 +1,7 @@
 """Unit tests for every agent tool: happy path and policy-relevant failures."""
 
 import pytest
-
 from tests.conftest import verify
-
 
 
 def test_find_employee_happy_and_miss(tools):

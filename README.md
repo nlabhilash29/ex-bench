@@ -22,10 +22,7 @@ This project depends on a pinned tau2 release as a library. It does not fork
 tau-bench or tau2-bench, and it does not copy those projects' retail, airline,
 or telecom tasks or databases.
 
-Scenario inspiration for employee-experience workflows comes from publicly
-listed Console playbooks:
-[https://www.console.com/resources/playbooks](https://www.console.com/resources/playbooks).
-Playbook titles were used only as a topic list. Task text is original.
+EX Bench scenario families are inspired by the public Console playbook library at https://www.console.com/resources/playbooks. Playbook text is not copied. Acme data is synthetic. Evaluation design follows tau-bench (Yao et al., 2024) and tau2-bench (Barres et al., 2025).
 
 ```bibtex
 @misc{yao2024tau,
@@ -81,8 +78,9 @@ Tasks live in `data/ex/tasks.json` and follow the tau2 task schema:
 - `evaluation_criteria.communicate_info`: strings the agent must say
 - `evaluation_criteria.reward_basis`: `DB` and `COMMUNICATE` for v1
 
-Splits are in `data/ex/split_tasks.json`: train, dev, test, and the
-dual-control slice.
+v1 ships 96 tasks: 81 backbone families from the playbook library and 15
+gap-fill tasks. Splits are in `data/ex/split_tasks.json`: train 48, dev 18,
+test 30, and a 12-task dual-control slice.
 
 ## Scoring
 

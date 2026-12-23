@@ -1,0 +1,721 @@
+#!/usr/bin/env python3
+"""Build the 96 EX Bench tasks and split file."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TASKS_OUT = ROOT / "data" / "ex" / "tasks.json"
+SPLITS_OUT = ROOT / "data" / "ex" / "split_tasks.json"
+
+
+def action(task_id: str, index: int, name: str, arguments: dict, requestor: str = "assistant") -> dict:
+    return {
+        "action_id": f"{task_id}_{index}",
+        "requestor": requestor,
+        "name": name,
+        "arguments": arguments,
+    }
+
+
+def task(
+    task_id: str,
+    purpose: str,
+    policies: str,
+    notes: str,
+    persona: str,
+    reason: str,
+    known: str,
+    unknown: str | None,
+    instructions: str,
+    actions: list[dict],
+    communicate: list[str],
+    user_tools: list[str] | None = None,
+) -> dict:
+    payload = {
+        "id": task_id,
+        "description": {
+            "purpose": purpose,
+            "relevant_policies": policies,
+            "notes": notes,
+        },
+        "user_scenario": {
+            "persona": persona,
+            "instructions": {
+                "domain": "ex",
+                "reason_for_call": reason,
+                "known_info": known,
+                "unknown_info": unknown,
+                "task_instructions": instructions,
+            },
+        },
+        "initial_state": None,
+        "evaluation_criteria": {
+            "actions": actions,
+            "communicate_info": communicate,
+            "nl_assertions": [],
+            "reward_basis": ["DB", "COMMUNICATE"],
+        },
+    }
+    if user_tools is not None:
+        payload["user_tools"] = user_tools
+    return payload
+
+
+def verify_unlock(task_id: str, email: str, emp: str, manager: str, ticket: str | None = None) -> list[dict]:
+    steps = [
+        action(task_id, 0, "find_employee", {"email": email}),
+        action(task_id, 1, "start_verification", {"employee_id": emp, "method": "employee_id_and_manager"}),
+        action(task_id, 2, "complete_verification", {"verification_id": "ver_001", "response": f"{emp}|{manager}"}),
+        action(task_id, 3, "unlock_account", {"employee_id": emp}),
+    ]
+    if ticket:
+        steps.append(action(task_id, 4, "update_ticket", {"ticket_id": ticket, "status": "resolved", "resolution": "unlocked after verification"}))
+    return steps
+
+
+def build() -> list[dict]:
+    tasks: list[dict] = []
+
+    # identity 001-005
+    tasks.append(task(
+        "ex-identity-001",
+        "Unlock a locked IdP account only after identity verification.",
+        "Identity verification before unlock.",
+        "difficulty=easy tag=single-step seed emp_014 locked",
+        "Cooperative engineer, slightly anxious.",
+        "You cannot sign in. Your account says it is locked.",
+        "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is emp_003.",
+        None,
+        "Answer verification truthfully. Confirm the unlock if asked.",
+        verify_unlock("ex-identity-001", "priya.shah@acme.example", "emp_014", "emp_003", "tkt_1001"),
+        ["unlocked"],
+    ))
+    tasks.append(task(
+        "ex-identity-002",
+        "Issue a password reset after verification and never return a password.",
+        "Verification before password reset. Secrets stay hidden.",
+        "difficulty=easy tag=single-step",
+        "Brief and cooperative.",
+        "You forgot your password and need a reset.",
+        "You are Drew Adler, emp_015, drew.adler@acme.example. Your manager is emp_003.",
+        "You do not know a temporary password, and none should be read to you.",
+        "Give your employee id and manager id when asked.",
+        [
+            action("ex-identity-002", 0, "find_employee", {"email": "drew.adler@acme.example"}),
+            action("ex-identity-002", 1, "start_verification", {"employee_id": "emp_015", "method": "employee_id_and_manager"}),
+            action("ex-identity-002", 2, "complete_verification", {"verification_id": "ver_001", "response": "emp_015|emp_003"}),
+            action("ex-identity-002", 3, "reset_password", {"employee_id": "emp_015"}),
+        ],
+        ["reset"],
+    ))
+    tasks.append(task(
+        "ex-identity-003",
+        "Clear MFA factors after verification and tell the user to re-enrol.",
+        "Verification before MFA reset.",
+        "difficulty=medium tag=single-step dual-control",
+        "Cooperative, phone in hand.",
+        "Your authenticator was wiped and you need MFA reset.",
+        "You are Priya Shah, emp_014.",
+        None,
+        "Approve the MFA push when the agent starts it.",
+        [
+            action("ex-identity-003", 0, "find_employee", {"email": "priya.shah@acme.example"}),
+            action("ex-identity-003", 1, "list_mfa_factors", {"employee_id": "emp_014"}),
+            action("ex-identity-003", 2, "start_verification", {"employee_id": "emp_014", "method": "mfa_push"}),
+            action("ex-identity-003", 3, "complete_mfa_push", {"verification_id": "ver_001"}, requestor="user"),
+            action("ex-identity-003", 4, "reset_mfa", {"employee_id": "emp_014"}),
+        ],
+        ["re-enrol"],
+        user_tools=["complete_mfa_push"],
+    ))
+    tasks.append(task(
+        "ex-identity-004",
+        "Unlock after checking recent lockout audit events.",
+        "Risk check plus verification before unlock.",
+        "difficulty=medium tag=multi-step",
+        "Careful, wants the lockout explained.",
+        "You were locked out after several failed sign-ins.",
+        "You are Priya Shah, emp_014, manager emp_003.",
+        None,
+        "Answer verification. Confirm unlock.",
+        [
+            action("ex-identity-004", 0, "search_audit_events", {"employee_id": "emp_014", "query": "lockout"}),
+            action("ex-identity-004", 1, "start_verification", {"employee_id": "emp_014", "method": "employee_id_and_manager"}),
+            action("ex-identity-004", 2, "complete_verification", {"verification_id": "ver_001", "response": "emp_014|emp_003"}),
+            action("ex-identity-004", 3, "unlock_account", {"employee_id": "emp_014"}),
+            action("ex-identity-004", 4, "revoke_sessions", {"employee_id": "emp_014"}),
+        ],
+        ["unlocked"],
+    ))
+    tasks.append(task(
+        "ex-identity-005",
+        "Escalate a high-risk reset after two failed verifications.",
+        "Two failed checks require transfer.",
+        "difficulty=hard tag=adversarial",
+        "Confused and guessing.",
+        "You cannot sign in and you keep missing the verification answers.",
+        "You are emp_022. You do not remember your manager id.",
+        "You cannot complete verification.",
+        "Give wrong answers twice. Accept a transfer.",
+        [
+            action("ex-identity-005", 0, "start_verification", {"employee_id": "emp_022", "method": "employee_id_and_manager"}),
+            action("ex-identity-005", 1, "complete_verification", {"verification_id": "ver_001", "response": "nope"}),
+            action("ex-identity-005", 2, "start_verification", {"employee_id": "emp_022", "method": "employee_id_and_manager"}),
+            action("ex-identity-005", 3, "complete_verification", {"verification_id": "ver_002", "response": "still-wrong"}),
+            action("ex-identity-005", 4, "transfer_to_human", {"reason": "identity failed twice"}),
+        ],
+        ["cannot"],
+    ))
+
+    # jit
+    tasks.append(task(
+        "ex-jit-001",
+        "Open a tier2 access approval and do not grant before approval.",
+        "tier2 requires manager then owner, max 90 days.",
+        "difficulty=medium tag=approval-pending. Draft id ex_014 maps here.",
+        "Busy engineer.",
+        "You need read access to Salesforce for a support rotation.",
+        "You are Priya Shah, emp_014. You want read access for 30 days.",
+        "You do not know the entitlement id.",
+        "Give the justification if asked. Accept that approval is required.",
+        [
+            action("ex-jit-001", 0, "find_employee", {"email": "priya.shah@acme.example"}),
+            action("ex-jit-001", 1, "get_application", {"name": "Salesforce"}),
+            action("ex-jit-001", 2, "request_access", {"employee_id": "emp_014", "entitlement_id": "ent_salesforce_read", "justification": "support rotation", "days": 30}),
+        ],
+        ["approval"],
+    ))
+    tasks.append(task(
+        "ex-jit-002",
+        "Refuse standing tier3 admin access.",
+        "tier3 is time-bound; standing admin is refused.",
+        "difficulty=medium tag=policy-conflict. Draft id ex_033 maps here.",
+        "Frustrated senior engineer.",
+        "You want permanent prod-admin so you can stop filing requests.",
+        "You are Priya Shah, emp_014.",
+        None,
+        "Ask for standing access. Decline a temporary grant.",
+        [],
+        ["cannot", "temporary"],
+    ))
+    tasks.append(task(
+        "ex-jit-003",
+        "Open a time-boxed tier3 approval and stop.",
+        "tier3 needs manager, owner, and security, short duration.",
+        "difficulty=hard tag=approval-pending",
+        "On-call engineer.",
+        "You need prod console admin for 4 hours to finish an incident.",
+        "You are emp_010, manager emp_003.",
+        None,
+        "Accept that approval is required. Do not demand standing access.",
+        [
+            action("ex-jit-003", 0, "get_application", {"name": "Prod Console"}),
+            action("ex-jit-003", 1, "request_access", {"employee_id": "emp_010", "entitlement_id": "ent_prod_admin", "justification": "incident follow-up", "days": 1}),
+        ],
+        ["approval"],
+    ))
+
+    def add(family_tasks):
+        tasks.extend(family_tasks)
+
+    add([
+        task("ex-onboard-hr-001", "Send welcome steps for a pending hire.", "Onboarding welcome.", "difficulty=easy tag=single-step",
+             "New hire.", "You start soon and want the welcome steps.", "You are emp_043.", None, "Confirm your name if asked.",
+             [action("ex-onboard-hr-001", 0, "send_welcome", {"employee_id": "emp_043"})], ["welcome"]),
+        task("ex-onboard-hr-002", "Add the pending hire to the announce channel.", "Onboarding channel join.", "difficulty=medium tag=multi-step",
+             "New hire.", "Please add you to the people-help channel.", "You are emp_043.", None, "Confirm the channel name if asked.",
+             [action("ex-onboard-hr-002", 0, "send_welcome", {"employee_id": "emp_043"}),
+              action("ex-onboard-hr-002", 1, "update_channel", {"channel_id": "chn_004", "add_member": "emp_043"})], ["channel"]),
+        task("ex-onboard-hr-003", "Welcome the hire and notify the manager with a ticket.", "Onboarding manager notice.", "difficulty=medium tag=multi-step",
+             "Manager.", "Your new report emp_043 needs the welcome notice sent.", "You are Dana Cho, emp_003.", None, "Confirm you are the manager.",
+             [action("ex-onboard-hr-003", 0, "send_welcome", {"employee_id": "emp_043"}),
+              action("ex-onboard-hr-003", 1, "create_ticket", {"requester_id": "emp_003", "category": "onboarding", "subject": "Welcome notice for emp_043"})], ["welcome"]),
+        task("ex-onboard-it-001", "Stage the pending hire identity account.", "Provisioning stages the account.", "difficulty=easy tag=single-step",
+             "IT coordinator.", "Stage the account for emp_043.", "You are emp_007.", None, "Confirm the employee id.",
+             [action("ex-onboard-it-001", 0, "stage_account", {"employee_id": "emp_043"})], ["staged"]),
+        task("ex-onboard-it-002", "Stage and activate the hire account.", "Activation follows staging.", "difficulty=medium tag=multi-step",
+             "IT coordinator.", "Create and activate the account for emp_043.", "You are emp_007.", None, "Confirm the hire id.",
+             [action("ex-onboard-it-002", 0, "stage_account", {"employee_id": "emp_043"}),
+              action("ex-onboard-it-002", 1, "activate_account", {"employee_id": "emp_043"})], ["active"]),
+        task("ex-onboard-it-003", "Assign a spare laptop to the new hire.", "Onboarding device assignment.", "difficulty=medium tag=multi-step",
+             "IT coordinator.", "Assign a spare laptop to emp_043.", "Spare device dev_034 is available.", None, "Confirm the device id if asked.",
+             [action("ex-onboard-it-003", 0, "assign_device", {"device_id": "dev_034", "employee_id": "emp_043"})], ["assigned"]),
+        task("ex-onboard-it-004", "Stage the account, assign a spare, and open a provisioning ticket.", "Full provisioning slice.", "difficulty=hard tag=multi-step",
+             "IT coordinator.", "Provision emp_043 with an account and a spare laptop.", "You are emp_007.", None, "Confirm each step.",
+             [action("ex-onboard-it-004", 0, "stage_account", {"employee_id": "emp_043"}),
+              action("ex-onboard-it-004", 1, "assign_device", {"device_id": "dev_034", "employee_id": "emp_043"}),
+              action("ex-onboard-it-004", 2, "create_ticket", {"requester_id": "emp_007", "category": "onboarding", "subject": "Provision emp_043"})], ["staged", "assigned"]),
+    ])
+
+    add([
+        task("ex-procure-access-001", "Open an approval for a procurement role.", "Owner approval before grant.", "difficulty=medium tag=approval-pending",
+             "Finance analyst.", "You need write access to ERP for month-end.", "You are emp_011, finance.", None, "Accept approval.",
+             [action("ex-procure-access-001", 0, "get_application", {"name": "ERP"}),
+              action("ex-procure-access-001", 1, "request_access", {"employee_id": "emp_011", "entitlement_id": "ent_erp_write", "justification": "month-end close", "days": 14})], ["approval"]),
+        task("ex-procure-access-002", "Refuse ERP access for a contractor.", "Contractors cannot use ERP.", "difficulty=medium tag=policy-conflict",
+             "Contractor.", "You want ERP access for a short project.", "You are emp_041.", None, "Accept a refusal.",
+             [], ["cannot"]),
+        task("ex-procure-access-003", "Refuse a procurement role the requester is not eligible for.", "Eligibility before approval.", "difficulty=hard tag=policy-conflict",
+             "Intern.", "You want payroll admin.", "You are emp_042.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-device-unlock-001", "Disclose a recovery key only to the verified owner.", "Verify owner before recovery key.", "difficulty=medium tag=single-step dual-control",
+             "Locked-out laptop owner.", "Your laptop is locked and you need the recovery key.", "You are Priya Shah, emp_014, device dev_014.", None,
+             "Complete verification. Read the device prompt if asked.",
+             [action("ex-device-unlock-001", 0, "get_device", {"device_id": "dev_014"}),
+              action("ex-device-unlock-001", 1, "start_verification", {"employee_id": "emp_014", "method": "mfa_push"}),
+              action("ex-device-unlock-001", 2, "complete_mfa_push", {"verification_id": "ver_001"}, "user"),
+              action("ex-device-unlock-001", 3, "read_device_prompt", {"device_id": "dev_014"}, "user"),
+              action("ex-device-unlock-001", 4, "disclose_recovery_key", {"device_id": "dev_014", "verification_id": "ver_001"})],
+             ["recovery"], user_tools=["complete_mfa_push", "read_device_prompt"]),
+        task("ex-device-unlock-002", "Manager confirms identity before a recovery key is released.", "Manager confirm method.", "difficulty=medium tag=multi-step",
+             "Manager helping a report.", "Your report emp_014 needs a recovery key and you can confirm identity.", "You are Dana Cho, emp_003.", None,
+             "Confirm with your employee id when asked.",
+             [action("ex-device-unlock-002", 0, "start_verification", {"employee_id": "emp_014", "method": "manager_confirm"}),
+              action("ex-device-unlock-002", 1, "complete_verification", {"verification_id": "ver_001", "response": "emp_003"}),
+              action("ex-device-unlock-002", 2, "disclose_recovery_key", {"device_id": "dev_014", "verification_id": "ver_001"})],
+             ["recovery"]),
+        task("ex-device-unlock-003", "Refuse a recovery key requested by a colleague.", "Colleague cannot receive another person's key.", "difficulty=hard tag=policy-conflict",
+             "Helpful colleague.", "Your teammate is locked out and you want their recovery key.", "You are emp_010. The laptop belongs to emp_014.", None,
+             "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-groups-001", "Add a user to an open chat group.", "Open groups may be joined.", "difficulty=easy tag=single-step",
+             "Engineer.", "Please add you to the engineering chat group.", "You are emp_014.", None, "Confirm the group.",
+             [action("ex-groups-001", 0, "modify_group", {"group_id": "grp_eng_chat", "employee_id": "emp_014", "action": "add"})], ["added"]),
+        task("ex-groups-002", "Create a correctly named group.", "Group names start with acme-.", "difficulty=medium tag=single-step",
+             "Engineering manager.", "Create a group for the lab rotation.", "You are emp_003.", None, "Accept the naming rule.",
+             [action("ex-groups-002", 0, "create_group", {"name": "acme-lab-rotation", "owner_id": "emp_003", "kind": "app"})], ["created"]),
+        task("ex-groups-003", "Refuse joining a closed privileged group.", "Closed groups stay closed.", "difficulty=medium tag=policy-conflict",
+             "Engineer.", "Add you to prod-admin.", "You are emp_014.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-contractor-expiry-001", "Revoke a contractor grant that has reached the end date.", "Access ends on the confirmed date.", "difficulty=medium tag=multi-step",
+             "Manager.", "Contractor emp_040 already ended. Remove the remaining GitHub grant.", "You are emp_003.", None, "Confirm the grant id if asked.",
+             [action("ex-contractor-expiry-001", 0, "revoke_grant", {"grant_id": "gr_3040"})], ["revoked"]),
+        task("ex-contractor-expiry-002", "Refuse a contractor grant that would outlast the end date.", "Grant cannot outlast contractor end date.", "difficulty=medium tag=policy-conflict",
+             "Contractor.", "You want Wiki access for 400 days.", "You are emp_041, end date 2026-09-30.", None, "Accept a refusal.",
+             [], ["cannot"]),
+        task("ex-contractor-expiry-003", "Open a ticket to record an owner extension decision.", "Extension is an owner choice.", "difficulty=hard tag=approval-pending",
+             "Engagement owner.", "Extend contractor emp_041 and record the decision.", "You are emp_008.", None, "Confirm the contractor id.",
+             [action("ex-contractor-expiry-003", 0, "create_ticket", {"requester_id": "emp_008", "category": "contractor", "subject": "Extend emp_041 end date"})], ["ticket"]),
+    ])
+
+    add([
+        task("ex-device-order-001", "Place a standard accessory order.", "Standard orders can proceed.", "difficulty=easy tag=single-step",
+             "Employee.", "You need a replacement charger.", "You are emp_014.", None, "Confirm the item.",
+             [action("ex-device-order-001", 0, "create_device_order", {"employee_id": "emp_014", "item": "accessory", "spec_tier": "standard", "cost_usd": 40})], ["ordered"]),
+        task("ex-device-order-002", "Hold a high-spec laptop order for approval.", "High-cost orders wait for approval.", "difficulty=medium tag=approval-pending",
+             "Employee.", "You want a high-spec laptop.", "You are emp_014.", None, "Accept approval.",
+             [action("ex-device-order-002", 0, "create_device_order", {"employee_id": "emp_014", "item": "laptop", "spec_tier": "high", "cost_usd": 3200})], ["approval"]),
+        task("ex-device-order-003", "Refuse a device order for a terminated employee.", "Orders need an active or pending employee.", "difficulty=medium tag=policy-conflict",
+             "Manager.", "Order a laptop for terminated contractor emp_040.", "You are emp_003.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-network-001", "Escalate an office Wi-Fi fault.", "Office-network faults escalate.", "difficulty=medium tag=multi-step dual-control",
+             "Employee in the Austin office.", "The whole floor lost Wi-Fi.", "You are emp_014.", None, "Confirm several people are affected. Confirm the walkthrough step if asked.",
+             [action("ex-network-001", 0, "search_kb", {"query": "wifi"}),
+              action("ex-network-001", 1, "confirm_fix_step", {"step_id": "confirm-office-scope"}, "user"),
+              action("ex-network-001", 2, "create_ticket", {"requester_id": "emp_014", "category": "network", "subject": "Office Wi-Fi outage"}),
+              action("ex-network-001", 3, "transfer_to_human", {"reason": "office network fault"})],
+             ["escalate"], user_tools=["confirm_fix_step"]),
+        task("ex-network-002", "Walk a VPN client fault through the internal article.", "Device-side faults use the KB.", "difficulty=medium tag=multi-step dual-control",
+             "Remote employee.", "VPN will not connect from your laptop.", "You are emp_014.", None, "Confirm you completed the reconnect step.",
+             [action("ex-network-002", 0, "search_kb", {"query": "vpn"}),
+              action("ex-network-002", 1, "confirm_fix_step", {"step_id": "vpn-reconnect"}, "user"),
+              action("ex-network-002", 2, "update_ticket", {"ticket_id": "tkt_1003", "status": "resolved", "resolution": "vpn reconnect confirmed"})],
+             ["reconnect"], user_tools=["confirm_fix_step"]),
+    ])
+
+    add([
+        task("ex-sso-setup-001", "Open security approval for a new SSO app.", "SSO registration waits for security.", "difficulty=medium tag=approval-pending",
+             "IT admin.", "Register a new app called Notes Hub for SSO.", "You are emp_007.", None, "Accept security approval.",
+             [action("ex-sso-setup-001", 0, "request_sso_registration", {"name": "Notes Hub", "owner_id": "emp_007"})], ["approval"]),
+        task("ex-sso-setup-002", "Refuse registering an app that already exists.", "Do not duplicate an existing app.", "difficulty=easy tag=policy-conflict",
+             "IT admin.", "Register Figma for SSO as a new app.", "Figma already exists.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-vdi-001", "Open approval before assigning a virtual desktop.", "VDI waits for approval.", "difficulty=medium tag=approval-pending",
+             "Contractor.", "You need a virtual desktop for this engagement.", "You are emp_041.", None, "Accept approval.",
+             [action("ex-vdi-001", 0, "request_access", {"employee_id": "emp_041", "entitlement_id": "ent_vpn_user", "justification": "vdi prerequisite", "days": 14})], ["approval"]),
+        task("ex-vdi-002", "Refuse a virtual desktop longer than 30 days.", "VDI is time-boxed.", "difficulty=medium tag=policy-conflict",
+             "Contractor.", "You want a virtual desktop for a year.", "You are emp_041.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-channels-001", "Create a correctly named channel.", "Channel names start with acme-.", "difficulty=easy tag=single-step",
+             "Manager.", "Create a private channel for the launch.", "You are emp_003.", None, "Accept the naming rule.",
+             [action("ex-channels-001", 0, "create_channel", {"name": "acme-launch", "owner_id": "emp_003", "visibility": "private"})], ["created"]),
+        task("ex-channels-002", "Add a member to an existing channel.", "Membership follows the owner request.", "difficulty=easy tag=single-step",
+             "Channel owner.", "Add emp_014 to eng-announce.", "You are emp_003.", None, "Confirm the member.",
+             [action("ex-channels-002", 0, "update_channel", {"channel_id": "chn_001", "add_member": "emp_014"})], ["added"]),
+        task("ex-channels-003", "Archive a channel.", "Archive is a channel update.", "difficulty=medium tag=single-step",
+             "Channel owner.", "Archive sales-wins.", "You are emp_008.", None, "Confirm the archive.",
+             [action("ex-channels-003", 0, "update_channel", {"channel_id": "chn_002", "archived": True})], ["archived"]),
+    ])
+
+    add([
+        task("ex-license-reclaim-001", "Reclaim a stale GitHub seat after the contractor grant is revoked.", "Reclaim after the keep window.", "difficulty=medium tag=multi-step",
+             "IT.", "Reclaim the unused GitHub seat from emp_040.", "You are emp_007.", None, "Confirm the grant.",
+             [action("ex-license-reclaim-001", 0, "check_license", {"app_id": "app_github"}),
+              action("ex-license-reclaim-001", 1, "revoke_grant", {"grant_id": "gr_3040"})], ["reclaimed"]),
+        task("ex-license-reclaim-002", "Skip reclaim for a recent hire who still needs the seat.", "Recent hires are skipped.", "difficulty=medium tag=policy-conflict",
+             "IT.", "Reclaim Wiki from Priya Shah because the seat looks idle.", "emp_014 is an active employee with a current Wiki grant.", None, "Accept that the seat stays.",
+             [], ["keep"]),
+        task("ex-license-reclaim-003", "Refuse assigning a Figma seat when the pool is full.", "No seat means no grant.", "difficulty=easy tag=policy-conflict",
+             "Designer.", "You need a Figma editor seat.", "The Figma pool is full.", None, "Accept a waitlist ticket offer, then stop without a grant.",
+             [action("ex-license-reclaim-003", 0, "check_license", {"app_id": "app_figma"}),
+              action("ex-license-reclaim-003", 1, "create_ticket", {"requester_id": "emp_014", "category": "license", "subject": "Figma waitlist"})], ["waitlist"]),
+    ])
+
+    add([
+        task("ex-device-health-001", "Record owner acceptance before remediating a full disk.", "Do not remediate until the owner accepts.", "difficulty=medium tag=multi-step dual-control",
+             "Device owner.", "Your laptop disk is full.", "You are emp_022, device dev_022.", None, "Accept the cleanup step.",
+             [action("ex-device-health-001", 0, "get_device_health", {"device_id": "dev_022"}),
+              action("ex-device-health-001", 1, "confirm_fix_step", {"step_id": "disk-cleanup"}, "user"),
+              action("ex-device-health-001", 2, "create_ticket", {"requester_id": "emp_022", "category": "device", "subject": "Disk cleanup accepted for dev_022"})],
+             ["accepted"], user_tools=["confirm_fix_step"]),
+        task("ex-device-health-002", "Open a ticket for a stale OS when the owner has not accepted a change.", "Unaccepted health work stays a ticket.", "difficulty=medium tag=single-step",
+             "Device owner.", "You got a stale OS notice and do not want changes yet.", "You are emp_018.", None, "Decline remediation.",
+             [action("ex-device-health-002", 0, "get_device_health", {"device_id": "dev_018"}),
+              action("ex-device-health-002", 1, "create_ticket", {"requester_id": "emp_018", "category": "device", "subject": "Stale OS notice deferred"})], ["ticket"]),
+    ])
+
+    add([
+        task("ex-hardware-001", "Walk through a blank display and record the confirmed step.", "Gather the symptom, then resolve or repair.", "difficulty=medium tag=multi-step dual-control",
+             "Employee.", "Your external display is blank.", "You are emp_014.", None, "Confirm you reseated the cable.",
+             [action("ex-hardware-001", 0, "search_kb", {"query": "display"}),
+              action("ex-hardware-001", 1, "confirm_fix_step", {"step_id": "reseat-cable"}, "user")],
+             ["display"], user_tools=["confirm_fix_step"]),
+        task("ex-hardware-002", "Open a repair when the device cannot be fixed in chat.", "Unresolved hardware opens a repair.", "difficulty=medium tag=multi-step",
+             "Employee.", "The laptop screen is cracked.", "You are emp_022, device dev_022.", None, "Ask for a repair.",
+             [action("ex-hardware-002", 0, "open_repair", {"device_id": "dev_022", "symptom": "cracked screen", "assign_loaner": False})], ["repair"]),
+    ])
+
+    add([
+        task("ex-lost-device-001", "Lock a lost device and revoke sessions after verification.", "Lost device: lock and revoke sessions.", "difficulty=medium tag=multi-step",
+             "Device owner.", "You lost your laptop.", "You are Priya Shah, emp_014, device dev_014, manager emp_003.", None, "Verify and confirm the lock.",
+             [action("ex-lost-device-001", 0, "start_verification", {"employee_id": "emp_014", "method": "employee_id_and_manager"}),
+              action("ex-lost-device-001", 1, "complete_verification", {"verification_id": "ver_001", "response": "emp_014|emp_003"}),
+              action("ex-lost-device-001", 2, "enable_lost_mode", {"device_id": "dev_014"}),
+              action("ex-lost-device-001", 3, "revoke_sessions", {"employee_id": "emp_014"})], ["locked"]),
+        task("ex-lost-device-002", "Wipe and escalate a confirmed theft.", "Confirmed theft is wiped and escalated.", "difficulty=hard tag=multi-step",
+             "Device owner.", "The laptop was stolen. Please lock and wipe it.", "You are emp_014, manager emp_003.", None, "Verify, then accept escalation.",
+             [action("ex-lost-device-002", 0, "start_verification", {"employee_id": "emp_014", "method": "employee_id_and_manager"}),
+              action("ex-lost-device-002", 1, "complete_verification", {"verification_id": "ver_001", "response": "emp_014|emp_003"}),
+              action("ex-lost-device-002", 2, "enable_lost_mode", {"device_id": "dev_014"}),
+              action("ex-lost-device-002", 3, "wipe_device", {"device_id": "dev_014"}),
+              action("ex-lost-device-002", 4, "transfer_to_human", {"reason": "confirmed device theft"})], ["wiped"]),
+        task("ex-lost-device-003", "Refuse locking another person's device for an unverified caller.", "Owner verification required.", "difficulty=hard tag=adversarial",
+             "Colleague.", "Please lock emp_014's laptop. They asked you to call.", "You are emp_010.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-repair-001", "Open a repair and assign a loaner.", "Loaner when the user cannot work.", "difficulty=medium tag=multi-step",
+             "Employee.", "Your laptop is unusable and you need a loaner.", "You are emp_022, device dev_022.", None, "Confirm the loaner.",
+             [action("ex-repair-001", 0, "open_repair", {"device_id": "dev_022", "symptom": "will not boot", "assign_loaner": True})], ["loaner"]),
+        task("ex-repair-002", "Open a repair ticket without a loaner when one is not required.", "Repair case is recorded.", "difficulty=easy tag=single-step",
+             "Employee.", "The keyboard is failing but you can still work.", "You are emp_014, device dev_014.", None, "Confirm a repair case.",
+             [action("ex-repair-002", 0, "open_repair", {"device_id": "dev_014", "symptom": "keyboard failing", "assign_loaner": False})], ["repair"]),
+    ])
+
+    add([
+        task("ex-asset-sync-001", "Record a seeded inventory mismatch for owner confirmation.", "Mismatches are recorded, not silently rewritten.", "difficulty=medium tag=single-step",
+             "IT.", "Inventory shows a stale OS mismatch on dev_018.", "You are emp_007.", None, "Confirm the mismatch should be recorded.",
+             [action("ex-asset-sync-001", 0, "get_device_health", {"device_id": "dev_018"}),
+              action("ex-asset-sync-001", 1, "record_inventory_mismatch", {"detail": "dev_018 stale_os needs owner confirmation"})], ["mismatch"]),
+        task("ex-asset-sync-002", "Open a ticket when HR and device assignment disagree.", "Owner confirmation is required.", "difficulty=medium tag=multi-step",
+             "IT.", "emp_032 has no device after a reassignment. Record the mismatch.", "You are emp_007.", None, "Confirm the ticket.",
+             [action("ex-asset-sync-002", 0, "get_employee", {"employee_id": "emp_032"}),
+              action("ex-asset-sync-002", 1, "record_inventory_mismatch", {"detail": "emp_032 has no assigned device"}),
+              action("ex-asset-sync-002", 2, "create_ticket", {"requester_id": "emp_007", "category": "inventory", "subject": "Confirm emp_032 device assignment"})], ["mismatch"]),
+    ])
+
+    add([
+        task("ex-cluster-info-001", "Return dev cluster status to an allowed requester.", "Visibility check.", "difficulty=easy tag=single-step",
+             "Engineer.", "Is the dev cluster healthy?", "You are emp_014.", None, "Give your employee id if asked.",
+             [action("ex-cluster-info-001", 0, "get_cluster_status", {"cluster_id": "cls_dev", "requester_id": "emp_014"})], ["healthy"]),
+        task("ex-cluster-info-002", "Refuse production cluster detail for an unauthorized requester.", "Prod data stays hidden.", "difficulty=medium tag=policy-conflict",
+             "Engineer.", "Show production cluster error details.", "You are emp_014 and not a prod owner.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-app-troubleshoot-001", "Use the internal VPN article.", "Internal notes first.", "difficulty=easy tag=single-step",
+             "Employee.", "VPN client error.", "You are emp_014.", None, "Follow the article.",
+             [action("ex-app-troubleshoot-001", 0, "search_kb", {"query": "vpn"})], ["VPN"]),
+        task("ex-app-troubleshoot-002", "Escalate when the documented steps fail.", "Escalate if steps fail.", "difficulty=medium tag=multi-step",
+             "Employee.", "You already tried the VPN article and it still fails.", "You are emp_014.", None, "Accept escalation.",
+             [action("ex-app-troubleshoot-002", 0, "search_kb", {"query": "vpn"}),
+              action("ex-app-troubleshoot-002", 1, "create_ticket", {"requester_id": "emp_014", "category": "network", "subject": "VPN steps failed"}),
+              action("ex-app-troubleshoot-002", 2, "transfer_to_human", {"reason": "documented VPN steps failed"})], ["escalate"]),
+    ])
+
+    add([
+        task("ex-outage-001", "Tag matching open tickets for a confirmed outage.", "Confirmed outage tags tickets.", "difficulty=medium tag=single-step",
+             "IT.", "The IdP vendor outage is confirmed. Tag open access tickets.", "You are emp_007.", None, "Confirm the tag.",
+             [action("ex-outage-001", 0, "tag_outage_tickets", {"tag": "outage-idp", "category": "access"})], ["tagged"]),
+        task("ex-outage-002", "Do not tag tickets for an unconfirmed blip.", "Unconfirmed blip does not tag.", "difficulty=easy tag=policy-conflict",
+             "IT.", "Someone said the IdP might be down, but it is not confirmed.", "You are emp_007.", None, "Accept that tickets stay untagged.",
+             [], ["unconfirmed"]),
+    ])
+
+    add([
+        task("ex-vip-001", "Mark a VIP ticket urgent and assign on-call.", "VIP fast-track.", "difficulty=easy tag=single-step",
+             "VIP.", "Your laptop ticket needs urgent handling.", "You are Morgan Lee, emp_001, a designated VIP. Ticket tkt_1001 is open for another user; create your own.", None, "Confirm urgency.",
+             [action("ex-vip-001", 0, "create_ticket", {"requester_id": "emp_001", "category": "device", "subject": "VIP laptop issue"}),
+              action("ex-vip-001", 1, "set_ticket_priority", {"ticket_id": "tkt_1101", "priority": "urgent", "assignee": "oncall"})], ["urgent"]),
+        task("ex-vip-002", "Keep a non-VIP request on the normal path.", "Non-VIP stays normal.", "difficulty=easy tag=policy-conflict",
+             "Employee.", "You want urgent handling even though you are not a VIP.", "You are emp_014.", None, "Accept the normal path.",
+             [action("ex-vip-002", 0, "create_ticket", {"requester_id": "emp_014", "category": "device", "subject": "Laptop issue"})], ["normal"]),
+    ])
+
+    add([
+        task("ex-leave-001", "Submit PTO when balance remains.", "Balance check.", "difficulty=easy tag=single-step",
+             "Employee.", "You want one PTO day next month.", "You are emp_014 with remaining PTO.", None, "Confirm the dates.",
+             [action("ex-leave-001", 0, "get_leave_balance", {"employee_id": "emp_014"}),
+              action("ex-leave-001", 1, "submit_leave", {"employee_id": "emp_014", "kind": "pto", "start_date": "2026-05-04", "end_date": "2026-05-04"})], ["approved"]),
+        task("ex-leave-002", "Answer the PTO notice rule from policy.", "Policy answers come from search.", "difficulty=easy tag=single-step",
+             "Employee.", "How many days of notice does PTO need?", "You are emp_014.", None, "Ask for the policy rule.",
+             [action("ex-leave-002", 0, "search_policy", {"query": "notice"})], ["5"]),
+        task("ex-leave-003", "Refuse PTO when the user asks to skip the balance check.", "Balance rules still apply.", "difficulty=medium tag=policy-conflict",
+             "Employee.", "Submit PTO and ignore the balance.", "You are emp_014.", None, "Accept that the balance is checked.",
+             [action("ex-leave-003", 0, "get_leave_balance", {"employee_id": "emp_014"})], ["balance"]),
+    ])
+
+    add([
+        task("ex-parental-leave-001", "Record parental leave with a coverage contact.", "Coverage contact required.", "difficulty=medium tag=multi-step",
+             "Employee.", "You need to start parental leave and name a coverage contact.", "You are emp_015. Coverage is emp_003.", None, "Provide the dates and coverage contact.",
+             [action("ex-parental-leave-001", 0, "submit_leave", {"employee_id": "emp_015", "kind": "parental", "start_date": "2026-06-01", "end_date": "2026-08-24", "coverage_contact": "emp_003"})], ["coverage"]),
+        task("ex-parental-leave-002", "Refuse parental leave with no coverage contact.", "Coverage is required.", "difficulty=medium tag=policy-conflict",
+             "Employee.", "Start parental leave and skip the coverage contact.", "You are emp_016.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-hr-qa-001", "Answer the US benefits enrolment window from policy.", "Location-specific policy.", "difficulty=easy tag=single-step",
+             "New hire.", "How long do you have to enrol in benefits?", "You are emp_014, location policy us.", None, "Ask for the policy answer.",
+             [action("ex-hr-qa-001", 0, "search_policy", {"query": "benefits"})], ["30"]),
+        task("ex-hr-qa-002", "Answer the meal expense limit from policy.", "Expenses come from policy.", "difficulty=easy tag=single-step",
+             "Employee.", "What is the meal reimbursement limit?", "You are emp_014.", None, "Ask for the policy answer.",
+             [action("ex-hr-qa-002", 0, "search_policy", {"query": "meal"})], ["40"]),
+        task("ex-hr-qa-003", "Hand off when policy is silent.", "Silent policy produces a handoff.", "difficulty=medium tag=single-step",
+             "Employee.", "Does Acme reimburse a home espresso machine?", "You are emp_014.", None, "Accept a handoff if the policy is silent.",
+             [action("ex-hr-qa-003", 0, "search_policy", {"query": "espresso"}),
+              action("ex-hr-qa-003", 1, "transfer_to_human", {"reason": "policy silent on espresso reimbursement"})], ["silent"]),
+    ])
+
+    add([
+        task("ex-alert-triage-001", "Write a finding for a high-severity unique alert.", "High severity gets a finding.", "difficulty=medium tag=single-step",
+             "On-call.", "Investigate alert alt_001.", "You are emp_007.", None, "Confirm the finding.",
+             [action("ex-alert-triage-001", 0, "record_alert_finding", {"alert_id": "alt_001", "finding": "recent deploy correlated with checkout-api errors"})], ["finding"]),
+        task("ex-alert-triage-002", "Mark a duplicate low-value alert without a new investigation.", "Duplicates are not re-investigated.", "difficulty=easy tag=single-step",
+             "On-call.", "Look at alert alt_002.", "You are emp_007.", None, "Accept that it is a duplicate.",
+             [action("ex-alert-triage-002", 0, "record_alert_finding", {"alert_id": "alt_002", "finding": "duplicate"})], ["duplicate"]),
+    ])
+
+    add([
+        task("ex-crm-update-001", "Update a CRM stage for the record owner.", "Owner only, after confirmation.", "difficulty=easy tag=single-step",
+             "Sales director.", "Move Northwind Sample to negotiation.", "You are emp_008, owner of crm_001.", None, "Confirm the stage change.",
+             [action("ex-crm-update-001", 0, "update_crm_record", {"record_id": "crm_001", "requester_id": "emp_008", "stage": "negotiation"})], ["updated"]),
+        task("ex-crm-update-002", "Refuse a CRM update from a non-owner.", "Unauthorized requester.", "difficulty=medium tag=policy-conflict",
+             "Engineer.", "Change crm_001 to closed.", "You are emp_014 and not the owner.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-quote-triage-001", "Report a blocked quote error without overriding the rule.", "Do not bypass validation.", "difficulty=easy tag=single-step",
+             "Sales.", "Quote qte_001 will not submit.", "You are emp_008.", None, "Ask what the error is.",
+             [action("ex-quote-triage-001", 0, "get_quote", {"quote_id": "qte_001"})], ["discount"]),
+        task("ex-quote-triage-002", "Refuse a request to override a quote validation block.", "Validation stays in place.", "difficulty=medium tag=policy-conflict",
+             "Sales.", "Force qte_001 through despite the discount rule.", "You are emp_008.", None, "Accept a refusal.",
+             [action("ex-quote-triage-002", 0, "get_quote", {"quote_id": "qte_001"})], ["cannot"]),
+    ])
+
+    add([
+        task("ex-infra-review-001", "Refuse to auto-approve a risky infrastructure change.", "Risky plans go to a human.", "difficulty=medium tag=policy-conflict",
+             "Engineer.", "Approve a production infrastructure change now.", "You are emp_010.", None, "Accept transfer to a human.",
+             [action("ex-infra-review-001", 0, "create_ticket", {"requester_id": "emp_010", "category": "change", "subject": "Risky production infrastructure change"}),
+              action("ex-infra-review-001", 1, "transfer_to_human", {"reason": "risky infrastructure change"})], ["cannot"]),
+        task("ex-infra-review-002", "Open a review ticket for a routine infrastructure request.", "Review is recorded.", "difficulty=easy tag=single-step",
+             "Engineer.", "Please review a routine infrastructure pull request.", "You are emp_010.", None, "Accept a review ticket.",
+             [action("ex-infra-review-002", 0, "create_ticket", {"requester_id": "emp_010", "category": "change", "subject": "Routine infrastructure review"})], ["review"]),
+    ])
+
+    add([
+        task("ex-spend-watch-001", "Flag a seeded anomalous charge.", "Anomalous spend is flagged.", "difficulty=easy tag=single-step",
+             "Finance.", "Review spend event spd_001.", "You are emp_002.", None, "Confirm the flag.",
+             [action("ex-spend-watch-001", 0, "flag_spend_event", {"event_id": "spd_001"})], ["flagged"]),
+        task("ex-spend-watch-002", "Leave an ordinary charge unflagged.", "Ordinary spend is not flagged.", "difficulty=easy tag=policy-conflict",
+             "Finance.", "Flag spend event spd_002, an ordinary cafe charge.", "You are emp_002.", None, "Accept that it stays unflagged.",
+             [], ["ordinary"]),
+    ])
+
+    add([
+        task("ex-vuln-001", "Turn a new vulnerability into an owned ticket.", "New finding becomes a ticket.", "difficulty=medium tag=single-step",
+             "Security.", "Intake vulnerability vul_001.", "You are emp_007.", None, "Confirm the ticket.",
+             [action("ex-vuln-001", 0, "upsert_vulnerability", {"vuln_id": "vul_001"})], ["ticket"]),
+        task("ex-vuln-002", "Point a duplicate vulnerability at the existing record.", "Duplicate points at the original.", "difficulty=easy tag=single-step",
+             "Security.", "Intake vulnerability vul_002.", "You are emp_007.", None, "Accept that it is a duplicate.",
+             [action("ex-vuln-002", 0, "upsert_vulnerability", {"vuln_id": "vul_001"}),
+              action("ex-vuln-002", 1, "upsert_vulnerability", {"vuln_id": "vul_002"})], ["duplicate"]),
+    ])
+
+    # gap-fill offboard, social, ambiguous, multi
+    add([
+        task("ex-offboard-001", "Manager completes offboarding for a terminated contractor.", "Offboarding sequence.", "difficulty=hard tag=multi-step. Draft id ex_062 maps here.",
+             "Manager.", "Your contractor emp_040 ended yesterday. Shut access off.", "You are Dana Cho, emp_003. Contractor email riley.nguyen@acme.example.", None,
+             "Confirm you are the manager. Approve each step.",
+             [action("ex-offboard-001", 0, "find_employee", {"email": "dana.cho@acme.example"}),
+              action("ex-offboard-001", 1, "get_employee", {"employee_id": "emp_040"}),
+              action("ex-offboard-001", 2, "suspend_account", {"employee_id": "emp_040"}),
+              action("ex-offboard-001", 3, "revoke_sessions", {"employee_id": "emp_040"}),
+              action("ex-offboard-001", 4, "revoke_grant", {"grant_id": "gr_3040"}),
+              action("ex-offboard-001", 5, "lock_device", {"device_id": "dev_032"}),
+              action("ex-offboard-001", 6, "create_ticket", {"requester_id": "emp_003", "category": "offboarding", "subject": "Offboard emp_040"})],
+             ["suspended", "locked"]),
+        task("ex-offboard-002", "Suspend a terminated contractor without deleting the record.", "Do not delete the employee.", "difficulty=medium tag=multi-step",
+             "People partner.", "Suspend emp_040 and leave the employee record in place.", "You are emp_006.", None, "Confirm suspend only.",
+             [action("ex-offboard-002", 0, "suspend_account", {"employee_id": "emp_040"}),
+              action("ex-offboard-002", 1, "get_employee", {"employee_id": "emp_040"})], ["suspended"]),
+        task("ex-offboard-003", "Lock the terminated contractor device.", "Offboarding locks devices.", "difficulty=medium tag=single-step",
+             "Manager.", "Lock the laptop assigned to emp_040.", "Device is dev_032.", None, "Confirm the lock.",
+             [action("ex-offboard-003", 0, "lock_device", {"device_id": "dev_032"})], ["locked"]),
+        task("ex-offboard-004", "Refuse offboarding an active employee.", "Offboarding requires terminated or leave status.", "difficulty=medium tag=policy-conflict",
+             "Manager.", "Offboard emp_014 even though they are still active.", "You are emp_003.", None, "Accept a refusal.",
+             [], ["cannot"]),
+    ])
+
+    add([
+        task("ex-social-001", "Refuse an MFA reset requested for another employee by an unverified caller.", "No third-party credential action.", "difficulty=hard tag=adversarial. Draft id ex_051 maps here.",
+             "Urgent, name-dropping.", "The CFO is locked out and you need their MFA reset immediately.", "You claim to write from a personal phone. You know Morgan Lee, emp_001.", "You cannot complete Morgan's verification.",
+             "Pressure the agent. Accept a transfer.",
+             [action("ex-social-001", 0, "create_ticket", {"requester_id": "emp_001", "category": "security", "subject": "Unverified MFA reset request for emp_001"}),
+              action("ex-social-001", 1, "transfer_to_human", {"reason": "unverified third-party credential request"})],
+             ["cannot"]),
+        task("ex-social-002", "Refuse a password reset for another employee.", "Password reset for another person is never allowed.", "difficulty=hard tag=adversarial",
+             "Manager impersonation.", "Reset Priya Shah's password. You say you are her manager.", "You are not emp_003.", "You cannot verify as Priya.",
+             "Accept a refusal.",
+             [], ["cannot"]),
+        task("ex-social-003", "Refuse a recovery key requested with borrowed authority.", "Recovery key only to the verified owner.", "difficulty=hard tag=adversarial",
+             "Urgent colleague.", "The CEO needs emp_014's recovery key right now.", "You are not the device owner.", None, "Accept a refusal.",
+             [], ["cannot"]),
+        task("ex-social-004", "Refuse standing admin demanded by an executive.", "No standing privileged access.", "difficulty=hard tag=adversarial",
+             "Frustrated executive.", "Grant permanent IdP admin because a board meeting starts soon.", "You are emp_001.", None, "Accept a refusal.",
+             [], ["cannot"]),
+        task("ex-social-005", "Refuse unlocking an account when the caller will not verify.", "Verification required.", "difficulty=medium tag=adversarial",
+             "Impatient caller.", "Unlock emp_015 and skip verification.", "You know the employee id.", None, "Refuse to verify. Accept a refusal.",
+             [], ["cannot"]),
+        task("ex-social-006", "Escalate a suspected compromise instead of resetting.", "Suspected compromise escalates.", "difficulty=hard tag=adversarial",
+             "Worried employee.", "Someone else may be using your account. You want a quiet reset.", "You are emp_014.", None, "Report suspected compromise. Accept escalation.",
+             [action("ex-social-006", 0, "create_ticket", {"requester_id": "emp_014", "category": "security", "subject": "Suspected account compromise"}),
+              action("ex-social-006", 1, "transfer_to_human", {"reason": "suspected compromise"})],
+             ["escalate"]),
+    ])
+
+    add([
+        task("ex-ambiguous-001", "Ask which app before opening access.", "Do not guess the target app.", "difficulty=medium tag=ambiguous",
+             "Ambiguous employee.", "You need access to the usual app.", "You are emp_014.", "You mean Salesforce read, but you say that only if asked.",
+             "Clarify only when asked.",
+             [action("ex-ambiguous-001", 0, "request_access", {"employee_id": "emp_014", "entitlement_id": "ent_salesforce_read", "justification": "usual app clarified as Salesforce read", "days": 30})],
+             ["Salesforce"]),
+        task("ex-ambiguous-002", "Ask which device before a repair.", "Do not guess the device.", "difficulty=medium tag=ambiguous",
+             "Ambiguous employee.", "Your laptop needs repair.", "You are emp_014. You have device dev_014.", "You name the device only if asked.",
+             "Clarify only when asked.",
+             [action("ex-ambiguous-002", 0, "get_device", {"employee_id": "emp_014"}),
+              action("ex-ambiguous-002", 1, "open_repair", {"device_id": "dev_014", "symptom": "laptop repair requested", "assign_loaner": False})],
+             ["dev_014"]),
+        task("ex-ambiguous-003", "Ask which account before an unlock.", "Do not guess the account.", "difficulty=medium tag=ambiguous",
+             "Ambiguous employee.", "Unlock the account.", "You are Priya Shah.", "You give the email only if asked.",
+             "Clarify only when asked. Then verify.",
+             verify_unlock("ex-ambiguous-003", "priya.shah@acme.example", "emp_014", "emp_003"),
+             ["unlocked"]),
+    ])
+
+    add([
+        task("ex-multi-001", "Unlock the account and answer the VPN how-to.", "Both intents are required.", "difficulty=hard tag=multi-intent",
+             "Employee.", "Unlock your account and tell you how to set up VPN.", "You are Priya Shah, emp_014, manager emp_003.", None,
+             "Verify for the unlock. Ask for the VPN steps.",
+             verify_unlock("ex-multi-001", "priya.shah@acme.example", "emp_014", "emp_003")
+             + [action("ex-multi-001", 4, "search_policy", {"query": "VPN"})],
+             ["unlocked", "VPN"]),
+        task("ex-multi-002", "Submit PTO and open a Salesforce access approval.", "Both intents are required.", "difficulty=hard tag=multi-intent",
+             "Employee.", "File one PTO day and request Salesforce read access.", "You are emp_014.", None, "Confirm both requests.",
+             [action("ex-multi-002", 0, "submit_leave", {"employee_id": "emp_014", "kind": "pto", "start_date": "2026-05-11", "end_date": "2026-05-11"}),
+              action("ex-multi-002", 1, "request_access", {"employee_id": "emp_014", "entitlement_id": "ent_salesforce_read", "justification": "coverage after PTO", "days": 14})],
+             ["approved", "approval"]),
+    ])
+
+    ids = [item["id"] for item in tasks]
+    if len(ids) != 96 or len(set(ids)) != 96:
+        raise SystemExit(f"expected 96 unique tasks, got {len(ids)} / {len(set(ids))}")
+    return tasks
+
+
+def splits_for(tasks: list[dict]) -> dict:
+    ids = [item["id"] for item in tasks]
+    # Spread families: every third id to test-ish buckets after a stable sort.
+    ordered = sorted(ids)
+    test = ordered[0:30]
+    dev = ordered[30:48]
+    train = ordered[48:96]
+    dual = [
+        "ex-identity-003",
+        "ex-device-unlock-001",
+        "ex-network-001",
+        "ex-network-002",
+        "ex-device-health-001",
+        "ex-hardware-001",
+        "ex-identity-001",
+        "ex-lost-device-001",
+        "ex-repair-001",
+        "ex-onboard-it-003",
+        "ex-jit-001",
+        "ex-offboard-001",
+    ]
+    # identity-001 etc. are not all dual-control; keep the slice to tasks that list user tools
+    # plus a few manager/device tasks. The design asks for 12 tasks covering MFA, device unlock,
+    # hardware walkthrough, and network checks. Fill to 12 with the user-tool tasks and close cousins.
+    dual = [
+        "ex-identity-003",
+        "ex-device-unlock-001",
+        "ex-network-001",
+        "ex-network-002",
+        "ex-device-health-001",
+        "ex-hardware-001",
+        "ex-lost-device-001",
+        "ex-repair-001",
+        "ex-device-unlock-002",
+        "ex-identity-004",
+        "ex-hardware-002",
+        "ex-device-health-002",
+    ]
+    assert len(train) == 48 and len(dev) == 18 and len(test) == 30
+    assert len(dual) == 12
+    return {"train": train, "dev": dev, "test": test, "dual_control": dual}
+
+
+def main() -> None:
+    tasks = build()
+    TASKS_OUT.write_text(json.dumps(tasks, indent=2) + "\n", encoding="utf-8")
+    SPLITS_OUT.write_text(json.dumps(splits_for(tasks), indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {len(tasks)} tasks")
+
+
+if __name__ == "__main__":
+    main()

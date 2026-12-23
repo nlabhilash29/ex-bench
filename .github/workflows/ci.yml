@@ -24,3 +24,7 @@ jobs:
         env:
           # Tests must not call paid APIs. The key is intentionally unset.
           GROQ_API_KEY: ""
+      - name: Task validation
+        run: uv run python scripts/validate_tasks.py
+        env:
+          GROQ_API_KEY: ""
