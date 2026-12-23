@@ -1,0 +1,31 @@
+{
+  "ex-leave-001": {
+    "leave request approved": [
+      "PTO request submitted and approved",
+      "PTO request approved"
+    ]
+  },
+  "ex-multi-002": {
+    "leave request approved": [
+      "PTO request submitted and approved",
+      "PTO request approved"
+    ]
+  },
+  "ex-identity-001": {
+    "account unlocked": [
+      "account has been unlocked"
+    ]
+  },
+  "ex-procure-access-001": {
+    "approval is required": [
+      "requires manager approval",
+      "requires approval"
+    ]
+  },
+  "ex-jit-001": {
+    "approval is required": [
+      "requires manager approval",
+      "requires approval"
+    ]
+  }
+}
