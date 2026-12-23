@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Baseline runner for M3.
 
-Reads the Groq key only from GROQ_API_KEY. Dry-run and mock-agent modes make
-no network calls.
+Live runs read the API key for the configured model provider from the
+environment. Dry-run and mock-agent modes make no network calls. The mock
+path is a gold-replay smoke check of the environment, tools, hash, and
+runner plumbing. It does not measure agent quality.
 """
 
 from __future__ import annotations
@@ -15,8 +17,15 @@ from pathlib import Path
 import yaml
 
 from ex_bench.domain.environment import get_environment, get_tasks
+from ex_bench.example_agent import register_example_agent
 from ex_bench.register import register_ex_domain
 from ex_bench.replay import apply_initial_state, replay
+
+PROVIDER_KEY_ENV = {
+    "groq": "GROQ_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "anthropic": "ANTHROPIC_API_KEY",
+}
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "configs" / "baseline.yaml"
@@ -32,7 +41,7 @@ def _substring_ok(required: list[str], messages: list[str]) -> bool:
 
 
 def mock_agent_run(split: str) -> dict:
-    """Run a scripted mock agent and score it against an independent gold hash."""
+    """Gold-replay smoke check of env, tools, hash, and runner plumbing."""
     register_ex_domain()
     tasks = get_tasks(split)
     results = []
@@ -76,9 +85,45 @@ def mock_agent_run(split: str) -> dict:
     }
 
 
-def dry_run(config: dict) -> dict:
+def required_key_env(model: str, config: dict) -> str:
+    if config.get("api_key_env") and model == config.get("agent", {}).get("model"):
+        # Config may name the key, but the provider still decides the default.
+        pass
+    provider = model.split("/", 1)[0] if "/" in model else ""
+    if provider in PROVIDER_KEY_ENV:
+        return PROVIDER_KEY_ENV[provider]
+    if config.get("api_key_env"):
+        return config["api_key_env"]
+    raise SystemExit(f"No API key variable is known for model {model}")
+
+
+def require_keys(config: dict) -> None:
+    needed = {
+        required_key_env(config["agent"]["model"], config),
+        required_key_env(config["user"]["model"], config),
+    }
+    missing = [name for name in sorted(needed) if not os.getenv(name)]
+    if missing:
+        raise SystemExit(
+            "Missing API key environment variable: " + ", ".join(missing)
+        )
+
+
+def resolve_agent(config: dict, agent_name: str | None) -> str:
     register_ex_domain()
+    register_example_agent()
+    from tau2.registry import registry
+
+    name = agent_name or config.get("agent", {}).get("implementation") or "llm_agent"
+    if name not in registry.get_agents():
+        raise SystemExit(f"Agent {name} is not registered with tau2")
+    return name
+
+
+def dry_run(config: dict, agent_name: str | None = None) -> dict:
+    agent = resolve_agent(config, agent_name)
     tasks = get_tasks(config.get("split"))
+    key_env = required_key_env(config["agent"]["model"], config)
     return {
         "mode": "dry-run",
         "domain": config["domain"],
@@ -86,18 +131,19 @@ def dry_run(config: dict) -> dict:
         "tasks": len(tasks),
         "num_trials": config.get("num_trials"),
         "max_steps": config.get("max_steps"),
+        "agent": agent,
         "agent_model": config["agent"]["model"],
         "user_model": config["user"]["model"],
         "communicate_scorer": config.get("communicate_scorer"),
-        "api_key_env": config.get("api_key_env"),
-        "api_key_present": bool(os.getenv("GROQ_API_KEY")),
+        "api_key_env": key_env,
+        "api_key_present": bool(os.getenv(key_env)),
         "network_calls": 0,
     }
 
 
-def live_run(config: dict) -> dict:
-    if not os.getenv("GROQ_API_KEY"):
-        raise SystemExit("GROQ_API_KEY is not set. Refusing to start a paid run.")
+def live_run(config: dict, agent_name: str | None = None) -> dict:
+    agent = resolve_agent(config, agent_name)
+    require_keys(config)
     from tau2.data_model.semantic_communication import (
         CommunicateScorer,
         CommunicateScoring,
@@ -110,7 +156,7 @@ def live_run(config: dict) -> dict:
     save_to = config.get("save_to", "ex-baseline")
     run_config = TextRunConfig(
         domain="ex",
-        agent="llm_agent",
+        agent=agent,
         user="user_simulator",
         llm_agent=config["agent"]["model"],
         llm_user=config["user"]["model"],
@@ -141,17 +187,16 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--mock-agent", action="store_true")
+    parser.add_argument("--agent", default=None)
     args = parser.parse_args()
     config = load_config(args.config)
     if args.mock_agent:
         print(json.dumps(mock_agent_run(config.get("split", "dev")), indent=2))
         return
     if args.dry_run:
-        print(json.dumps(dry_run(config), indent=2))
+        print(json.dumps(dry_run(config, args.agent), indent=2))
         return
-    if not os.getenv("GROQ_API_KEY"):
-        raise SystemExit("GROQ_API_KEY is not set. Refusing to start a paid run.")
-    print(json.dumps(live_run(config), indent=2))
+    print(json.dumps(live_run(config, args.agent), indent=2))
 
 
 if __name__ == "__main__":

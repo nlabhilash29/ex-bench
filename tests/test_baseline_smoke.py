@@ -24,12 +24,13 @@ def test_mock_agent_replays_dev_split():
 
 def test_runner_script_starts_by_path():
     dry = subprocess.run(
-        [sys.executable, "scripts/run_baseline.py", "--dry-run"],
+        [sys.executable, "scripts/run_baseline.py", "--dry-run", "--agent", "ex_stop_agent"],
         check=True,
         capture_output=True,
         text=True,
     )
     assert '"mode": "dry-run"' in dry.stdout
+    assert '"agent": "ex_stop_agent"' in dry.stdout
     mock = subprocess.run(
         [sys.executable, "scripts/run_baseline.py", "--mock-agent"],
         check=True,

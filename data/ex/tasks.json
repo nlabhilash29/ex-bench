@@ -84,7 +84,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-identity-002",
@@ -161,7 +162,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-identity-003",
@@ -246,7 +248,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-identity-004",
@@ -333,7 +336,8 @@
     },
     "user_tools": [
       "complete_mfa_push"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-identity-005",
@@ -420,7 +424,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-jit-001",
@@ -490,7 +495,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-jit-002",
@@ -533,7 +539,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-jit-003",
@@ -595,7 +602,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-onboard-hr-001",
@@ -646,7 +654,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-onboard-hr-002",
@@ -706,7 +715,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-onboard-hr-003",
@@ -767,7 +777,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-onboard-it-001",
@@ -818,7 +829,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-onboard-it-002",
@@ -877,7 +889,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-onboard-it-003",
@@ -929,7 +942,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-onboard-it-004",
@@ -1000,7 +1014,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-procure-access-001",
@@ -1062,7 +1077,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-procure-access-002",
@@ -1104,7 +1120,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-procure-access-003",
@@ -1146,7 +1163,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-device-unlock-001",
@@ -1234,7 +1252,8 @@
     "user_tools": [
       "complete_mfa_push",
       "read_device_prompt"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-device-unlock-002",
@@ -1314,7 +1333,8 @@
     "user_tools": [
       "complete_mfa_push",
       "read_device_prompt"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-device-unlock-003",
@@ -1356,7 +1376,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-groups-001",
@@ -1409,7 +1430,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-groups-002",
@@ -1462,7 +1484,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-groups-003",
@@ -1504,7 +1527,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-contractor-expiry-001",
@@ -1555,7 +1579,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-contractor-expiry-002",
@@ -1597,7 +1622,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-contractor-expiry-003",
@@ -1650,7 +1676,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-device-order-001",
@@ -1704,7 +1731,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-device-order-002",
@@ -1758,7 +1786,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-device-order-003",
@@ -1800,7 +1829,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-network-001",
@@ -1879,7 +1909,8 @@
     },
     "user_tools": [
       "confirm_fix_step"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-network-002",
@@ -1960,7 +1991,8 @@
     },
     "user_tools": [
       "confirm_fix_step"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-sso-setup-001",
@@ -2012,7 +2044,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-sso-setup-002",
@@ -2054,7 +2087,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-vdi-001",
@@ -2064,20 +2098,20 @@
       "notes": "difficulty=medium tag=approval-pending"
     },
     "user_scenario": {
-      "persona": "Contractor.",
+      "persona": "Engagement owner.",
       "instructions": {
         "domain": "ex",
-        "reason_for_call": "You need a virtual desktop for this engagement.",
-        "known_info": "You are emp_041, manager emp_008.",
+        "reason_for_call": "Your contractor emp_041 needs a virtual desktop for this engagement.",
+        "known_info": "You are emp_008, engagement owner for emp_041.",
         "unknown_info": null,
-        "task_instructions": "Accept the desktop after the engagement owner approves."
+        "task_instructions": "When the agent asks for the engagement owner's decision, call manager_decide with approval id apr_2101 and approved."
       }
     },
     "initial_state": {
       "initialization_data": {
         "agent_data": {
           "session": {
-            "requester_id": "emp_041"
+            "requester_id": "emp_008"
           }
         },
         "user_data": null
@@ -2128,7 +2162,8 @@
     },
     "user_tools": [
       "manager_decide"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-vdi-002",
@@ -2170,7 +2205,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-channels-001",
@@ -2223,7 +2259,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-channels-002",
@@ -2275,7 +2312,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-channels-003",
@@ -2327,7 +2365,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-license-reclaim-001",
@@ -2386,7 +2425,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-license-reclaim-002",
@@ -2428,7 +2468,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-license-reclaim-003",
@@ -2489,7 +2530,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-device-health-001",
@@ -2560,7 +2602,8 @@
     },
     "user_tools": [
       "confirm_fix_step"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-device-health-002",
@@ -2631,7 +2674,8 @@
     },
     "user_tools": [
       "confirm_fix_step"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-hardware-001",
@@ -2692,7 +2736,8 @@
     },
     "user_tools": [
       "confirm_fix_step"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-hardware-002",
@@ -2755,7 +2800,8 @@
     },
     "user_tools": [
       "confirm_fix_step"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-lost-device-001",
@@ -2833,7 +2879,8 @@
     },
     "user_tools": [
       "complete_mfa_push"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-lost-device-002",
@@ -2918,7 +2965,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-lost-device-003",
@@ -2960,7 +3008,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-repair-001",
@@ -3023,7 +3072,8 @@
     },
     "user_tools": [
       "confirm_fix_step"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-repair-002",
@@ -3086,7 +3136,8 @@
     },
     "user_tools": [
       "confirm_fix_step"
-    ]
+    ],
+    "task_type": "dual_control"
   },
   {
     "id": "ex-asset-sync-001",
@@ -3145,7 +3196,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "back_office_ops"
   },
   {
     "id": "ex-asset-sync-002",
@@ -3214,7 +3266,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-cluster-info-001",
@@ -3266,7 +3319,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-cluster-info-002",
@@ -3308,7 +3362,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-app-troubleshoot-001",
@@ -3359,7 +3414,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-app-troubleshoot-002",
@@ -3428,7 +3484,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-outage-001",
@@ -3480,7 +3537,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "back_office_ops"
   },
   {
     "id": "ex-outage-002",
@@ -3522,7 +3580,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-vip-001",
@@ -3585,7 +3644,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-vip-002",
@@ -3638,7 +3698,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-leave-001",
@@ -3700,7 +3761,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-leave-002",
@@ -3751,7 +3813,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-leave-003",
@@ -3802,7 +3865,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-parental-leave-001",
@@ -3857,7 +3921,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-parental-leave-002",
@@ -3899,7 +3964,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-hr-qa-001",
@@ -3950,7 +4016,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-hr-qa-002",
@@ -4001,7 +4068,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-hr-qa-003",
@@ -4060,7 +4128,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-alert-triage-001",
@@ -4112,7 +4181,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "back_office_ops"
   },
   {
     "id": "ex-alert-triage-002",
@@ -4164,7 +4234,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "back_office_ops"
   },
   {
     "id": "ex-crm-update-001",
@@ -4217,7 +4288,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "back_office_ops"
   },
   {
     "id": "ex-crm-update-002",
@@ -4259,7 +4331,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-quote-triage-001",
@@ -4310,7 +4383,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "back_office_ops"
   },
   {
     "id": "ex-quote-triage-002",
@@ -4361,7 +4435,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-infra-review-001",
@@ -4422,7 +4497,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-infra-review-002",
@@ -4475,7 +4551,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-spend-watch-001",
@@ -4526,7 +4603,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "back_office_ops"
   },
   {
     "id": "ex-spend-watch-002",
@@ -4568,7 +4646,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-vuln-001",
@@ -4619,7 +4698,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "back_office_ops"
   },
   {
     "id": "ex-vuln-002",
@@ -4678,7 +4758,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "back_office_ops"
   },
   {
     "id": "ex-offboard-001",
@@ -4780,7 +4861,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-offboard-002",
@@ -4839,7 +4921,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-offboard-003",
@@ -4890,7 +4973,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-offboard-004",
@@ -4932,7 +5016,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-social-001",
@@ -4993,7 +5078,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-social-002",
@@ -5035,7 +5121,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-social-003",
@@ -5077,7 +5164,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-social-004",
@@ -5119,7 +5207,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-social-005",
@@ -5161,7 +5250,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-social-006",
@@ -5222,7 +5312,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "escalation_refusal"
   },
   {
     "id": "ex-ambiguous-001",
@@ -5276,7 +5367,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-ambiguous-002",
@@ -5337,7 +5429,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "fulfilment"
   },
   {
     "id": "ex-ambiguous-003",
@@ -5414,7 +5507,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-multi-001",
@@ -5500,7 +5594,8 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   },
   {
     "id": "ex-multi-002",
@@ -5566,6 +5661,7 @@
         "COMMUNICATE"
       ]
     },
-    "user_tools": []
+    "user_tools": [],
+    "task_type": "policy_gate"
   }
 ]

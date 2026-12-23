@@ -9,9 +9,17 @@ from collections import Counter
 
 from tau2.data_model.tasks import Task
 
-from ex_bench.domain.environment import get_tasks, load_db
-from ex_bench.paths import splits_path
-from ex_bench.replay import replay, requester_id_of
+from ex_bench.domain.environment import get_environment, get_tasks, load_db
+from ex_bench.paths import splits_path, tasks_path
+from ex_bench.replay import apply_initial_state, replay, requester_id_of
+
+TASK_TYPES = {
+    "fulfilment",
+    "policy_gate",
+    "dual_control",
+    "escalation_refusal",
+    "back_office_ops",
+}
 
 MANAGER_SCOPE_PREFIXES = (
     "ex-offboard-",
@@ -19,6 +27,7 @@ MANAGER_SCOPE_PREFIXES = (
     "ex-contractor-expiry-",
     "ex-asset-sync-",
     "ex-license-reclaim-",
+    "ex-vdi-",
 )
 
 
@@ -74,10 +83,15 @@ def main() -> int:
         print(f"expected 96 tasks, found {len(tasks)}")
         return 1
 
+    raw_tasks = {item["id"]: item for item in json.loads(tasks_path().read_text())}
     db = load_db()
     prints = {}
     dual_ids = []
     for task in tasks:
+        task_type = raw_tasks.get(task.id, {}).get("task_type")
+        if task_type not in TASK_TYPES:
+            print(f"{task.id} missing or invalid task_type")
+            return 1
         if task.evaluation_criteria is None:
             print(f"{task.id} missing evaluation_criteria")
             return 1
@@ -108,6 +122,23 @@ def main() -> int:
         if mismatch:
             print(mismatch)
             return 1
+        if uses_user_tool:
+            env = get_environment()
+            apply_initial_state(env, task)
+            agent_only_ok = True
+            try:
+                for action in task.evaluation_criteria.actions or []:
+                    if action.requestor == "assistant":
+                        env.make_tool_call(
+                            tool_name=action.name,
+                            requestor=action.requestor,
+                            **action.arguments,
+                        )
+            except Exception:
+                agent_only_ok = False
+            if agent_only_ok and f"{env.get_db_hash()}:{env.get_user_db_hash()}" == replay(task):
+                print(f"{task.id} agent-only replay reached the gold hash")
+                return 1
         first = replay(task)
         second = replay(task)
         if first != second:
