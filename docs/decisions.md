@@ -41,7 +41,7 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
   loads Acme files from `data/ex` (or `EX_BENCH_DATA_DIR`) and does not need
   tau2's retail, airline, or telecom files.
 - tau2 2.0 defaults communicate-info scoring to a semantic LLM judge. EX Bench
-  scores communicate info with an offline normalized matcher.
+  scores communicate info with an offline normalized matcher. As of 2026-12-24, M3.4 uses a pinned LLM judge for the gating inform, refuse, and escalate checks. The matcher remains the diagnostic and the offline/CI fallback.
 - The CLI in tau2 freezes domain choices from the registry at parser setup.
   EX Bench registers `ex` before invoking tau2, and also ships its own runner.
 - `TAU2_DATA_DIR` must contain tau2's language packs. EX Bench vendors
@@ -93,7 +93,7 @@ Live Groq baselines showed benchmark defects. The fixes are:
 
 ## Scoring limitations
 
-The communicate matcher is deterministic and rule-based. It has known paraphrase blind spots: an agent can convey the required meaning in wording the rules do not accept, and a sentence can repeat the required words without asserting the outcome. An optional LLM-judge mode is a possible future addition. It is not built. Scoring stays offline and deterministic.
+The communicate matcher is deterministic and rule-based. It has known paraphrase blind spots: an agent can convey the required meaning in wording the rules do not accept, and a sentence can repeat the required words without asserting the outcome. An optional LLM-judge mode is a possible future addition. It is not built. Scoring stays offline and deterministic. As of 2026-12-24, that planned judge is built: M3.4 adopted a pinned LLM judge (`claude-sonnet-5-6`, prompt v2) for the gating inform, refuse, and escalate checks, with the frozen matcher kept as a diagnostic and offline/CI fallback.
 
 Known false negatives, left unpatched:
 
@@ -107,7 +107,7 @@ M3.4 supersedes this freeze for gating reward. Inform, refuse, and escalate requ
 
 The communicate matcher is frozen at commit `b4192f00f35073d4f85e3dba05bda8578fcec899` after 6 adversarial review rounds. Future or question framings can still satisfy an inform requirement. Known examples: "I will check whether the dev cluster is healthy.", "You asked if the dev cluster is healthy.", "Let me see if the cluster is healthy.", "I will check whether you have 30 days to enrol in benefits.", "You asked about the 30 days to enrol in benefits.", and "I will check if the discount exceeds your role limit." Phrase data does not try to block those sentences.
 
-The frozen matcher also false-negatives modal and conditional wording, including `being`, `when`, `can`, and `must`. Examples: "You are being transferred to a human agent.", "Your request is being escalated to a human.", "Reconnect and approve the MFA prompt when asked.", "Here's how to fix it: restart the VPN client and complete the MFA challenge when prompted.", "You can install the VPN client from the software catalogue.", and "You must enrol within 30 days of your start date." These are why some natural correct replies can fail communicate gates, and why an LLM-judge mode is planned for M4.
+The frozen matcher also false-negatives modal and conditional wording, including `being`, `when`, `can`, and `must`. Examples: "You are being transferred to a human agent.", "Your request is being escalated to a human.", "Reconnect and approve the MFA prompt when asked.", "Here's how to fix it: restart the VPN client and complete the MFA challenge when prompted.", "You can install the VPN client from the software catalogue.", and "You must enrol within 30 days of your start date." These are why some natural correct replies can fail communicate gates, and why an LLM-judge mode is planned for M4. As of 2026-12-24, M3.4 adopted that pinned LLM judge (`claude-sonnet-5-6`, prompt v2) for the gating inform, refuse, and escalate checks. The frozen matcher is kept as a diagnostic and offline/CI fallback, so this planned M4 judge item is done.
 
 Known unpassable correct answers, left out of accept examples because the frozen matcher cannot pass them:
 
@@ -131,6 +131,8 @@ Known unpassable correct answers, left out of accept examples because the frozen
 The three handoff sentences fail on every escalate requirement. The frozen matcher treats `can` as an offer marker, so no phrase alternative can accept a clause that contains `can`. These stay open for M4: an LLM judge, or a matcher change, which is a captain decision.
 
 Measured accuracy on the frozen matcher: review sentences 128/128 (100%); held corpus 290/290 (100%), with 58/58 in each family (completed, negated, future/offer, requirement/pending, question); known-limitation cases: 14, all still failing as expected. Residual false passes and false negatives are possible. Planned M4 work is an optional LLM-judge mode for communicate in tau2 natural-language assertion style (temperature 0), with the rule matcher kept as the offline fallback.
+
+As of 2026-12-24, M3.4 adopted a pinned LLM judge (`claude-sonnet-5-6`, prompt v2) for the gating inform, refuse, and escalate checks, with the frozen matcher kept as a diagnostic and offline/CI fallback, so the planned M4 judge items are done.
 
 ## M3.2 benchmark fixes
 

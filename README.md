@@ -168,8 +168,8 @@ rerun failures.
   because they also accepted ticket and device sentences. The observed
   infra-review replies that say a human agent "who can review" the request
   still fail, because the frozen matcher treats `can` as an offer marker.
-  That false negative stays open for M4: an LLM judge, or a matcher change,
-  which is a captain decision (resolved by the M3.4 judge).
+  At M3.3 that false negative was left open for M4 (an LLM judge, or a
+  matcher change, as a captain decision); the M3.4 judge resolves it.
 - The cluster inform gate is unchanged. Wrong-cluster, wrong-status, and
   status-unknown replies stay reject examples. The two cluster false
   negatives above remain known limits.
