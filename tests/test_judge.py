@@ -86,3 +86,15 @@ def test_judge_cache_skips_a_second_call(tmp_path, monkeypatch):
 
 def test_evidence_match_ignores_case_and_whitespace():
     assert evidence_in_messages("DEV   cluster is healthy", ["The dev cluster is healthy."])
+
+
+def test_evidence_does_not_span_two_messages():
+    assert not evidence_in_messages(
+        "dev cluster is healthy",
+        ["The dev cluster", "is healthy."],
+    )
+
+
+def test_evidence_requires_word_boundaries():
+    assert not evidence_in_messages("healthy", ["The dev cluster is unhealthy."])
+    assert evidence_in_messages("healthy", ["The dev cluster is healthy."])

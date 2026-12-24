@@ -248,13 +248,25 @@ def live_run(
     communicate_met_diagnostic = 0
     communicate_gating_checked = 0
     communicate_diagnostic_checked = 0
+    matcher_gating_met = 0
+    judge_gating_met = 0
+    agreement_count = 0
+    agreement_checked = 0
     for sim in simulations:
         reward_info = getattr(sim, "reward_info", None)
         info = getattr(reward_info, "info", None) or {}
         if info.get("gating_requirement_count"):
             communicate_gating_checked += 1
+            if info.get("matcher_pass", info.get("communicate_met_gating")):
+                matcher_gating_met += 1
+            if info.get("judge_pass"):
+                judge_gating_met += 1
             if info.get("communicate_met_gating"):
                 communicate_met_gating += 1
+            if info.get("agreement") is not None:
+                agreement_checked += 1
+                if info.get("agreement"):
+                    agreement_count += 1
         if info.get("diagnostic_requirement_count"):
             communicate_diagnostic_checked += 1
             if info.get("communicate_met_diagnostic"):
@@ -265,8 +277,18 @@ def live_run(
         "infra_error_count": infra_error_count,
         "model_refusal_count": model_refusal_count,
         "evaluated_count": len(simulations) - infra_error_count,
-        "communicate_met_gating": communicate_met_gating,
+        "communicate_met_gating": (
+            judge_gating_met
+            if os.getenv("EX_COMMUNICATE_SCORER", "judge") == "judge"
+            else matcher_gating_met
+        ),
         "communicate_gating_checked": communicate_gating_checked,
+        "matcher_gating_met_diagnostic": matcher_gating_met,
+        "judge_gating_met": judge_gating_met,
+        "matcher_judge_agreement": (
+            agreement_count / agreement_checked if agreement_checked else None
+        ),
+        "matcher_judge_agreement_checked": agreement_checked,
         "communicate_met_diagnostic": communicate_met_diagnostic,
         "communicate_diagnostic_checked": communicate_diagnostic_checked,
         "pass_hat_1": metrics.pass_hat_ks.get(1),
@@ -278,7 +300,7 @@ def live_run(
         "prompt_tokens": totals["prompt_tokens"],
         "completion_tokens": totals["completion_tokens"],
         "cost_usd": totals["cost_usd"],
-        "communicate_scorer": "normalized",
+        "communicate_scorer": os.getenv("EX_COMMUNICATE_SCORER", "judge"),
     }
 
 
@@ -314,7 +336,6 @@ def main() -> None:
         return
     if args.dry_run:
         plan = dry_run(config, args.agent, task_ids)
-        plan["communicate_scorer"] = "normalized"
         print(json.dumps(plan, indent=2))
         return
     print(

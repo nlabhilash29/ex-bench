@@ -50,27 +50,37 @@ def main() -> int:
     rows = []
     for simulation in payload.get("simulations") or []:
         task_id = simulation["task_id"]
+        termination = simulation.get("termination_reason")
+        if isinstance(termination, dict):
+            termination = termination.get("value")
+        stopped = termination in {"agent_stop", "user_stop"}
+        reward_info = simulation.get("reward_info") or {}
+        db_check = reward_info.get("db_check")
+        db_check_missing = not isinstance(db_check, dict)
+        db_match = False if db_check_missing else bool(db_check.get("db_match"))
         spoken = _assistant_messages(simulation)
-        matcher = communicate_metrics(task_id, spoken)
-        matcher_pass = bool(matcher["communicate_met_gating"])
+        matcher_pass = None
         judge_pass = None
         judged = {}
-        if mode == "judge":
-            judged = judge_task(task_id, spoken)
-            judge_pass = bool(judged["judge_pass"])
-        reward_info = simulation.get("reward_info") or {}
-        db_check = reward_info.get("db_check") or {}
-        db_match = bool(db_check.get("db_match"))
+        if stopped:
+            matcher = communicate_metrics(task_id, spoken)
+            matcher_pass = bool(matcher["communicate_met_gating"])
+            if mode == "judge":
+                judged = judge_task(task_id, spoken)
+                judge_pass = bool(judged["judge_pass"])
         gating = matcher_pass if mode == "matcher" else bool(judge_pass)
         rows.append(
             {
                 "task_id": task_id,
                 "trial": simulation.get("trial"),
+                "termination_reason": termination,
                 "db_match": db_match,
+                "db_check_missing": db_check_missing,
                 "matcher_pass": matcher_pass,
                 "judge_pass": judge_pass,
-                "agreement": None if judge_pass is None else matcher_pass == judge_pass,
-                "reward": 1.0 if db_match and gating else 0.0,
+                "agreement": None if judge_pass is None or matcher_pass is None else matcher_pass == judge_pass,
+                "reward": 1.0 if stopped and db_match and gating else 0.0,
+                "judge_skipped": not stopped,
                 "judge_usage": judged.get("judge_usage"),
             }
         )

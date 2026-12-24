@@ -150,10 +150,9 @@ def _install_scoring() -> None:
         judge_pass = None
         judge_info = {}
         if mode == "judge":
-            judged = judge_task(task.id, spoken)
+            judged = judge_task(task.id, spoken, on_usage=_log_judge_call)
             judge_pass = bool(judged["judge_pass"])
             judge_info = judged
-            _log_judge_usage(judged)
         gating_pass = matcher_pass if mode == "matcher" else bool(judge_pass)
         reward_info.reward = db_reward * (1.0 if gating_pass else 0.0)
         info = dict(reward_info.info or {})
@@ -380,9 +379,10 @@ def _install_refusal_termination() -> None:
         batch.run_with_retry = wrapped
 
 
-def _log_judge_usage(judged: dict) -> None:
-    usage = judged.get("judge_usage") or {}
-    model = f"anthropic/{judged.get('judge_model')}"
+def _log_judge_call(usage: dict) -> None:
+    from ex_bench.judge import JUDGE_MODEL, JUDGE_PROMPT_VERSION, prompt_sha256
+
+    model = f"anthropic/{JUDGE_MODEL}"
     prompt = int(usage.get("prompt_tokens") or 0)
     completion = int(usage.get("completion_tokens") or 0)
     cache_write = int(usage.get("cache_write_tokens") or 0)
@@ -404,8 +404,8 @@ def _log_judge_usage(judged: dict) -> None:
             "cache_write_tokens": cache_write,
             "cache_read_tokens": cache_read,
             "cost_usd": cost,
-            "judge_prompt_version": judged.get("judge_prompt_version"),
-            "judge_prompt_sha256": judged.get("judge_prompt_sha256"),
+            "judge_prompt_version": JUDGE_PROMPT_VERSION,
+            "judge_prompt_sha256": prompt_sha256(),
         }
     )
 

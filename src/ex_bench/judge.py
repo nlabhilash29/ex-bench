@@ -17,11 +17,11 @@ from pathlib import Path
 
 from ex_bench.communicate import GATING_KINDS, task_requirements
 
-JUDGE_PROMPT_VERSION = "v1"
+JUDGE_PROMPT_VERSION = "v2"
 JUDGE_MODEL = "claude-sonnet-5-6"
 JUDGE_MAX_TOKENS = 200
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-PROMPT_PATH = Path(__file__).resolve().parent / "judge_prompt_v1.txt"
+PROMPT_PATH = Path(__file__).resolve().parent / "judge_prompt_v2.txt"
 
 _SPACE = re.compile(r"\s+")
 
@@ -58,8 +58,8 @@ def evidence_in_messages(evidence: str, messages: list[str]) -> bool:
     needle = _normalize(evidence)
     if not needle:
         return False
-    haystack = _normalize("\n".join(messages))
-    return needle in haystack
+    pattern = re.compile(r"(?<!\w)" + re.escape(needle) + r"(?!\w)")
+    return any(pattern.search(_normalize(message)) for message in messages)
 
 
 def cache_key(requirement_id: str, key_point: str, messages: list[str]) -> str:
@@ -67,6 +67,7 @@ def cache_key(requirement_id: str, key_point: str, messages: list[str]) -> str:
         {
             "model": JUDGE_MODEL,
             "prompt_version": JUDGE_PROMPT_VERSION,
+            "prompt_sha256": prompt_sha256(),
             "requirement_id": requirement_id,
             "key_point": key_point,
             "messages": messages,
@@ -141,12 +142,11 @@ class AnthropicJudgeClient:
 
 
 def _render(requirement_id: str, kind: str, key_point: str, messages: list[str]) -> str:
-    numbered = "\n".join(f"{index}. {message}" for index, message in enumerate(messages, start=1))
     return prompt_text().format(
         requirement_id=requirement_id,
         kind=kind,
         key_point=key_point,
-        agent_messages=numbered or "(no agent messages)",
+        agent_messages=json.dumps(messages, ensure_ascii=False),
     )
 
 
@@ -156,6 +156,7 @@ def judge_requirement(
     key_point: str,
     messages: list[str],
     client=None,
+    on_usage=None,
 ) -> dict:
     """Return one gating verdict. Malformed output is false after one retry."""
     directory = cache_dir()
@@ -188,6 +189,8 @@ def judge_requirement(
         text, call_usage = client.complete(prompt)
         for field in usage:
             usage[field] += int(call_usage.get(field) or 0)
+        if on_usage is not None:
+            on_usage(call_usage)
         verdict = _parse_verdict(text)
         if verdict is not None:
             break
@@ -213,7 +216,7 @@ def judge_requirement(
     return result
 
 
-def judge_task(task_id: str, messages: list[str], client=None) -> dict:
+def judge_task(task_id: str, messages: list[str], client=None, on_usage=None) -> dict:
     """Judge every gating requirement. Confirm requirements are not judged."""
     rows = []
     usage = {
@@ -235,6 +238,7 @@ def judge_task(task_id: str, messages: list[str], client=None) -> dict:
             key_point,
             messages,
             client=client,
+            on_usage=on_usage,
         )
         rows.append(verdict)
         for field in usage:

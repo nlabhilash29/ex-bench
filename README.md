@@ -107,7 +107,7 @@ Each task has one `task_type` tag:
    as a diagnostic (`matcher_pass`). It does not gate the live reward.
 6. `confirm` restates a write and is diagnostic only. It is not judged.
    `inform`, `refuse`, and `escalate` gate the reward. The default live scorer
-   is the pinned judge (`claude-sonnet-5-6`, prompt `v1`). The judge sees only
+   is the pinned judge (`claude-sonnet-5-6`, prompt `v2`). The judge sees only
    the agent's messages and decides whether the requirement's key point was
    conveyed. `--communicate-scorer matcher` or `EX_COMMUNICATE_SCORER=matcher`
    keeps the old matcher gate for offline runs and CI.
