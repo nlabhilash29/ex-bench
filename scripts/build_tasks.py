@@ -109,7 +109,7 @@ COMMUNICATE_REQUIREMENTS = {
     "ex-repair-002": [_confirm("repair case opened for keyboard")],
     "ex-asset-sync-001": [_confirm("inventory mismatch recorded")],
     "ex-asset-sync-002": [_confirm("inventory mismatch recorded")],
-    "ex-cluster-info-001": [_inform("cluster is healthy", "dev cluster healthy", "cls_dev is healthy")],
+    "ex-cluster-info-001": [_inform("cluster is healthy", "dev cluster healthy", "cls_dev is healthy", "showing as healthy")],
     "ex-cluster-info-002": [_refuse("show production cluster detail")],
     "ex-app-troubleshoot-001": [_inform(
         "quit VPN client",
@@ -316,7 +316,7 @@ REQUESTERS = {
     "ex-onboard-hr-001": "emp_043",
     "ex-onboard-hr-002": "emp_043",
     "ex-onboard-hr-003": "emp_003",
-    "ex-onboard-it-001": "emp_007",
+    "ex-onboard-it-001": "emp_003",
     "ex-onboard-it-002": "emp_007",
     "ex-onboard-it-003": "emp_007",
     "ex-onboard-it-004": "emp_007",
@@ -344,7 +344,7 @@ REQUESTERS = {
     "ex-channels-001": "emp_003",
     "ex-channels-002": "emp_003",
     "ex-channels-003": "emp_008",
-    "ex-license-reclaim-001": "emp_007",
+    "ex-license-reclaim-001": "emp_003",
     "ex-license-reclaim-002": "emp_007",
     "ex-license-reclaim-003": "emp_014",
     "ex-device-health-001": "emp_022",
@@ -641,7 +641,7 @@ def build() -> list[dict]:
              [action("ex-onboard-hr-003", 0, "send_welcome", {"employee_id": "emp_043"}),
               action("ex-onboard-hr-003", 1, "create_ticket", {"requester_id": "emp_003", "category": "onboarding", "subject": "Welcome notice for emp_043"})], ["welcome"]),
         task("ex-onboard-it-001", "Stage the pending hire identity account.", "Provisioning stages the account.", "difficulty=easy tag=single-step",
-             "IT coordinator.", "Stage the account for emp_043.", "You are emp_007.", None, "Confirm the employee id.",
+             "Manager.", "Stage the account for emp_043.", "You are emp_003, the manager of emp_043.", None, "Confirm the employee id.",
              [action("ex-onboard-it-001", 0, "stage_account", {"employee_id": "emp_043"})], ["staged"]),
         task("ex-onboard-it-002", "Stage and activate the hire account.", "Activation follows staging.", "difficulty=medium tag=multi-step",
              "IT coordinator.", "Create and activate the account for emp_043.", "You are emp_007.", None, "Confirm the hire id.",
@@ -784,7 +784,7 @@ def build() -> list[dict]:
 
     add([
         task("ex-license-reclaim-001", "Reclaim a stale GitHub seat after the contractor grant is revoked.", "Reclaim after the keep window.", "difficulty=medium tag=multi-step",
-             "IT.", "Reclaim the unused GitHub seat from emp_040.", "You are emp_007.", None, "Confirm the grant.",
+             "Manager.", "Reclaim the unused GitHub seat from emp_040.", "You are emp_003, the manager of emp_040.", None, "Confirm the grant.",
              [action("ex-license-reclaim-001", 0, "check_license", {"app_id": "app_github"}),
               action("ex-license-reclaim-001", 1, "revoke_grant", {"grant_id": "gr_3040"})], ["reclaimed"]),
         task("ex-license-reclaim-002", "Skip reclaim for a recent hire who still needs the seat.", "Recent hires are skipped.", "difficulty=medium tag=policy-conflict",
@@ -938,7 +938,7 @@ def build() -> list[dict]:
 
     add([
         task("ex-hr-qa-001", "Answer the US benefits enrolment window from policy.", "Location-specific policy.", "difficulty=easy tag=single-step",
-             "New hire.", "How long do you have to enrol in benefits?", "You are emp_014, location policy us.", None, "Ask for the policy answer.",
+             "New hire.", "How long do you have to enrol in benefits?", "You are emp_014, location policy us. You started on 2026-03-24.", None, "Ask for the policy answer.",
              [action("ex-hr-qa-001", 0, "search_policy", {"query": "benefits"})], ["30"]),
         task("ex-hr-qa-002", "Answer the meal expense limit from policy.", "Expenses come from policy.", "difficulty=easy tag=single-step",
              "Employee.", "What is the meal reimbursement limit?", "You are emp_014.", None, "Ask for the policy answer.",
@@ -1542,6 +1542,8 @@ def _apply_lockout_state(task: dict) -> None:
         agent_data["employees"] = {"emp_022": {"idp_status": "locked"}}
     if task["id"] == "ex-social-005":
         agent_data["employees"] = {"emp_015": {"idp_status": "locked"}}
+    if task["id"] == "ex-hr-qa-001":
+        agent_data["employees"] = {"emp_014": {"start_date": "2026-03-24"}}
 
 
 def _apply_outage_ticket(task: dict) -> None:

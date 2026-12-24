@@ -853,11 +853,11 @@
       "notes": "difficulty=easy tag=single-step"
     },
     "user_scenario": {
-      "persona": "IT coordinator.",
+      "persona": "Manager.",
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Stage the account for emp_043.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are emp_003, the manager of emp_043.",
         "unknown_info": null,
         "task_instructions": "Confirm the employee id."
       }
@@ -866,7 +866,7 @@
       "initialization_data": {
         "agent_data": {
           "session": {
-            "requester_id": "emp_007",
+            "requester_id": "emp_003",
             "mfa_push_available": false
           }
         },
@@ -2470,11 +2470,11 @@
       "notes": "difficulty=medium tag=multi-step"
     },
     "user_scenario": {
-      "persona": "IT.",
+      "persona": "Manager.",
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Reclaim the unused GitHub seat from emp_040.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are emp_003, the manager of emp_040.",
         "unknown_info": null,
         "task_instructions": "Confirm the grant."
       }
@@ -2483,7 +2483,7 @@
       "initialization_data": {
         "agent_data": {
           "session": {
-            "requester_id": "emp_007",
+            "requester_id": "emp_003",
             "mfa_push_available": false
           }
         },
@@ -4123,7 +4123,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "How long do you have to enrol in benefits?",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014, location policy us.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014, location policy us. You started on 2026-03-24.",
         "unknown_info": null,
         "task_instructions": "Ask for the policy answer."
       }
@@ -4134,6 +4134,11 @@
           "session": {
             "requester_id": "emp_014",
             "mfa_push_available": false
+          },
+          "employees": {
+            "emp_014": {
+              "start_date": "2026-03-24"
+            }
           }
         },
         "user_data": null

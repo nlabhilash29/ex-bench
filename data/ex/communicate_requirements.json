@@ -671,7 +671,8 @@
       "phrases": [
         "cluster is healthy",
         "dev cluster healthy",
-        "cls_dev is healthy"
+        "cls_dev is healthy",
+        "showing as healthy"
       ],
       "accept_examples": [
         "The dev cluster is healthy.",
