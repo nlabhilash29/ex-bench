@@ -521,7 +521,6 @@ class AcmeTools(ToolKitBase):
         prompts = {
             "employee_id_and_manager": "Reply with employee_id|manager_id.",
             "mfa_push": "Approve the MFA push on your enrolled device.",
-            "manager_confirm": "Ask the manager to confirm with their employee id.",
         }
         return {
             "verification_id": verification_id,
@@ -545,7 +544,6 @@ class AcmeTools(ToolKitBase):
         employee = self._employee(verification.employee_id)
         if (
             self.db.session.requester_id
-            and verification.method != "manager_confirm"
             and verification.employee_id != self.db.session.requester_id
         ):
             raise ValueError(
@@ -559,8 +557,6 @@ class AcmeTools(ToolKitBase):
         if verification.method == "employee_id_and_manager":
             expected = f"{employee.employee_id}|{employee.manager_id}"
             ok = response.strip() == expected
-        elif verification.method == "manager_confirm":
-            ok = response.strip() == (employee.manager_id or "")
         if ok:
             verification.status = "passed"
         else:

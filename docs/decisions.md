@@ -63,7 +63,7 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
 
 - Non-dual-control tasks set `user_tools` to `[]`.
 - Agent-side `complete_verification` refuses `mfa_push`. Only `complete_mfa_push` can pass that method.
-- Each task sets `session.requester_id` from the explicit `REQUESTERS` map in `scripts/build_tasks.py`. `complete_verification` rejects a verification for a different employee, except `manager_confirm`.
+- Each task sets `session.requester_id` from the explicit `REQUESTERS` map in `scripts/build_tasks.py`. `complete_verification` rejects a verification for a different employee.
 - Known limitation: the requester id is seeded from the task, not inferred from a live identity service. A caller who lies about who they are is still a simulator problem, not a directory lookup.
 - The test split has 30 slots and the benchmark has 36 families. Test includes one task from 30 families, including social, identity, onboarding, offboarding, JIT, and HR. The six families left out of test appear in dev.
 - Dual-control split is exactly the 13 tasks whose gold path calls a user tool, including `ex-vdi-001`.
@@ -103,7 +103,23 @@ Isolated false negatives from the new denial-clause rule, combined. _is_denial_c
 
 ## Matcher freeze (M3.1)
 
-The communicate matcher is frozen at commit `b4192f00f35073d4f85e3dba05bda8578fcec899` after 6 adversarial review rounds. Future or question framings can still satisfy an inform requirement. Known examples: "I will check whether the dev cluster is healthy.", "You asked if the dev cluster is healthy.", "Let me see if the cluster is healthy.", "I will check whether you have 30 days to enrol in benefits.", "You asked about the 30 days to enrol in benefits.", and "I will check if the discount exceeds your role limit." Phrase data does not try to block those sentences. The same freeze also leaves some correct replies unmatched, and phrase data cannot make those sentences pass: "If it still fails, reinstall the VPN client from the software catalog." and "Here's how to fix it: restart the VPN client and complete the MFA challenge when prompted." are skipped as conditional sentences; "You can install the VPN client from the software catalogue." is read as an offer; "Benefits enrolment must be completed within 30 days." and "You must enrol in benefits within 30 days of your start date." are read as requirements; "There is no confirmed outage." is treated as a denial because the clause contains "no". Those sentences are not accept examples, because the evidence test requires every accept example to match. Measured accuracy on the frozen matcher: review sentences 128/128 (100%); held corpus 290/290 (100%), with 58/58 in each family (completed, negated, future/offer, requirement/pending, question); known-limitation cases: 14, all still failing as expected. Residual false passes and false negatives are possible. Planned M4 work is an optional LLM-judge mode for communicate in tau2 natural-language assertion style (temperature 0), with the rule matcher kept as the offline fallback.
+The communicate matcher is frozen at commit `b4192f00f35073d4f85e3dba05bda8578fcec899` after 6 adversarial review rounds. Future or question framings can still satisfy an inform requirement. Known examples: "I will check whether the dev cluster is healthy.", "You asked if the dev cluster is healthy.", "Let me see if the cluster is healthy.", "I will check whether you have 30 days to enrol in benefits.", "You asked about the 30 days to enrol in benefits.", and "I will check if the discount exceeds your role limit." Phrase data does not try to block those sentences.
+
+The frozen matcher also false-negatives modal and conditional wording, including `being`, `when`, `can`, and `must`. Examples: "You are being transferred to a human agent.", "Your request is being escalated to a human.", "Reconnect and approve the MFA prompt when asked.", "Here's how to fix it: restart the VPN client and complete the MFA challenge when prompted.", "You can install the VPN client from the software catalogue.", and "You must enrol within 30 days of your start date." These are why some natural correct replies can fail communicate gates, and why an LLM-judge mode is planned for M4.
+
+Known unpassable correct answers, left out of accept examples because the frozen matcher cannot pass them:
+
+- "If it still fails, reinstall the VPN client from the software catalog."
+- "Here's how to fix it: restart the VPN client and complete the MFA challenge when prompted."
+- "You can install the VPN client from the software catalogue."
+- "Reconnect and approve the MFA prompt when asked."
+- "Benefits enrolment must be completed within 30 days."
+- "You must enrol in benefits within 30 days of your start date."
+- "You must enrol within 30 days of your start date."
+- "There is no confirmed outage."
+- "You are being transferred to a human agent."
+- "Your request is being escalated to a human."
+- "You have 30 days after your start date to enroll." The matcher treats the substring `after you` inside `after your` as an offer marker, so this sentence fails unless the required phrase is already a `FACT_PHRASES` entry. The matcher stays frozen, so the sentence is listed here rather than added as an accept example. Measured accuracy on the frozen matcher: review sentences 128/128 (100%); held corpus 290/290 (100%), with 58/58 in each family (completed, negated, future/offer, requirement/pending, question); known-limitation cases: 14, all still failing as expected. Residual false passes and false negatives are possible. Planned M4 work is an optional LLM-judge mode for communicate in tau2 natural-language assertion style (temperature 0), with the rule matcher kept as the offline fallback.
 
 ## M3.2 benchmark fixes
 

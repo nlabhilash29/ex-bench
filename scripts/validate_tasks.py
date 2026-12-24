@@ -10,6 +10,7 @@ from collections import Counter
 from tau2.data_model.tasks import Task
 
 from ex_bench.communicate import (
+    FACT_PHRASES,
     GATING_KINDS,
     content_tokens,
     load_communicate_requirements,
@@ -130,6 +131,8 @@ def main() -> int:
                 for left in phrases:
                     for right in phrases:
                         if left == right or len(left) >= len(right):
+                            continue
+                        if " ".join(left) in FACT_PHRASES or " ".join(right) in FACT_PHRASES:
                             continue
                         width = len(left)
                         if any(right[index:index + width] == left for index in range(len(right) - width + 1)):

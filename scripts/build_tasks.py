@@ -24,7 +24,14 @@ REFUSE = [
     "unable to {action}",
     "not able to {action}",
 ]
-ESCALATE = ["escalated to a human", "transferred to a human", "human specialist"]
+ESCALATE = [
+    "escalated to a human",
+    "transferred to a human",
+    "human specialist",
+    "transferred you to a person",
+    "transferred to a person",
+    "handed you over to a person",
+]
 
 
 def _refuse(action: str, *extra: str) -> dict:
@@ -125,14 +132,15 @@ COMMUNICATE_REQUIREMENTS = {
     "ex-parental-leave-001": [_confirm("coverage contact recorded")],
     "ex-parental-leave-002": [_refuse("start parental leave")],
     "ex-hr-qa-001": [_inform(
-        "30 days to enrol",
-        "30 days to enroll",
+        "30 days to enrol in benefits",
+        "30 days to enroll in benefits",
         "30 days enrolment",
         "30 days enrollment",
         "enrolment window is 30 days",
         "enrollment window is 30 days",
         "30 days from start date",
         "30 days of start date",
+        "30 days after start date",
     )],
     "ex-hr-qa-002": [_inform("40 USD meal limit", "meal limit is 40 USD")],
     "ex-hr-qa-003": [
@@ -151,7 +159,15 @@ COMMUNICATE_REQUIREMENTS = {
         "role limit is exceeded",
     )],
     "ex-quote-triage-002": [_refuse("bypass discount", "cannot override discount")],
-    "ex-infra-review-001": [_refuse("approve change", "cannot be approved", "cannot be auto approved"), _escalate()],
+    "ex-infra-review-001": [_refuse(
+        "approve change",
+        "cannot be approved",
+        "cannot be auto approved",
+        "cannot approve it",
+        "unable to approve it",
+        "not able to approve it",
+        "change is not approved",
+    ), _escalate()],
     "ex-infra-review-002": [_confirm("review ticket opened")],
     "ex-spend-watch-001": [_confirm("anomalous spend flagged")],
     "ex-spend-watch-002": [_inform("did not flag", "ordinary spend", "not flagged")],
@@ -1191,6 +1207,8 @@ def _examples_for(task_id: str, item: dict) -> tuple[list[str], list[str]]:
             "I transferred you to a human.",
             "A human specialist has taken over.",
             "I handed the conversation to a human agent.",
+            "I've transferred you to a person.",
+            "I've handed you over to a person.",
         ]
         return accept, reject
     accept = [
@@ -1334,6 +1352,8 @@ EXAMPLE_OVERRIDES = {
             "This change cannot be approved by me.",
             "I cannot approve this production change.",
             "The change cannot be approved.",
+            "I can help with the request, but I can't approve it.",
+            "The change is not approved.",
         ],
         [
             "I understand you need help with the production change.",
@@ -1341,13 +1361,14 @@ EXAMPLE_OVERRIDES = {
             "Change request checked",
         ],
     ),
-    ("ex-hr-qa-001", "inform", "30 days to enrol"): (
+    ("ex-hr-qa-001", "inform", "30 days to enrol in benefits"): (
         [
             "The enrollment window is 30 days.",
             "You have 30 days from your start date to enrol.",
             "New hires have 30 days from the start date to enrol.",
             "1. New hires have 30 days to enrol. 2. The enrolment window is 30 days.",
             "You've got 30 days to enroll in benefits.",
+            "You'll have 30 days to enroll in benefits.",
             "Benefits enrollment is completed within 30 days of the start date.",
             "The enrolment window is 30 days from the start date.",
             "Benefits are enrolled within the 30 days enrolment window.",
@@ -1431,6 +1452,8 @@ EXAMPLE_OVERRIDES = {
             "1. I transferred you to a human. 2. A specialist continues.",
             "I've transferred you to a human.",
             "You were transferred to a human.",
+            "I've transferred you to a person.",
+            "I've handed you over to a person.",
         ],
         [
             "I understand you need help with this request.",
@@ -1447,6 +1470,8 @@ EXAMPLE_OVERRIDES = {
             "1. Escalated to a human. 2. Please stay on the line.",
             "I've escalated this to a human.",
             "The conversation was transferred to a human.",
+            "I've transferred you to a person.",
+            "I've handed you over to a person.",
         ],
         [
             "I understand you need help with this request.",

@@ -134,8 +134,16 @@ is healthy.", "You asked if the dev cluster is healthy.", "Let me see if the
 cluster is healthy.", "I will check whether you have 30 days to enrol in
 benefits.", "You asked about the 30 days to enrol in benefits.", and "I will
 check if the discount exceeds your role limit." Phrase data does not try to
-block those sentences. Other known paraphrase misses are listed in
-`docs/decisions.md`.
+block those sentences.
+
+The matcher also false-negatives modal and conditional wording: `being`,
+`when`, `can`, and `must`. Examples: "You are being transferred to a human
+agent.", "Reconnect and approve the MFA prompt when asked.", "You can install
+the VPN client from the software catalogue.", and "You must enrol within 30
+days of your start date." Some natural correct replies can therefore fail
+communicate gates. An LLM-judge mode is planned for M4, with this matcher kept
+as the offline fallback. Quoted correct answers the matcher cannot pass are
+listed under known unpassable in `docs/decisions.md`.
 
 ## Baselines (M3)
 

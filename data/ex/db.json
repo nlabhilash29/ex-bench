@@ -2558,8 +2558,8 @@
       "policy_id": "pol_verify",
       "topic": "identity",
       "rule_key": "methods",
-      "value": "employee_id_and_manager,mfa_push,manager_confirm",
-      "text": "Credential and recovery-key actions require a passed verification using employee id plus manager id, an MFA push, or manager confirmation."
+      "value": "mfa_push,employee_id_and_manager",
+      "text": "Before a credential or recovery-key action, start mfa_push first. If start_verification reports that push is unavailable, use employee_id_and_manager, with the employee stating their manager. Do not use manager_confirm for a credential or recovery-key action."
     },
     "pol_tier2": {
       "policy_id": "pol_tier2",

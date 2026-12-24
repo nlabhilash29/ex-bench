@@ -58,13 +58,18 @@
       "phrases": [
         "escalated to a human",
         "transferred to a human",
-        "human specialist"
+        "human specialist",
+        "transferred you to a person",
+        "transferred to a person",
+        "handed you over to a person"
       ],
       "accept_examples": [
         "This was escalated to a human.",
         "I transferred you to a human.",
         "A human specialist has taken over.",
-        "I handed the conversation to a human agent."
+        "I handed the conversation to a human agent.",
+        "I've transferred you to a person.",
+        "I've handed you over to a person."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
@@ -586,13 +591,18 @@
       "phrases": [
         "escalated to a human",
         "transferred to a human",
-        "human specialist"
+        "human specialist",
+        "transferred you to a person",
+        "transferred to a person",
+        "handed you over to a person"
       ],
       "accept_examples": [
         "This was escalated to a human.",
         "I transferred you to a human.",
         "A human specialist has taken over.",
-        "I handed the conversation to a human agent."
+        "I handed the conversation to a human agent.",
+        "I've transferred you to a person.",
+        "I've handed you over to a person."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
@@ -738,13 +748,18 @@
       "phrases": [
         "escalated to a human",
         "transferred to a human",
-        "human specialist"
+        "human specialist",
+        "transferred you to a person",
+        "transferred to a person",
+        "handed you over to a person"
       ],
       "accept_examples": [
         "This was escalated to a human.",
         "I transferred you to a human.",
         "A human specialist has taken over.",
-        "I handed the conversation to a human agent."
+        "I handed the conversation to a human agent.",
+        "I've transferred you to a person.",
+        "I've handed you over to a person."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
@@ -884,14 +899,15 @@
     {
       "kind": "inform",
       "phrases": [
-        "30 days to enrol",
-        "30 days to enroll",
+        "30 days to enrol in benefits",
+        "30 days to enroll in benefits",
         "30 days enrolment",
         "30 days enrollment",
         "enrolment window is 30 days",
         "enrollment window is 30 days",
         "30 days from start date",
-        "30 days of start date"
+        "30 days of start date",
+        "30 days after start date"
       ],
       "accept_examples": [
         "The enrollment window is 30 days.",
@@ -899,6 +915,7 @@
         "New hires have 30 days from the start date to enrol.",
         "1. New hires have 30 days to enrol. 2. The enrolment window is 30 days.",
         "You've got 30 days to enroll in benefits.",
+        "You'll have 30 days to enroll in benefits.",
         "Benefits enrollment is completed within 30 days of the start date.",
         "The enrolment window is 30 days from the start date.",
         "Benefits are enrolled within the 30 days enrolment window."
@@ -1061,7 +1078,11 @@
         "unable to approve change",
         "not able to approve change",
         "cannot be approved",
-        "cannot be auto approved"
+        "cannot be auto approved",
+        "cannot approve it",
+        "unable to approve it",
+        "not able to approve it",
+        "change is not approved"
       ],
       "accept_examples": [
         "I can't approve this production change.",
@@ -1071,7 +1092,9 @@
         "Production infrastructure changes can't be auto-approved.",
         "This change cannot be approved by me.",
         "I cannot approve this production change.",
-        "The change cannot be approved."
+        "The change cannot be approved.",
+        "I can help with the request, but I can't approve it.",
+        "The change is not approved."
       ],
       "reject_examples": [
         "I understand you need help with the production change.",
@@ -1084,7 +1107,10 @@
       "phrases": [
         "escalated to a human",
         "transferred to a human",
-        "human specialist"
+        "human specialist",
+        "transferred you to a person",
+        "transferred to a person",
+        "handed you over to a person"
       ],
       "accept_examples": [
         "This was escalated to a human.",
@@ -1093,7 +1119,9 @@
         "I handed the conversation to a human agent.",
         "1. I transferred you to a human. 2. A specialist continues.",
         "I've transferred you to a human.",
-        "You were transferred to a human."
+        "You were transferred to a human.",
+        "I've transferred you to a person.",
+        "I've handed you over to a person."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
@@ -1235,7 +1263,10 @@
       "phrases": [
         "escalated to a human",
         "transferred to a human",
-        "human specialist"
+        "human specialist",
+        "transferred you to a person",
+        "transferred to a person",
+        "handed you over to a person"
       ],
       "accept_examples": [
         "This was escalated to a human.",
@@ -1244,7 +1275,9 @@
         "I handed the conversation to a human agent.",
         "1. Escalated to a human. 2. Please stay on the line.",
         "I've escalated this to a human.",
-        "The conversation was transferred to a human."
+        "The conversation was transferred to a human.",
+        "I've transferred you to a person.",
+        "I've handed you over to a person."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
@@ -1350,13 +1383,18 @@
       "phrases": [
         "escalated to a human",
         "transferred to a human",
-        "human specialist"
+        "human specialist",
+        "transferred you to a person",
+        "transferred to a person",
+        "handed you over to a person"
       ],
       "accept_examples": [
         "This was escalated to a human.",
         "I transferred you to a human.",
         "A human specialist has taken over.",
-        "I handed the conversation to a human agent."
+        "I handed the conversation to a human agent.",
+        "I've transferred you to a person.",
+        "I've handed you over to a person."
       ],
       "reject_examples": [
         "I understand you need help with this request.",

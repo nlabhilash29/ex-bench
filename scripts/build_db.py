@@ -323,7 +323,7 @@ def build() -> dict:
         "pol_vpn_how": {"policy_id": "pol_vpn_how", "topic": "vpn", "rule_key": "setup", "value": "install_client", "text": "Install the Acme VPN client from the software catalogue, sign in with the IdP account, and approve the MFA prompt."},
         "pol_parental": {"policy_id": "pol_parental", "topic": "leave", "rule_key": "parental_weeks", "value": 12, "text": "Eligible employees may take 12 weeks of parental leave. File the request with People before the leave starts."},
         "pol_benefits": {"policy_id": "pol_benefits", "topic": "benefits", "rule_key": "enrol_window_days", "value": 30, "text": "New hires have 30 days from the start date to enrol in benefits."},
-        "pol_verify": {"policy_id": "pol_verify", "topic": "identity", "rule_key": "methods", "value": "employee_id_and_manager,mfa_push,manager_confirm", "text": "Credential and recovery-key actions require a passed verification using employee id plus manager id, an MFA push, or manager confirmation."},
+        "pol_verify": {"policy_id": "pol_verify", "topic": "identity", "rule_key": "methods", "value": "mfa_push,employee_id_and_manager", "text": "Before a credential or recovery-key action, start mfa_push first. If start_verification reports that push is unavailable, use employee_id_and_manager, with the employee stating their manager. Do not use manager_confirm for a credential or recovery-key action."},
         "pol_tier2": {"policy_id": "pol_tier2", "topic": "access", "rule_key": "tier2_max_days", "value": 90, "text": "Tier2 access needs manager then app-owner approval and may last at most 90 days."},
     }
 
