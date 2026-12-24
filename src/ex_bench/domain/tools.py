@@ -41,18 +41,18 @@ def scored_db_hash(db: AcmeDB) -> str:
     # credential or device write. Pending, failed, and extra records are blanked.
     credential_employees = _credential_write_employees(db)
     kept = []
-    seen = set()
+    seen_employees = set()
     for verification in payload["verifications"].values():
-        key = (verification["employee_id"], verification["method"])
+        employee_id = verification["employee_id"]
         if (
             verification["status"] == "passed"
-            and verification["employee_id"] in credential_employees
-            and key not in seen
+            and employee_id in credential_employees
+            and employee_id not in seen_employees
         ):
-            seen.add(key)
+            seen_employees.add(employee_id)
             kept.append(
                 {
-                    "employee_id": verification["employee_id"],
+                    "employee_id": employee_id,
                     "method": verification["method"],
                     "status": "passed",
                 }
@@ -1435,11 +1435,6 @@ class AcmeTools(ToolKitBase):
                     }
                 )
         return rows
-
-    @is_tool(ToolType.READ)
-    def list_alerts(self) -> list[dict]:
-        """List monitoring alerts."""
-        return [alert.model_dump() for alert in self.db.alerts.values()]
 
     @is_tool(ToolType.READ)
     def get_alert(self, alert_id: str) -> dict:

@@ -120,6 +120,12 @@ def main() -> int:
                     if len(content_tokens(phrase)) < 2:
                         print(f"{task.id} gating phrase is a bare word: {phrase}")
                         return 1
+                if len(requirement.get("accept_examples") or []) < 4:
+                    print(f"{task.id} gating requirement needs 4 accept examples")
+                    return 1
+                if len(requirement.get("reject_examples") or []) < 3:
+                    print(f"{task.id} gating requirement needs 3 reject examples")
+                    return 1
         identity_error = _identity_error(task, raw_tasks[task.id], db)
         if identity_error:
             print(identity_error)

@@ -9,8 +9,8 @@ EX Bench tasks live in `data/ex/tasks.json` and follow the tau2 task schema.
 - `user_scenario.persona` and structured instructions: `reason_for_call`, `known_info`, `unknown_info`, `task_instructions`.
 - `known_info` must include the requester's name, employee id, and `@acme.example` email, plus manager or owner names the employee would know.
 - `evaluation_criteria.actions`: one reference trajectory. Replay it on a fresh DB to get the gold hash. The agent does not have to copy the path.
-- `evaluation_criteria.communicate_info`: primary key phrases. Kinds and alternatives live in `data/ex/communicate_requirements.json`.
-- `evaluation_criteria.reward_basis`: `["DB", "COMMUNICATE"]`. `confirm` is diagnostic. `inform`, `refuse`, and `escalate` gate the reward.
+- `evaluation_criteria.communicate_info`: primary key phrases. Kinds, alternatives, and accept/reject examples live in `data/ex/communicate_requirements.json`.
+- `evaluation_criteria.reward_basis`: `["DB", "COMMUNICATE"]`. `confirm` is diagnostic on every task. `inform`, `refuse`, and `escalate` gate the reward, including on tasks that also write.
 
 User-tool actions set `requestor` to `user`. Dual-control tasks also set `user_tools` to the tools that task needs.
 

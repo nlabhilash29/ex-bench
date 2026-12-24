@@ -76,8 +76,9 @@ Tasks live in `data/ex/tasks.json` and follow the tau2 task schema:
   manager or owner names the employee would know.
 - `evaluation_criteria.actions`: one reference trajectory replayed on a fresh
   DB to produce the gold hash. The agent does not have to copy that path.
-- `evaluation_criteria.communicate_info`: key phrases the agent must say on
-  no-write tasks. Write tasks still record communicate as a diagnostic.
+- `evaluation_criteria.communicate_info`: primary key phrases. Each requirement
+  is tagged `confirm`, `inform`, `refuse`, or `escalate` in
+  `data/ex/communicate_requirements.json`.
 - `evaluation_criteria.reward_basis`: `DB` and `COMMUNICATE` for v1
 
 v1 ships 96 tasks: 81 backbone families from the playbook library and 15

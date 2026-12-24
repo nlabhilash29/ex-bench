@@ -100,9 +100,9 @@ def _install_communicate() -> None:
                 spoken.append(content)
         checks = []
         task_id = getattr(_current_task_id, "value", "") or ""
-        for requirement in task_requirements(task_id, list(communicate_info or [])):
+        for requirement in task_requirements(task_id):
             group = requirement["phrases"]
-            met = group_met(group, spoken)
+            met = group_met(group, spoken, gating=requirement["kind"] in {"inform", "refuse", "escalate"})
             label = " | ".join(group)
             checks.append(
                 CommunicateCheck(

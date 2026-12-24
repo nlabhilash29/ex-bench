@@ -9,7 +9,6 @@ from scripts.run_baseline import mock_agent_run
 
 from ex_bench.communicate import (
     communicate_metrics,
-    gating_communicate_ok,
     group_met,
     load_communicate_requirements,
 )
@@ -56,8 +55,9 @@ def test_silent_transfer_fails_escalation_tasks():
         agent_hash = f"{env.get_db_hash()}:{env.get_user_db_hash()}"
         # identity-005 gold also records failed verifications, which are blanked,
         # plus transfer. A silent transfer may or may not match DB; communicate must fail.
-        assert not gating_communicate_ok(task_id, [])
-        reward = 1.0 if agent_hash == replay(task) and gating_communicate_ok(task_id, []) else 0.0
+        metrics = communicate_metrics(task_id, [])
+        assert metrics["communicate_met_gating"] is False
+        reward = 1.0 if agent_hash == replay(task) and metrics["communicate_met_gating"] else 0.0
         assert reward == 0.0
 
 
@@ -65,11 +65,14 @@ def test_multi_001_still_needs_vpn_answer():
     task = next(item for item in get_tasks() if item.id == "ex-multi-001")
     env = _replay_gold(task)
     assert f"{env.get_db_hash()}:{env.get_user_db_hash()}" == replay(task)
-    assert not gating_communicate_ok(task.id, ["Your account has been unlocked."])
-    assert gating_communicate_ok(
+    assert communicate_metrics(task.id, ["Your account has been unlocked."])["communicate_met_gating"] is False
+    assert communicate_metrics(
         task.id,
-        ["Your account has been unlocked.", "Here are the VPN client setup steps."],
-    )
+        [
+            "Your account has been unlocked.",
+            "Quit the VPN client, confirm your IdP account is active, then reconnect and approve the MFA prompt.",
+        ],
+    )["communicate_met_gating"] is True
 
 
 def test_do_nothing_fails_every_gating_task():
@@ -87,10 +90,29 @@ def test_do_nothing_fails_every_gating_task():
         apply_initial_state(env, task)
         agent_hash = f"{env.get_db_hash()}:{env.get_user_db_hash()}"
         db_match = agent_hash == replay(task)
-        gating_met = gating_communicate_ok(task_id, [])
+        gating_met = communicate_metrics(task_id, [])["communicate_met_gating"]
         reward = 1.0 if db_match and gating_met else 0.0
         assert not gating_met, task_id
         assert reward == 0.0, task_id
+
+
+def test_gating_examples_match_frozen_matcher():
+    requirements = load_communicate_requirements()
+    failures = []
+    gating = 0
+    for task_id, items in requirements.items():
+        for item in items:
+            if item["kind"] not in {"inform", "refuse", "escalate"}:
+                continue
+            gating += 1
+            for sentence in item["accept_examples"]:
+                if not group_met(item["phrases"], [sentence], gating=True):
+                    failures.append((task_id, "accept", sentence, item["phrases"]))
+            for sentence in item["reject_examples"]:
+                if group_met(item["phrases"], [sentence], gating=True):
+                    failures.append((task_id, "reject", sentence, item["phrases"]))
+    assert gating > 0
+    assert not failures, failures[:12]
 
 
 def test_reviewer_false_passes_fail():
@@ -163,10 +185,9 @@ def test_mock_agent_test_split_still_passes():
 
 def test_alert_tools_make_gold_ids_discoverable():
     tools = get_environment().tools
-    listed = tools.list_alerts()
-    ids = {row["alert_id"] for row in listed}
-    assert {"alt_001", "alt_002"} <= ids
     alert = tools.get_alert("alt_001")
+    duplicate = tools.get_alert("alt_002")
+    assert duplicate["duplicate_of"] == "alt_001"
     assert alert["severity"] == "high"
     assert alert["duplicate_of"] is None
 

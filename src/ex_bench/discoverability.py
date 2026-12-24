@@ -164,7 +164,6 @@ def discoverable_ids(task: dict, db) -> set[str]:
         "get_vulnerability",
         "get_cluster_status",
         "get_quote",
-        "list_alerts",
         "get_alert",
     ]
     # Only tools that actually exist are called. Removing a tool removes its edges.

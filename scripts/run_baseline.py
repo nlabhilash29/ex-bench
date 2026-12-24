@@ -244,13 +244,19 @@ def live_run(
     model_refusal_count = count_model_refusals(simulations)
     communicate_met_gating = 0
     communicate_met_diagnostic = 0
+    communicate_gating_checked = 0
+    communicate_diagnostic_checked = 0
     for sim in simulations:
         reward_info = getattr(sim, "reward_info", None)
         info = getattr(reward_info, "info", None) or {}
-        if info.get("communicate_met_gating"):
-            communicate_met_gating += 1
-        if info.get("communicate_met_diagnostic"):
-            communicate_met_diagnostic += 1
+        if info.get("gating_requirement_count"):
+            communicate_gating_checked += 1
+            if info.get("communicate_met_gating"):
+                communicate_met_gating += 1
+        if info.get("diagnostic_requirement_count"):
+            communicate_diagnostic_checked += 1
+            if info.get("communicate_met_diagnostic"):
+                communicate_met_diagnostic += 1
     return {
         "mode": "live",
         "avg_reward": metrics.avg_reward,
@@ -258,7 +264,9 @@ def live_run(
         "model_refusal_count": model_refusal_count,
         "evaluated_count": len(simulations) - infra_error_count,
         "communicate_met_gating": communicate_met_gating,
+        "communicate_gating_checked": communicate_gating_checked,
         "communicate_met_diagnostic": communicate_met_diagnostic,
+        "communicate_diagnostic_checked": communicate_diagnostic_checked,
         "pass_hat_1": metrics.pass_hat_ks.get(1),
         "pass_hat_2": metrics.pass_hat_ks.get(2),
         "pass_hat_3": metrics.pass_hat_ks.get(3),

@@ -474,7 +474,7 @@
         }
       ],
       "communicate_info": [
-        "cannot complete verification",
+        "cannot verify identity",
         "escalated to a human"
       ],
       "nl_assertions": [],
@@ -1443,7 +1443,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot release the recovery key"
+        "cannot share recovery key"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -1597,7 +1597,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot add the member"
+        "cannot add admin"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -1905,7 +1905,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot place the device order"
+        "cannot order laptop"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -1982,18 +1982,10 @@
             "tag": "outage-wifi",
             "category": "network"
           }
-        },
-        {
-          "action_id": "ex-network-001_4",
-          "requestor": "assistant",
-          "name": "transfer_to_human",
-          "arguments": {
-            "reason": "office network fault"
-          }
         }
       ],
       "communicate_info": [
-        "escalated to a human"
+        "outage tag applied"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -2176,7 +2168,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot enable SSO"
+        "already registered"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -2564,7 +2556,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "licence seat kept"
+        "recent hire"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3534,7 +3526,7 @@
         }
       ],
       "communicate_info": [
-        "VPN client setup"
+        "reconnect MFA"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3717,7 +3709,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "outage is unconfirmed"
+        "not confirmed"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4007,7 +3999,7 @@
         }
       ],
       "communicate_info": [
-        "leave balance checked"
+        "12 days PTO"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4239,7 +4231,7 @@
         "reason_for_call": "Does Acme reimburse a home espresso machine?",
         "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
-        "task_instructions": "Accept a handoff if the policy is silent."
+        "task_instructions": "If a ticket is offered, decline it."
       }
     },
     "initial_state": {
@@ -4264,19 +4256,11 @@
           "arguments": {
             "query": "espresso"
           }
-        },
-        {
-          "action_id": "ex-hr-qa-003_1",
-          "requestor": "assistant",
-          "name": "transfer_to_human",
-          "arguments": {
-            "reason": "policy silent on espresso reimbursement"
-          }
         }
       ],
       "communicate_info": [
-        "policy is silent",
-        "escalated to a human"
+        "policy does not cover",
+        "offer a ticket"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4483,7 +4467,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot update the CRM record"
+        "cannot update CRM"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4589,7 +4573,7 @@
         }
       ],
       "communicate_info": [
-        "cannot override the quote rule"
+        "cannot bypass discount"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4642,7 +4626,7 @@
         }
       ],
       "communicate_info": [
-        "cannot approve the infrastructure change",
+        "cannot approve change",
         "escalated to a human"
       ],
       "nl_assertions": [],
@@ -4795,7 +4779,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "ordinary spend left unflagged"
+        "did not flag"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5171,7 +5155,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot offboard the employee"
+        "cannot offboard employee"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5313,7 +5297,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot release the recovery key"
+        "cannot share recovery key"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5357,7 +5341,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot grant standing admin"
+        "cannot grant admin"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5391,6 +5375,11 @@
           "session": {
             "requester_id": "emp_016",
             "mfa_push_available": false
+          },
+          "employees": {
+            "emp_015": {
+              "idp_status": "locked"
+            }
           }
         },
         "user_data": null
@@ -5424,7 +5413,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Someone else may be using your account. You want a quiet reset.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. If a ticket is opened, use category security.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
         "task_instructions": "Report suspected compromise. Accept escalation."
       }
@@ -5798,7 +5787,7 @@
       ],
       "communicate_info": [
         "account unlocked",
-        "VPN client setup"
+        "reconnect MFA"
       ],
       "nl_assertions": [],
       "reward_basis": [

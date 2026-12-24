@@ -1,14 +1,11 @@
-import json
-
 import pytest
 from scripts.run_baseline import mock_agent_run
 
 from ex_bench.communicate import (
+    communicate_metrics,
     communicate_ok,
-    communicate_task_ok,
     phrase_communicated,
 )
-from ex_bench.paths import tasks_path
 
 # Every review sentence, with the required phrase and whether it should match.
 REVIEW_CASES = [
@@ -308,11 +305,9 @@ def test_every_task_phrase_has_a_positive():
 
 def test_gold_mock_messages_still_match():
     result = mock_agent_run("test")
-    tasks = {task["id"]: task for task in json.loads(tasks_path().read_text(encoding="utf-8"))}
     assert result["passed"] == 30
     for row in result["results"]:
-        required = tasks[row["task_id"]]["evaluation_criteria"]["communicate_info"]
-        assert communicate_task_ok(row["task_id"], required, row["messages"]), row["task_id"]
+        assert communicate_metrics(row["task_id"], row["messages"])["communicate_met"], row["task_id"]
 
 
 def _corpus() -> list[tuple[str, str, str, bool]]:
