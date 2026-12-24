@@ -143,9 +143,25 @@ def _install_scoring() -> None:
             if role == "assistant" and isinstance(content, str) and content.strip():
                 spoken.append(content)
         metrics = communicate_metrics(task.id, spoken)
-        reward_info.reward = db_reward * (1.0 if metrics["communicate_met_gating"] else 0.0)
+        from ex_bench.judge import judge_task, scorer_mode
+
+        matcher_pass = bool(metrics["communicate_met_gating"])
+        mode = scorer_mode()
+        judge_pass = None
+        judge_info = {}
+        if mode == "judge":
+            judged = judge_task(task.id, spoken)
+            judge_pass = bool(judged["judge_pass"])
+            judge_info = judged
+            _log_judge_usage(judged)
+        gating_pass = matcher_pass if mode == "matcher" else bool(judge_pass)
+        reward_info.reward = db_reward * (1.0 if gating_pass else 0.0)
         info = dict(reward_info.info or {})
         info.update(metrics)
+        info["matcher_pass"] = matcher_pass
+        info["judge_pass"] = judge_pass
+        info["agreement"] = None if judge_pass is None else matcher_pass == judge_pass
+        info.update(judge_info)
         reward_info.info = info
         return reward_info
 
@@ -362,6 +378,36 @@ def _install_refusal_termination() -> None:
 
     if hasattr(batch, "run_with_retry"):
         batch.run_with_retry = wrapped
+
+
+def _log_judge_usage(judged: dict) -> None:
+    usage = judged.get("judge_usage") or {}
+    model = f"anthropic/{judged.get('judge_model')}"
+    prompt = int(usage.get("prompt_tokens") or 0)
+    completion = int(usage.get("completion_tokens") or 0)
+    cache_write = int(usage.get("cache_write_tokens") or 0)
+    cache_read = int(usage.get("cache_read_tokens") or 0)
+    price = _price_for(model)
+    cost = None
+    if price:
+        uncached = max(prompt - cache_write - cache_read, 0)
+        cost = (uncached / 1_000_000) * price["input_per_million"]
+        cost += (completion / 1_000_000) * price["output_per_million"]
+        cost += (cache_write / 1_000_000) * price.get("cache_write_per_million", price["input_per_million"])
+        cost += (cache_read / 1_000_000) * price.get("cache_read_per_million", price["input_per_million"])
+    _log(
+        {
+            "event": "judge",
+            "model": model,
+            "prompt_tokens": prompt,
+            "completion_tokens": completion,
+            "cache_write_tokens": cache_write,
+            "cache_read_tokens": cache_read,
+            "cost_usd": cost,
+            "judge_prompt_version": judged.get("judge_prompt_version"),
+            "judge_prompt_sha256": judged.get("judge_prompt_sha256"),
+        }
+    )
 
 
 def _log(row: dict) -> None:

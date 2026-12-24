@@ -158,7 +158,7 @@ def dry_run(
         "agent": agent,
         "agent_model": config["agent"]["model"],
         "user_model": config["user"]["model"],
-        "communicate_scorer": config.get("communicate_scorer"),
+        "communicate_scorer": os.getenv("EX_COMMUNICATE_SCORER", "judge"),
         "api_key_env": key_env,
         "api_key_present": bool(os.getenv(key_env)),
         "network_calls": 0,
@@ -202,6 +202,8 @@ def live_run(
 ) -> dict:
     agent = resolve_agent(config, agent_name)
     require_keys(config)
+    if os.getenv("EX_COMMUNICATE_SCORER", "judge") == "judge" and not os.getenv("ANTHROPIC_API_KEY"):
+        raise SystemExit("ANTHROPIC_API_KEY is required for judge scoring")
     from tau2.data_model.semantic_communication import (
         CommunicateScorer,
         CommunicateScoring,
@@ -291,8 +293,18 @@ def main() -> None:
     parser.add_argument("--max-concurrency", type=int, default=None)
     parser.add_argument("--save-to", default=None)
     parser.add_argument("--user-model", default=None)
+    parser.add_argument(
+        "--communicate-scorer",
+        choices=("judge", "matcher"),
+        default=None,
+        help="Gating scorer. Default is judge. Use matcher for offline replay.",
+    )
     args = parser.parse_args()
     config = load_config(args.config)
+    if args.communicate_scorer:
+        os.environ["EX_COMMUNICATE_SCORER"] = args.communicate_scorer
+    elif "EX_COMMUNICATE_SCORER" not in os.environ:
+        os.environ["EX_COMMUNICATE_SCORER"] = "judge"
     if args.user_model:
         config.setdefault("user", {})["model"] = args.user_model
     load_agent_module(args.agent_module)

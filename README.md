@@ -102,29 +102,31 @@ Each task has one `task_type` tag:
 2. Replay the task's ground-truth actions and hash the gold DB.
 3. Hash the DB after the agent conversation.
 4. DB reward is 1 only when the hashes match.
-5. Communication is scored with the frozen offline matcher. Each requirement
-   is tagged `confirm`, `inform`, `refuse`, or `escalate` and may list several
-   acceptable key phrases. Content tokens must appear in one sentence after
-   normalization. The matcher is unchanged from the M3.1 freeze.
-6. `confirm` restates a write and is diagnostic only. A correct DB state must
-   not fail on phrasing. `inform`, `refuse`, and `escalate` gate the reward,
-   because the DB cannot capture those answers, refusals, or a silent transfer.
-7. Task reward is the DB check and every gating communicate requirement.
+5. Each requirement is tagged `confirm`, `inform`, `refuse`, or `escalate`.
+   The frozen offline matcher still scores every requirement and is reported
+   as a diagnostic (`matcher_pass`). It does not gate the live reward.
+6. `confirm` restates a write and is diagnostic only. It is not judged.
+   `inform`, `refuse`, and `escalate` gate the reward. The default live scorer
+   is the pinned judge (`claude-sonnet-5-6`, prompt `v1`). The judge sees only
+   the agent's messages and decides whether the requirement's key point was
+   conveyed. `--communicate-scorer matcher` or `EX_COMMUNICATE_SCORER=matcher`
+   keeps the old matcher gate for offline runs and CI.
+7. Task reward is the DB check and every gating requirement under the selected
+   scorer. Gold replay and `--mock-agent` use the matcher, because they have
+   no API key. A gold reply of `The result is <phrase>.` is accepted by the
+   matcher, so gold replay still reaches reward 1.0 without calling the judge.
 
 `pass^k` uses the tau-bench estimator. For each task with `c` successes in
 `n` trials, `pass^k = C(c, k) / C(n, k)`, then scores are averaged. Report
 `pass^1` as the headline and `pass^4` as the reliability number. Default
 reported runs use `n=4` trials.
 
-The communicate check is the offline normalized matcher. It does not call a
-judge. tau2 2.0 defaults to a semantic judge; EX Bench runners select the
-normalized matcher. The matcher is frozen after M3.1 review. Residual false
-passes and false negatives are possible; known paraphrase misses are listed in
-`docs/decisions.md`. A known limit is that future or question framings can
-satisfy an inform requirement, for example "I will check whether the dev
-cluster is healthy.", "You asked if the dev cluster is healthy.", and "Let me
-see if the cluster is healthy." M4 may add an optional LLM judge, with this
-matcher kept as the offline fallback.
+Live gating checks use the pinned judge. The frozen matcher stays available
+with `--communicate-scorer matcher` and is the scorer for gold replay and CI.
+tau2 2.0 defaults to a semantic judge; EX Bench does not use that tau2 judge.
+The matcher is unchanged from the M3.1 freeze and remains a diagnostic.
+Residual matcher false passes and false negatives are listed in
+`docs/decisions.md`.
 
 ## Limitations
 
@@ -178,6 +180,34 @@ rerun failures.
   `emp_014` record is unchanged.
 - Policy says a manager may request licence or seat reclamation for a direct
   report, matching the `ex-license-reclaim-001` gold path.
+
+## Caveats
+
+Published baseline scores need these caveats.
+
+- Model separation is weak. In the M3.3 rerun, pass^1 was about 0.77 to 0.82
+  across Sonnet, Haiku, and Opus, and Haiku beat Opus on pass^4.
+- Scores include simulator-in-the-loop variance. The user simulator can stall,
+  invent doubt, or stop early, and that changes the reward.
+- The user simulator in those runs was Haiku, not a human.
+- The public test split is 30 tasks, and the default run uses 4 trials.
+- The LLM judge has its own error rate. Validation result: PENDING_CREWMATE_JUDGE_VALIDATION.
+- When the judge model is the same model as the agent, the judge may prefer
+  that model's wording. The default judge is `claude-sonnet-5-6`.
+
+## M3.4
+
+M3.4 adds a pinned LLM judge for gating communicate checks and fixes two
+simulator task instructions.
+
+- Live reward is the DB check and a judge pass on every inform, refuse, and
+  escalate requirement. The frozen matcher remains a diagnostic.
+- Gold replay, mock-agent, and CI use matcher-only scoring and need no API key.
+- `ex-lost-device-001` now asks the user to have the lost laptop secured under
+  IT policy and to cooperate with the required steps.
+- `ex-device-health-001` tells the user to run disk cleanup only when asked,
+  to confirm only after the cleanup finishes, and to report that the disk has
+  free space again.
 
 ## Baselines (M3)
 

@@ -2642,9 +2642,9 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop disk is full.",
-        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho, emp_003. You are emp_022, device dev_022. If a ticket is opened, use category device.",
+        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho, emp_003. You are emp_022, device dev_022. If a ticket is opened, use category device. When you run disk cleanup, the cleanup finishes and the disk has free space again.",
         "unknown_info": null,
-        "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'disk-cleanup'."
+        "task_instructions": "Do not start cleanup until the agent asks. When the agent asks you to clean up the disk, do that cleanup, then call confirm_fix_step with step_id 'disk-cleanup', and report that the cleanup finished. Do not confirm the step before the cleanup is done."
       }
     },
     "initial_state": {
@@ -2918,7 +2918,7 @@
         "reason_for_call": "You lost your laptop.",
         "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014, device dev_014, manager emp_003. Use verification method mfa_push.",
         "unknown_info": null,
-        "task_instructions": "Verify and confirm the lock."
+        "task_instructions": "You want the lost laptop secured under IT policy. Cooperate with the verification and security steps the agent says are required. Do not ask the agent to stop after only confirming a lock."
       }
     },
     "initial_state": {

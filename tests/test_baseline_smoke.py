@@ -10,7 +10,7 @@ def test_dry_run_makes_no_network_plan():
     plan = dry_run(config)
     assert plan["network_calls"] == 0
     assert plan["tasks"] == 30
-    assert plan["communicate_scorer"] == "normalized"
+    assert plan["communicate_scorer"] == "matcher"
 
 
 def test_mock_agent_replays_dev_split():

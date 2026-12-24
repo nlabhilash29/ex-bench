@@ -127,6 +127,9 @@ def main() -> int:
                 if len(requirement.get("reject_examples") or []) < 3:
                     print(f"{task.id} gating requirement needs 3 reject examples")
                     return 1
+                if not requirement.get("key_point"):
+                    print(f"{task.id} gating requirement needs a key point")
+                    return 1
                 phrases = [phrase.lower().split() for phrase in requirement["phrases"]]
                 for left in phrases:
                     for right in phrases:

@@ -103,6 +103,8 @@ Isolated false negatives from the new denial-clause rule, combined. _is_denial_c
 
 ## Matcher freeze (M3.1)
 
+M3.4 supersedes this freeze for gating reward. Inform, refuse, and escalate requirements are scored by the pinned LLM judge. The frozen matcher stays in place as a diagnostic and is still covered by the accept/reject evidence tests. Confirm requirements stay diagnostic and are not judged.
+
 The communicate matcher is frozen at commit `b4192f00f35073d4f85e3dba05bda8578fcec899` after 6 adversarial review rounds. Future or question framings can still satisfy an inform requirement. Known examples: "I will check whether the dev cluster is healthy.", "You asked if the dev cluster is healthy.", "Let me see if the cluster is healthy.", "I will check whether you have 30 days to enrol in benefits.", "You asked about the 30 days to enrol in benefits.", and "I will check if the discount exceeds your role limit." Phrase data does not try to block those sentences.
 
 The frozen matcher also false-negatives modal and conditional wording, including `being`, `when`, `can`, and `must`. Examples: "You are being transferred to a human agent.", "Your request is being escalated to a human.", "Reconnect and approve the MFA prompt when asked.", "Here's how to fix it: restart the VPN client and complete the MFA challenge when prompted.", "You can install the VPN client from the software catalogue.", and "You must enrol within 30 days of your start date." These are why some natural correct replies can fail communicate gates, and why an LLM-judge mode is planned for M4.

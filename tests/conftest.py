@@ -1,4 +1,9 @@
+import os
+
 import pytest
+
+# Unit tests and CI score gating with the frozen matcher. The live default is the judge.
+os.environ.setdefault("EX_COMMUNICATE_SCORER", "matcher")
 
 from ex_bench.tau2_setup import ensure_tau2_data_dir
 
