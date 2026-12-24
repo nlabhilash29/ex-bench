@@ -1,7 +1,6 @@
 # EX Bench
 
-EX Bench is a tau-bench-style benchmark for employee-experience and IT
-service-desk agents. A simulated employee talks to a tool-calling agent. The
+EX Bench is a tau-bench-style benchmark for employee-experience agents. A simulated employee talks to a tool-calling agent. The
 agent acts on a synthetic company called Acme, follows an Acme policy, and is
 scored on the final database state plus required communication.
 
