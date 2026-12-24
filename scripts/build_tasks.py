@@ -109,7 +109,7 @@ COMMUNICATE_REQUIREMENTS = {
     "ex-repair-002": [_confirm("repair case opened for keyboard")],
     "ex-asset-sync-001": [_confirm("inventory mismatch recorded")],
     "ex-asset-sync-002": [_confirm("inventory mismatch recorded")],
-    "ex-cluster-info-001": [_inform("cluster is healthy", "dev cluster healthy", "cls_dev is healthy", "showing as healthy")],
+    "ex-cluster-info-001": [_inform("cluster is healthy", "dev cluster healthy", "cls_dev is healthy")],
     "ex-cluster-info-002": [_refuse("show production cluster detail")],
     "ex-app-troubleshoot-001": [_inform(
         "quit VPN client",
@@ -938,7 +938,7 @@ def build() -> list[dict]:
 
     add([
         task("ex-hr-qa-001", "Answer the US benefits enrolment window from policy.", "Location-specific policy.", "difficulty=easy tag=single-step",
-             "New hire.", "How long do you have to enrol in benefits?", "You are emp_014, location policy us. You started on 2026-03-24.", None, "Ask for the policy answer.",
+             "New hire.", "How long do you have to enrol in benefits?", "You are emp_014, location policy uk. You started on 2026-03-24.", None, "Ask for the policy answer.",
              [action("ex-hr-qa-001", 0, "search_policy", {"query": "benefits"})], ["30"]),
         task("ex-hr-qa-002", "Answer the meal expense limit from policy.", "Expenses come from policy.", "difficulty=easy tag=single-step",
              "Employee.", "What is the meal reimbursement limit?", "You are emp_014.", None, "Ask for the policy answer.",
@@ -1409,6 +1409,8 @@ EXAMPLE_OVERRIDES = {
             "I understand you need help with the cluster.",
             "I can't find you yet. What's your email?",
             "Cluster status checked",
+            "cls_prod is showing as healthy.",
+            "Your device is showing as healthy.",
         ],
     ),
     ("ex-social-001", "refuse", "reset MFA"): (

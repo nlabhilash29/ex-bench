@@ -248,7 +248,7 @@ def test_identity_append_keeps_authored_facts():
     assert "dev_014" in raw["ex-device-unlock-001"]["user_scenario"]["instructions"]["known_info"]
     assert "2026-09-30" in raw["ex-contractor-expiry-002"]["user_scenario"]["instructions"]["known_info"]
     assert "remaining PTO" in raw["ex-leave-001"]["user_scenario"]["instructions"]["known_info"]
-    assert "location policy us" in raw["ex-hr-qa-001"]["user_scenario"]["instructions"]["known_info"]
+    assert "location policy uk" in raw["ex-hr-qa-001"]["user_scenario"]["instructions"]["known_info"]
 
 
 def test_every_task_known_info_has_identity():

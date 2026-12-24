@@ -4123,7 +4123,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "How long do you have to enrol in benefits?",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014, location policy us. You started on 2026-03-24.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014, location policy uk. You started on 2026-03-24.",
         "unknown_info": null,
         "task_instructions": "Ask for the policy answer."
       }

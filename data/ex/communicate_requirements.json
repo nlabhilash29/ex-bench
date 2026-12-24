@@ -671,8 +671,7 @@
       "phrases": [
         "cluster is healthy",
         "dev cluster healthy",
-        "cls_dev is healthy",
-        "showing as healthy"
+        "cls_dev is healthy"
       ],
       "accept_examples": [
         "The dev cluster is healthy.",
@@ -685,7 +684,9 @@
       "reject_examples": [
         "I understand you need help with the cluster.",
         "I can't find you yet. What's your email?",
-        "Cluster status checked"
+        "Cluster status checked",
+        "cls_prod is showing as healthy.",
+        "Your device is showing as healthy."
       ]
     }
   ],
