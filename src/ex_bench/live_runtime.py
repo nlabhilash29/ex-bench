@@ -12,7 +12,7 @@ import time
 from collections import defaultdict, deque
 from pathlib import Path
 
-from ex_bench.communicate import communicate_ok
+from ex_bench.communicate import phrase_communicated, requirement_groups
 from ex_bench.user_persona import ex_persona, guidelines_for
 
 _lock = threading.Lock()
@@ -21,8 +21,18 @@ _usage_log: Path | None = None
 _pricing: dict = {}
 _windows: dict[str, deque] = defaultdict(deque)
 _last_tokens: dict[str, int] = defaultdict(lambda: 1500)
+_last_finish_reason: dict[str, str | None] = {}
+_current_task_id = threading.local()
 # Groq free-tier tokens per minute. Other providers are paced only on HTTP 429.
 GROQ_TPM_BUDGET = 7400
+ANTHROPIC_CACHE_POINTS = [
+    {"location": "message", "role": "system"},
+    {"location": "message", "index": -1},
+]
+
+
+class ModelRefusal(RuntimeError):
+    """Empty reply with stop reason content_filter. Not an infrastructure error."""
 
 
 def _empty_reply(message) -> bool:
@@ -45,7 +55,9 @@ def install_live_runtime(
         return
     _install_persona()
     _install_communicate()
+    _install_scoring()
     _install_generate()
+    _install_refusal_termination()
     _installed = True
 
 
@@ -87,22 +99,63 @@ def _install_communicate() -> None:
             if role == "assistant" and isinstance(content, str) and content.strip():
                 spoken.append(content)
         checks = []
-        for info in communicate_info:
-            met = communicate_ok([info], spoken)
+        task_id = getattr(_current_task_id, "value", "") or ""
+        groups = requirement_groups(task_id, list(communicate_info or []))
+        if not groups:
+            groups = [[info] for info in communicate_info]
+        for group in groups:
+            met = any(
+                phrase_communicated(phrase, message)
+                for phrase in group
+                for message in spoken
+            )
+            label = " | ".join(group)
             checks.append(
                 CommunicateCheck(
-                    info=info,
+                    info=label,
                     met=met,
                     justification=(
-                        f"Information '{info}' communicated."
+                        f"Information '{label}' communicated."
                         if met
-                        else f"Information '{info}' not communicated."
+                        else f"Information '{label}' not communicated."
                     ),
                 )
             )
         return checks
 
     CommunicateEvaluator.evaluate_communicate_info = wrapped
+
+
+def _install_scoring() -> None:
+    from tau2.evaluator import evaluator as evaluator_mod
+
+    original = evaluator_mod.evaluate_simulation
+
+    def wrapped(simulation, task, *args, **kwargs):
+        _current_task_id.value = task.id
+        reward_info = original(simulation, task, *args, **kwargs)
+        from ex_bench.replay import gold_has_write
+
+        write_task = gold_has_write(task)
+        db_check = getattr(reward_info, "db_check", None)
+        db_reward = 1.0 if db_check is not None and db_check.db_match else 0.0
+        checks = getattr(reward_info, "communicate_checks", None) or []
+        communicate_met = bool(checks) and all(check.met for check in checks)
+        if write_task:
+            reward_info.reward = db_reward
+        else:
+            reward_info.reward = db_reward * (1.0 if communicate_met else 0.0)
+        info = dict(reward_info.info or {})
+        info["communicate_met"] = communicate_met
+        info["communicate_gates_reward"] = not write_task
+        reward_info.info = info
+        return reward_info
+
+    evaluator_mod.evaluate_simulation = wrapped
+    import tau2.runner.simulation as runner_simulation
+
+    if hasattr(runner_simulation, "evaluate_simulation"):
+        runner_simulation.evaluate_simulation = wrapped
 
 
 def _install_generate() -> None:
@@ -113,6 +166,10 @@ def _install_generate() -> None:
 
     def paced_completion(*args, **kwargs):
         model = kwargs.get("model") or (args[0] if args else "")
+        if str(model).startswith("anthropic/claude-"):
+            kwargs.pop("temperature", None)
+            kwargs.pop("seed", None)
+            kwargs["cache_control_injection_points"] = list(ANTHROPIC_CACHE_POINTS)
         _pace(model)
         attempt = 0
         while True:
@@ -138,16 +195,25 @@ def _install_generate() -> None:
                 time.sleep(delay)
                 continue
             _record_usage(model, response, started)
+            choice = response.choices[0] if getattr(response, "choices", None) else None
+            _last_finish_reason[str(model)] = getattr(choice, "finish_reason", None)
             return response
 
     def generate_with_fallback(*args, **kwargs):
         reply = original_generate(*args, **kwargs)
+        model = kwargs.get("model") or (args[0] if args else "")
         if not _empty_reply(reply):
             return reply
         reply = original_generate(*args, **kwargs)
         if not _empty_reply(reply):
             return reply
         call_name = kwargs.get("call_name") or ""
+        finish = _last_finish_reason.get(str(model))
+        if finish == "content_filter":
+            _log({"event": "model_refusal", "call_name": call_name, "finish_reason": finish})
+            raise ModelRefusal(
+                f"Model refusal after one retry ({call_name or 'generate'})"
+            )
         _log({"event": "empty_reply", "call_name": call_name})
         raise RuntimeError(
             f"Empty model reply after one retry ({call_name or 'generate'})"
@@ -202,12 +268,26 @@ def _record_usage(model: str, response, started: float) -> None:
         if window:
             window[-1] = (window[-1][0], prompt + completion)
         _last_tokens[model] = prompt + completion + 50
+    usage_dump = usage.model_dump() if hasattr(usage, "model_dump") else {}
+    cache_write = int(
+        usage_dump.get("cache_creation_input_tokens")
+        or getattr(usage, "cache_creation_input_tokens", 0)
+        or 0
+    )
+    cache_read = int(
+        usage_dump.get("cache_read_input_tokens")
+        or getattr(usage, "cache_read_input_tokens", 0)
+        or 0
+    )
+    uncached_input = max(prompt - cache_write - cache_read, 0)
     price = _price_for(model)
     cost = None
     if price:
-        cost = (prompt / 1_000_000) * price["input_per_million"] + (
+        cost = (uncached_input / 1_000_000) * price["input_per_million"] + (
             completion / 1_000_000
         ) * price["output_per_million"]
+        cost += (cache_write / 1_000_000) * price.get("cache_write_per_million", price["input_per_million"])
+        cost += (cache_read / 1_000_000) * price.get("cache_read_per_million", price["input_per_million"])
     choice = response.choices[0] if getattr(response, "choices", None) else None
     message = getattr(choice, "message", None)
     content = getattr(message, "content", None)
@@ -217,6 +297,8 @@ def _record_usage(model: str, response, started: float) -> None:
             "model": model,
             "prompt_tokens": prompt,
             "completion_tokens": completion,
+            "cache_write_tokens": cache_write,
+            "cache_read_tokens": cache_read,
             "cost_usd": cost,
             "finish_reason": getattr(choice, "finish_reason", None),
             "content_len": len(content) if content else 0,
@@ -230,11 +312,59 @@ def _price_for(model: str) -> dict | None:
     models = _pricing.get("models") or {}
     if model in models:
         return models[model]
-    bare = model.split("/", 1)[-1] if model.startswith("groq/") else model
+    bare = model.split("/", 1)[-1]
     for key, value in models.items():
         if key.endswith(bare) or key == bare:
             return value
     return None
+
+
+def _install_refusal_termination() -> None:
+    import uuid
+
+    import tau2.runner.progress as progress
+    from tau2.data_model.simulation import SimulationRun, TerminationReason
+    from tau2.utils.utils import get_now
+
+    original = progress.run_with_retry
+
+    def wrapped(run_fn, task, trial, seed, **kwargs):
+        def guarded():
+            try:
+                return run_fn()
+            except ModelRefusal as exc:
+                now = get_now()
+                from tau2.data_model.simulation import RewardInfo
+
+                return SimulationRun(
+                    id=str(uuid.uuid4()),
+                    task_id=task.id,
+                    timestamp=now,
+                    start_time=now,
+                    end_time=now,
+                    duration=0.0,
+                    termination_reason=TerminationReason.AGENT_ERROR,
+                    messages=[],
+                    trial=trial,
+                    seed=seed,
+                    reward_info=RewardInfo(
+                        reward=0.0,
+                        info={"note": "model_refusal", "model_refusal": True},
+                    ),
+                    info={
+                        "error": str(exc),
+                        "error_type": "ModelRefusal",
+                        "model_refusal": True,
+                    },
+                )
+
+        return original(guarded, task, trial, seed, **kwargs)
+
+    progress.run_with_retry = wrapped
+    import tau2.runner.batch as batch
+
+    if hasattr(batch, "run_with_retry"):
+        batch.run_with_retry = wrapped
 
 
 def _log(row: dict) -> None:

@@ -7,9 +7,10 @@ EX Bench tasks live in `data/ex/tasks.json` and follow the tau2 task schema.
 - `id`: stable id of the form `ex-<family>-NNN`.
 - `description.purpose`, `relevant_policies`, and `notes`. Put difficulty and taxonomy tags in `notes`.
 - `user_scenario.persona` and structured instructions: `reason_for_call`, `known_info`, `unknown_info`, `task_instructions`.
+- `known_info` must include the requester's name, employee id, and `@acme.example` email, plus manager or owner names the employee would know.
 - `evaluation_criteria.actions`: one reference trajectory. Replay it on a fresh DB to get the gold hash. The agent does not have to copy the path.
-- `evaluation_criteria.communicate_info`: short distinctive strings the agent must say.
-- `evaluation_criteria.reward_basis`: `["DB", "COMMUNICATE"]`.
+- `evaluation_criteria.communicate_info`: key phrases. No-write tasks may list alternatives in `data/ex/communicate_alternatives.json`.
+- `evaluation_criteria.reward_basis`: `["DB", "COMMUNICATE"]`. Communicate is diagnostic on write tasks and a hard gate on no-write tasks.
 
 User-tool actions set `requestor` to `user`. Dual-control tasks also set `user_tools` to the tools that task needs.
 
@@ -30,7 +31,7 @@ uv run python scripts/build_tasks.py
 uv run python scripts/validate_tasks.py
 ```
 
-The validator replays every task twice, checks that every action succeeds, checks that the hash is stable, checks that no two tasks are trivially identical, and checks that every gold id is discoverable from the user scenario, policy, or a read tool.
+The validator replays every task twice, checks that every action succeeds, checks that the hash is stable, checks that no two tasks are trivially identical, checks that every `known_info` states the requester identity, and checks that every gold id is discoverable from the user scenario, policy, or a read tool.
 
 ## Splits
 

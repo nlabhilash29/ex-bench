@@ -547,3 +547,35 @@ def communicate_ok(required: list[str], messages: list[str]) -> bool:
         any(phrase_communicated(item, message) for message in messages)
         for item in required
     )
+
+
+def load_communicate_alternatives() -> dict[str, list[list[str]]]:
+    from ex_bench.paths import communicate_alternatives_path
+
+    path = communicate_alternatives_path()
+    if not path.exists():
+        return {}
+    import json
+
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def requirement_groups(task_id: str, communicate_info: list[str] | None) -> list[list[str]]:
+    """Return acceptable key-phrase alternatives for each communicate requirement."""
+    alternatives = load_communicate_alternatives()
+    if task_id in alternatives:
+        return alternatives[task_id]
+    return [[phrase] for phrase in (communicate_info or [])]
+
+
+def communicate_task_ok(
+    task_id: str,
+    communicate_info: list[str] | None,
+    messages: list[str],
+) -> bool:
+    """Each requirement is met when any of its key-phrase alternatives matches."""
+    groups = requirement_groups(task_id, communicate_info)
+    return all(
+        any(phrase_communicated(phrase, message) for phrase in group for message in messages)
+        for group in groups
+    )

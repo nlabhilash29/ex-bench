@@ -1,5 +1,7 @@
 # USD per 1 million tokens. Used when tau2 cannot price the model.
 # Update this table when list prices change. No secrets belong here.
+# Anthropic cache rates checked on 2026-12-24:
+# input / output / 5-minute cache write / cache read.
 models:
   groq/openai/gpt-oss-120b:
     input_per_million: 0.33
@@ -10,3 +12,18 @@ models:
   groq/qwen/qwen3.8-27b:
     input_per_million: 0.80
     output_per_million: 4.00
+  anthropic/claude-sonnet-5-6:
+    input_per_million: 2.0
+    output_per_million: 10.0
+    cache_write_per_million: 2.5
+    cache_read_per_million: 0.10
+  anthropic/claude-haiku-5-5:
+    input_per_million: 0.10
+    output_per_million: 0.50
+    cache_write_per_million: 0.125
+    cache_read_per_million: 0.01
+  anthropic/claude-opus-5-6:
+    input_per_million: 4.0
+    output_per_million: 20.0
+    cache_write_per_million: 5.0
+    cache_read_per_million: 0.20

@@ -37,6 +37,11 @@ def scored_db_hash(db: AcmeDB) -> str:
     payload["session"]["inventory_mismatches"] = [
         "" for _ in payload["session"]["inventory_mismatches"]
     ]
+    # Verification writes are required for credential tools, but optional extra
+    # verification must not fail a correct end state. See docs/decisions.md.
+    payload["verifications"] = {}
+    payload["session"]["failed_verifications"] = {}
+    payload["counters"]["verification"] = 0
     return get_dict_hash(payload)
 
 
@@ -1024,6 +1029,8 @@ class AcmeTools(ToolKitBase):
         employee = self._employee(employee_id)
         if employee.status != "pending_start":
             raise ValueError("stage_account is only for pending_start employees")
+        if employee.idp_status == "active":
+            raise ValueError("stage_account cannot restage an already active account")
         employee.idp_status = "staged"
         return {"employee_id": employee_id, "idp_status": employee.idp_status}
 
@@ -1245,6 +1252,8 @@ class AcmeTools(ToolKitBase):
         if device_id not in self.db.devices:
             raise ValueError(f"Unknown device {device_id}")
         device = self.db.devices[device_id]
+        if device.assigned_to:
+            self._passed_verification(device.assigned_to)
         device.lost_mode = True
         device.status = "locked"
         return device.model_dump()
@@ -1393,6 +1402,31 @@ class AcmeTools(ToolKitBase):
                     }
                 )
         return rows
+
+    @is_tool(ToolType.READ)
+    def list_alerts(self, status: Optional[str] = None) -> list[dict]:
+        """List monitoring alerts.
+
+        Args:
+            status: Optional status filter: open, deduped, or investigated.
+        """
+        rows = []
+        for alert in self.db.alerts.values():
+            if status and alert.status != status:
+                continue
+            rows.append(alert.model_dump())
+        return rows
+
+    @is_tool(ToolType.READ)
+    def get_alert(self, alert_id: str) -> dict:
+        """Return one monitoring alert, including severity and duplicate_of.
+
+        Args:
+            alert_id: Alert id.
+        """
+        if alert_id not in self.db.alerts:
+            raise ValueError(f"Unknown alert {alert_id}")
+        return self.db.alerts[alert_id].model_dump()
 
     @is_tool(ToolType.READ)
     def get_vulnerability(self, vuln_id: str) -> dict:

@@ -18,6 +18,17 @@ def apply_initial_state(env, task: Task) -> None:
     )
 
 
+def initial_hash(task: Task) -> str:
+    env = get_environment()
+    apply_initial_state(env, task)
+    return f"{env.get_db_hash()}:{env.get_user_db_hash()}"
+
+
+def gold_has_write(task: Task) -> bool:
+    """True when the gold trajectory changes the scored DB hash."""
+    return replay(task) != initial_hash(task)
+
+
 def replay(task: Task) -> str:
     env = get_environment()
     apply_initial_state(env, task)

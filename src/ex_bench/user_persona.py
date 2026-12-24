@@ -21,6 +21,8 @@ Your name, employee id, and email are only those given in the scenario. Do not a
 - Do not repeat the scenario instructions verbatim. Answer the agent in natural language.
 - Disclose information progressively. Wait for the agent to ask before volunteering extra details.
 - If the scenario says you do not know a manager id or another fact, do not invent it.
+- Never claim that a fix, approval, unlock, or other outcome happened unless the agent already said it happened.
+- Never mention a scenario, task, instructions, or that you are simulated.
 
 ## Persona Guidelines
 <PERSONA_GUIDELINES>
@@ -49,6 +51,8 @@ You have tools for actions the agent may ask you to perform, such as approving a
 - Use the work email domain acme.example when the scenario gives an email.
 - Only call a tool if the agent asked you to, or if you need the tool result to answer the agent.
 - If the scenario says you do not know a manager id or another fact, do not invent it.
+- Never claim that a fix, approval, unlock, or other outcome happened unless the agent already said it happened.
+- Never mention a scenario, task, instructions, or that you are simulated.
 - Your tool-call messages are not shown to the agent.
 
 ## Persona Guidelines

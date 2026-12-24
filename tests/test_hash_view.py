@@ -21,3 +21,15 @@ def test_free_text_does_not_change_scored_hash():
     assert after == mid
     assert scored_db_hash(env.tools.db) == after
     assert ticket_id
+
+
+def test_verification_writes_do_not_change_scored_hash():
+    env = get_environment()
+    before = env.get_db_hash()
+    started = env.tools.start_verification("emp_014", "employee_id_and_manager")
+    env.tools.complete_verification(started["verification_id"], "emp_014|emp_003")
+    after = env.get_db_hash()
+    assert after == before
+    env.tools.find_employee(email="priya.shah@acme.example")
+    env.tools.get_employee("emp_014")
+    assert env.get_db_hash() == before

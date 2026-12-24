@@ -71,10 +71,13 @@ Tasks live in `data/ex/tasks.json` and follow the tau2 task schema:
 
 - `id`: stable id, `ex-<family>-NNN`
 - `user_scenario`: persona plus structured instructions (`reason_for_call`,
-  `known_info`, `unknown_info`, `task_instructions`)
+  `known_info`, `unknown_info`, `task_instructions`). `known_info` always
+  states the employee's name, employee id, and `@acme.example` email, plus
+  manager or owner names the employee would know.
 - `evaluation_criteria.actions`: one reference trajectory replayed on a fresh
   DB to produce the gold hash. The agent does not have to copy that path.
-- `evaluation_criteria.communicate_info`: strings the agent must say
+- `evaluation_criteria.communicate_info`: key phrases the agent must say on
+  no-write tasks. Write tasks still record communicate as a diagnostic.
 - `evaluation_criteria.reward_basis`: `DB` and `COMMUNICATE` for v1
 
 v1 ships 96 tasks: 81 backbone families from the playbook library and 15
@@ -98,13 +101,15 @@ Each task has one `task_type` tag:
 2. Replay the task's ground-truth actions and hash the gold DB.
 3. Hash the DB after the agent conversation.
 4. DB reward is 1 only when the hashes match.
-5. Communication reward is 1 only when every `communicate_info` phrase is
-   asserted in one sentence after normalization. Content tokens must appear in
-   that sentence, completed forms such as "unlocked" are required, questions
-   and not-yet statements do not count, and ids must match exactly. Negation
-   such as "isn't unlocked" does not count. A refusal phrase such as
-   "cannot complete this request" still matches "I can't complete this request."
-6. Task reward is the product of those two checks.
+5. Communication is scored with the frozen offline matcher. Each requirement
+   may list several acceptable key phrases. Content tokens must appear in one
+   sentence after normalization. The matcher is unchanged from the M3.1 freeze.
+6. If the gold trajectory includes a state-changing write, task reward is the
+   DB check. `communicate_met` is reported separately and does not gate the
+   reward. A correct end state must not fail on phrasing alone.
+7. If the gold trajectory has no write, communicate stays a hard gate. Those
+   tasks are refusals, information-only answers, and similar cases where a
+   do-nothing agent would otherwise match the DB.
 
 `pass^k` uses the tau-bench estimator. For each task with `c` successes in
 `n` trials, `pass^k = C(c, k) / C(n, k)`, then scores are averaged. Report
@@ -132,11 +137,17 @@ uv run python scripts/run_baseline.py --task-ids ex-leave-001 --user-model groq/
 Live flags: `--task-ids`, `--max-concurrency`, `--save-to`, and `--user-model`.
 Groq models are paced to the free-tier token budget. Other providers are paced
 only after HTTP 429. The runner retries a 429 on the same call and logs tokens
-and list-price cost from `configs/pricing.yaml`. Empty model replies are
-retried once. A second empty reply is logged and recorded as an infrastructure
-error. The runner does not invent model text. The user simulator is instructed as an Acme employee contacting the
+and list-price cost from `configs/pricing.yaml`. Anthropic Claude models omit
+`temperature` and `seed`, and the runner turns on LiteLLM prompt caching.
+Cost includes cache-write and cache-read tokens. Empty model replies are
+retried once. A second empty reply with stop reason `content_filter` is
+recorded as `model_refusal`, separate from infrastructure errors. Other second
+empty replies stay infrastructure errors. The runner does not invent model
+text. The user simulator is instructed as an Acme employee contacting the
 internal IT and HR help desk, and tau2's pack persona is replaced so customer
-and retail phrasing is not injected.
+and retail phrasing is not injected. The simulated employee must not invent
+outcomes the agent did not state, and must not mention scenarios, tasks, or
+instructions.
 
 `--dry-run` prints the plan and makes no model calls. `--mock-agent` is a
 gold-replay smoke check of the environment, tools, hash, and runner plumbing.

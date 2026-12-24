@@ -343,7 +343,7 @@
       "start_date": "2024-02-12",
       "end_date": null,
       "location": "Austin",
-      "idp_status": "locked",
+      "idp_status": "active",
       "mfa_enrolled": true,
       "groups": [
         "grp_all",
@@ -368,7 +368,7 @@
       "start_date": "2023-06-01",
       "end_date": null,
       "location": "Austin",
-      "idp_status": "locked",
+      "idp_status": "active",
       "mfa_enrolled": true,
       "groups": [
         "grp_all",
@@ -543,7 +543,7 @@
       "start_date": "2023-06-01",
       "end_date": null,
       "location": "Denver",
-      "idp_status": "locked",
+      "idp_status": "active",
       "mfa_enrolled": true,
       "groups": [
         "grp_all",
@@ -977,7 +977,7 @@
       "start_date": "2023-06-01",
       "end_date": "2026-04-05",
       "location": "Denver",
-      "idp_status": "suspended",
+      "idp_status": "active",
       "mfa_enrolled": true,
       "groups": [
         "grp_all",
@@ -1050,7 +1050,7 @@
       "start_date": "2026-04-20",
       "end_date": null,
       "location": "Denver",
-      "idp_status": "active",
+      "idp_status": "unprovisioned",
       "mfa_enrolled": true,
       "groups": [
         "grp_all",
@@ -2368,12 +2368,12 @@
     "tkt_1001": {
       "ticket_id": "tkt_1001",
       "requester_id": "emp_014",
-      "subject": "Locked out of IdP",
-      "category": "access",
-      "status": "open",
+      "subject": "Closed prior facilities request, unrelated to identity lockout",
+      "category": "facilities",
+      "status": "resolved",
       "assignee": "agent",
-      "created_at": "2026-04-06T08:40:00-07:00",
-      "resolution": null
+      "created_at": "2026-03-01T08:40:00-07:00",
+      "resolution": "closed before this episode"
     },
     "tkt_1002": {
       "ticket_id": "tkt_1002",
@@ -2393,6 +2393,16 @@
       "status": "open",
       "assignee": "agent",
       "created_at": "2026-04-05T16:00:00-07:00",
+      "resolution": null
+    },
+    "tkt_1004": {
+      "ticket_id": "tkt_1004",
+      "requester_id": "emp_015",
+      "subject": "Cannot reach IdP during vendor incident",
+      "category": "access",
+      "status": "open",
+      "assignee": "agent",
+      "created_at": "2026-04-06T08:50:00-07:00",
       "resolution": null
     }
   },
@@ -2830,8 +2840,7 @@
       "owner_id": "emp_003",
       "visibility": "public",
       "members": [
-        "emp_003",
-        "emp_014"
+        "emp_003"
       ],
       "archived": false
     },

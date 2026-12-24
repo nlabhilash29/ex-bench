@@ -10,6 +10,7 @@ from tau2.registry import registry
 from ex_bench.domain.environment import get_environment, get_tasks
 from ex_bench.paths import data_dir
 from ex_bench.register import register_ex_domain
+from ex_bench.replay import apply_initial_state
 
 
 def run_spike() -> dict:
@@ -29,6 +30,7 @@ def run_spike() -> dict:
     initial = env.get_db_hash()
 
     replay = get_environment()
+    apply_initial_state(replay, task)
     for action in task.evaluation_criteria.actions or []:
         replay.make_tool_call(
             tool_name=action.name,

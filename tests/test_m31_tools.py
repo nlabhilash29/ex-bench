@@ -41,3 +41,5 @@ def test_user_guidelines_are_employee_help_desk():
     assert "Acme employee" in text
     assert "customer" not in text
     assert "order" not in text
+    assert "Never claim that a fix" in text
+    assert "Never mention a scenario" in text

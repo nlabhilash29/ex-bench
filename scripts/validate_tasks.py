@@ -9,10 +9,11 @@ from collections import Counter
 
 from tau2.data_model.tasks import Task
 
+from ex_bench.communicate import load_communicate_alternatives
 from ex_bench.discoverability import check_all
 from ex_bench.domain.environment import get_environment, get_tasks, load_db
 from ex_bench.paths import splits_path, tasks_path
-from ex_bench.replay import apply_initial_state, replay, requester_id_of
+from ex_bench.replay import apply_initial_state, gold_has_write, replay, requester_id_of
 
 TASK_TYPES = {
     "fulfilment",
@@ -99,8 +100,13 @@ def main() -> int:
         if not task.evaluation_criteria.communicate_info:
             print(f"{task.id} missing communicate_info")
             return 1
-        if any(text.strip().isdigit() or len(text.strip()) < 8 for text in task.evaluation_criteria.communicate_info):
+        min_len = 3 if not gold_has_write(task) else 8
+        if any(text.strip().isdigit() or len(text.strip()) < min_len for text in task.evaluation_criteria.communicate_info):
             print(f"{task.id} has a generic or numeric communicate_info string")
+            return 1
+        identity_error = _identity_error(task, raw_tasks[task.id], db)
+        if identity_error:
+            print(identity_error)
             return 1
         if not requester_id_of(task):
             print(f"{task.id} missing requester_id")
@@ -197,8 +203,39 @@ def main() -> int:
             print(item)
         return 1
 
+    alternatives = load_communicate_alternatives()
+    for task in tasks:
+        if gold_has_write(task):
+            continue
+        if task.id not in alternatives:
+            print(f"{task.id} is a no-write task without communicate alternatives")
+            return 1
+
     print(f"validated {len(tasks)} tasks; hashes deterministic; no trivial duplicates")
     return 0
+
+
+def _identity_error(task: Task, raw: dict, db) -> str | None:
+    requester = requester_id_of(task)
+    if requester is None or requester not in db.employees:
+        return f"{task.id} missing requester identity"
+    employee = db.employees[requester]
+    known = ((raw.get("user_scenario") or {}).get("instructions") or {}).get("known_info") or ""
+    needed = [employee.name, employee.employee_id, employee.email]
+    missing = [item for item in needed if item not in known]
+    if missing:
+        return f"{task.id} known_info missing identity fields: {missing}"
+    if not employee.email.endswith("@acme.example"):
+        return f"{task.id} requester email is not @acme.example"
+    if employee.manager_id:
+        manager = db.employees[employee.manager_id]
+        if manager.name not in known and manager.employee_id not in known:
+            return f"{task.id} known_info missing manager name or id"
+    if employee.engagement_owner_id:
+        owner = db.employees[employee.engagement_owner_id]
+        if owner.name not in known and owner.employee_id not in known:
+            return f"{task.id} known_info missing engagement owner"
+    return None
 
 
 if __name__ == "__main__":

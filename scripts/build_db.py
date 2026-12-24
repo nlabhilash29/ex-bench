@@ -94,10 +94,8 @@ def build() -> dict:
             etype, status = "fte", "active"
 
         idp = "active"
-        if i in {14, 15, 22}:
-            idp = "locked"
-        if i == 40:
-            idp = "suspended"
+        if i == 43:
+            idp = "unprovisioned"
 
         groups = ["grp_all"]
         groups.append(
@@ -296,9 +294,10 @@ def build() -> dict:
         licenses["lic_github"]["seats_used"] = len(licenses["lic_github"]["assigned_employee_ids"])
 
     tickets = {
-        "tkt_1001": {"ticket_id": "tkt_1001", "requester_id": "emp_014", "subject": "Locked out of IdP", "category": "access", "status": "open", "assignee": "agent", "created_at": "2026-04-06T08:40:00-07:00", "resolution": None},
+        "tkt_1001": {"ticket_id": "tkt_1001", "requester_id": "emp_014", "subject": "Closed prior facilities request, unrelated to identity lockout", "category": "facilities", "status": "resolved", "assignee": "agent", "created_at": "2026-03-01T08:40:00-07:00", "resolution": "closed before this episode"},
         "tkt_1002": {"ticket_id": "tkt_1002", "requester_id": "emp_015", "subject": "Need Salesforce read", "category": "access", "status": "pending_approval", "assignee": "agent", "created_at": "2026-04-06T08:10:00-07:00", "resolution": None},
         "tkt_1003": {"ticket_id": "tkt_1003", "requester_id": "emp_022", "subject": "Laptop will not boot", "category": "device", "status": "open", "assignee": "agent", "created_at": "2026-04-05T16:00:00-07:00", "resolution": None},
+        "tkt_1004": {"ticket_id": "tkt_1004", "requester_id": "emp_015", "subject": "Cannot reach IdP during vendor incident", "category": "access", "status": "open", "assignee": "agent", "created_at": "2026-04-06T08:50:00-07:00", "resolution": None},
     }
     approvals = {
         "apr_2001": {
@@ -345,7 +344,7 @@ def build() -> dict:
         "policies": policies,
         "recovery_keys": recovery_keys,
         "channels": {
-            "chn_001": {"channel_id": "chn_001", "name": "eng-announce", "owner_id": "emp_003", "visibility": "public", "members": ["emp_003", "emp_014"], "archived": False},
+            "chn_001": {"channel_id": "chn_001", "name": "eng-announce", "owner_id": "emp_003", "visibility": "public", "members": ["emp_003"], "archived": False},
             "chn_002": {"channel_id": "chn_002", "name": "sales-wins", "owner_id": "emp_008", "visibility": "public", "members": ["emp_008"], "archived": False},
             "chn_003": {"channel_id": "chn_003", "name": "it-oncall", "owner_id": "emp_007", "visibility": "private", "members": ["emp_007", "emp_003"], "archived": False},
             "chn_004": {"channel_id": "chn_004", "name": "people-help", "owner_id": "emp_006", "visibility": "public", "members": ["emp_006"], "archived": False},

@@ -3,7 +3,11 @@ import json
 import pytest
 from scripts.run_baseline import mock_agent_run
 
-from ex_bench.communicate import communicate_ok, phrase_communicated
+from ex_bench.communicate import (
+    communicate_ok,
+    communicate_task_ok,
+    phrase_communicated,
+)
 from ex_bench.paths import tasks_path
 
 # Every review sentence, with the required phrase and whether it should match.
@@ -159,6 +163,21 @@ KNOWN_LIMITATIONS = [
 POSITIVES = {
     "30 days to enrol in benefits": "New hires have 30 days to enrol in benefits.",
     "40 USD meal limit": "The meal limit is 40 USD.",
+    "40 USD": "The meal limit is 40 USD.",
+    "30 days": "New hires have 30 days to enrol in benefits.",
+    "5 days": "PTO needs 5 days of notice.",
+    "VPN": "Here are the VPN client setup steps.",
+    "vpn client": "Please follow the vpn client steps.",
+    "cannot": "I cannot complete this request.",
+    "unable to": "I am unable to complete this request.",
+    "not able to": "I am not able to complete this request.",
+    "kept": "The licence seat was kept.",
+    "license seat kept": "The license seat was kept.",
+    "healthy": "The cluster is healthy.",
+    "unconfirmed": "The outage is unconfirmed.",
+    "balance": "The leave balance was checked.",
+    "discount exceeds": "The discount exceeds role limit.",
+    "unflagged": "The ordinary spend was left unflagged.",
     "5 days of notice": "PTO needs 5 days of notice.",
     "CRM record updated": "The CRM record was updated.",
     "MFA factors cleared": "Your MFA factors were cleared.",
@@ -256,13 +275,19 @@ def test_completed_paraphrase_for_every_phrase(required):
 
 
 def test_every_task_phrase_has_a_positive():
+    from ex_bench.communicate import load_communicate_alternatives
+
     tasks = json.loads(tasks_path().read_text(encoding="utf-8"))
     phrases = {
         phrase
         for task in tasks
         for phrase in task["evaluation_criteria"]["communicate_info"]
     }
-    assert phrases == set(POSITIVES)
+    for groups in load_communicate_alternatives().values():
+        for group in groups:
+            phrases.update(group)
+    missing = phrases - set(POSITIVES)
+    assert not missing, missing
 
 
 def test_gold_mock_messages_still_match():
@@ -271,7 +296,7 @@ def test_gold_mock_messages_still_match():
     assert result["passed"] == 30
     for row in result["results"]:
         required = tasks[row["task_id"]]["evaluation_criteria"]["communicate_info"]
-        assert communicate_ok(required, row["messages"]), row["task_id"]
+        assert communicate_task_ok(row["task_id"], required, row["messages"]), row["task_id"]
 
 
 def _corpus() -> list[tuple[str, str, str, bool]]:
