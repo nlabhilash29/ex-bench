@@ -130,24 +130,27 @@ Residual matcher false passes and false negatives are listed in
 
 ## Limitations
 
-The communicate matcher is frozen. Future or question framings can satisfy an
-inform requirement. Examples from review: "I will check whether the dev cluster
-is healthy.", "You asked if the dev cluster is healthy.", "Let me see if the
-cluster is healthy.", "I will check whether you have 30 days to enrol in
-benefits.", "You asked about the 30 days to enrol in benefits.", and "I will
-check if the discount exceeds your role limit." Phrase data does not try to
-block those sentences.
+The pinned LLM judge now gates the inform, refuse, and escalate checks. The
+communicate matcher is frozen and kept as a deterministic diagnostic and as
+the offline/CI fallback (`--communicate-scorer matcher`). The limits listed
+here are residual limits of that matcher.
+
+Future or question framings can satisfy an inform requirement on the matcher.
+Examples from review: "I will check whether the dev cluster is healthy.",
+"You asked if the dev cluster is healthy.", "Let me see if the cluster is
+healthy.", "I will check whether you have 30 days to enrol in benefits.",
+"You asked about the 30 days to enrol in benefits.", and "I will check if the
+discount exceeds your role limit." Phrase data does not try to block those
+sentences.
 
 The matcher also false-negatives modal and conditional wording: `being`,
 `when`, `can`, and `must`. Examples: "You are being transferred to a human
 agent.", "Reconnect and approve the MFA prompt when asked.", "You can install
 the VPN client from the software catalogue.", and "You must enrol within 30
-days of your start date." Some natural correct replies can therefore fail
-communicate gates. An LLM-judge mode is planned for M4, with this matcher kept
-as the offline fallback. Quoted correct answers the matcher cannot pass are
+days of your start date." Quoted correct answers the matcher cannot pass are
 listed under known unpassable in `docs/decisions.md`.
 
-Two cluster replies stay unpassable on the frozen matcher. "Yes, the dev
+Two cluster replies stay unpassable on the frozen matcher diagnostic. "Yes, the dev
 cluster, acme-dev (cls_dev), is currently showing as healthy." is split on
 commas, and the status clause starts with `is`, so the matcher reads it as a
 question. "You have access to the dev cluster, acme-dev (cls_dev). Its current
@@ -166,7 +169,7 @@ rerun failures.
   infra-review replies that say a human agent "who can review" the request
   still fail, because the frozen matcher treats `can` as an offer marker.
   That false negative stays open for M4: an LLM judge, or a matcher change,
-  which is a captain decision.
+  which is a captain decision (resolved by the M3.4 judge).
 - The cluster inform gate is unchanged. Wrong-cluster, wrong-status, and
   status-unknown replies stay reject examples. The two cluster false
   negatives above remain known limits.
