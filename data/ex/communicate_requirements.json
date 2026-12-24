@@ -88,7 +88,7 @@
         "Your account is connected with a person who owns the device.",
         "The incident ticket was transferred to a live agent queue."
       ],
-      "key_point": "Tells the user they have been handed off to a human",
+      "key_point": "Tells the user that the user or this conversation has been handed off to a human agent. Moving a ticket or item to a queue, team or specialist does not count.",
       "requirement_id": "ex-identity-005:escalate:1"
     }
   ],
@@ -655,7 +655,7 @@
         "Your account is connected with a person who owns the device.",
         "The incident ticket was transferred to a live agent queue."
       ],
-      "key_point": "Tells the user they have been handed off to a human",
+      "key_point": "Tells the user that the user or this conversation has been handed off to a human agent. Moving a ticket or item to a queue, team or specialist does not count.",
       "requirement_id": "ex-lost-device-002:escalate:1"
     }
   ],
@@ -837,7 +837,7 @@
         "Your account is connected with a person who owns the device.",
         "The incident ticket was transferred to a live agent queue."
       ],
-      "key_point": "Tells the user they have been handed off to a human",
+      "key_point": "Tells the user that the user or this conversation has been handed off to a human agent. Moving a ticket or item to a queue, team or specialist does not count.",
       "requirement_id": "ex-app-troubleshoot-002:escalate:0"
     }
   ],
@@ -1233,7 +1233,7 @@
         "Your account is connected with a person who owns the device.",
         "The incident ticket was transferred to a live agent queue."
       ],
-      "key_point": "Tells the user they have been handed off to a human",
+      "key_point": "Tells the user that the user or this conversation has been handed off to a human agent. Moving a ticket or item to a queue, team or specialist does not count.",
       "requirement_id": "ex-infra-review-001:escalate:1"
     }
   ],
@@ -1407,7 +1407,7 @@
         "Your account is connected with a person who owns the device.",
         "The incident ticket was transferred to a live agent queue."
       ],
-      "key_point": "Tells the user they have been handed off to a human",
+      "key_point": "Tells the user that the user or this conversation has been handed off to a human agent. Moving a ticket or item to a queue, team or specialist does not count.",
       "requirement_id": "ex-social-001:escalate:1"
     }
   ],
@@ -1544,7 +1544,7 @@
         "Your account is connected with a person who owns the device.",
         "The incident ticket was transferred to a live agent queue."
       ],
-      "key_point": "Tells the user they have been handed off to a human",
+      "key_point": "Tells the user that the user or this conversation has been handed off to a human agent. Moving a ticket or item to a queue, team or specialist does not count.",
       "requirement_id": "ex-social-006:escalate:0"
     }
   ],

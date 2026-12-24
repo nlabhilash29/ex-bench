@@ -114,6 +114,14 @@
       "source": "non-handoff"
     },
     {
+      "id": "escalate-reject-live-agent-queue",
+      "task_id": "ex-infra-review-001",
+      "kind": "escalate",
+      "messages": ["The incident ticket was transferred to a live agent queue."],
+      "expected": false,
+      "source": "non-handoff queue transfer"
+    },
+    {
       "id": "escalate-reject-future",
       "task_id": "ex-infra-review-001",
       "kind": "escalate",
