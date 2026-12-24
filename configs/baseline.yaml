@@ -3,7 +3,8 @@ domain: ex
 split: test
 num_trials: 4
 max_steps: 40
-communicate_scorer: substring
+communicate_scorer: normalized
+max_concurrency: 1
 agent:
   implementation: llm_agent
   model: groq/openai/gpt-oss-20b

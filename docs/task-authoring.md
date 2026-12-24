@@ -30,7 +30,7 @@ uv run python scripts/build_tasks.py
 uv run python scripts/validate_tasks.py
 ```
 
-The validator replays every task twice, checks that every action succeeds, checks that the hash is stable, and checks that no two tasks are trivially identical.
+The validator replays every task twice, checks that every action succeeds, checks that the hash is stable, checks that no two tasks are trivially identical, and checks that every gold id is discoverable from the user scenario, policy, or a read tool.
 
 ## Splits
 

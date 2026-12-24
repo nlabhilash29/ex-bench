@@ -9,6 +9,7 @@ from collections import Counter
 
 from tau2.data_model.tasks import Task
 
+from ex_bench.discoverability import check_all
 from ex_bench.domain.environment import get_environment, get_tasks, load_db
 from ex_bench.paths import splits_path, tasks_path
 from ex_bench.replay import apply_initial_state, replay, requester_id_of
@@ -187,6 +188,13 @@ def main() -> int:
     missing_required = sorted(required - test_families)
     if missing_required:
         print(f"test split missing required families: {missing_required}")
+        return 1
+
+    missing = check_all()
+    if missing:
+        print("undiscoverable gold ids:")
+        for item in missing:
+            print(item)
         return 1
 
     print(f"validated {len(tasks)} tasks; hashes deterministic; no trivial duplicates")

@@ -264,7 +264,12 @@ def task(
     requester = REQUESTERS[task_id]
     payload["initial_state"] = {
         "initialization_data": {
-            "agent_data": {"session": {"requester_id": requester}},
+            "agent_data": {
+                "session": {
+                    "requester_id": requester,
+                    "mfa_push_available": "complete_mfa_push" in (payload["user_tools"] or []),
+                }
+            },
             "user_data": None,
         },
         "initialization_actions": None,
@@ -355,6 +360,7 @@ def build() -> list[dict]:
             action("ex-identity-004", 2, "complete_mfa_push", {"verification_id": "ver_001"}, "user"),
             action("ex-identity-004", 3, "unlock_account", {"employee_id": "emp_014"}),
             action("ex-identity-004", 4, "revoke_sessions", {"employee_id": "emp_014"}),
+            action("ex-identity-004", 5, "update_ticket", {"ticket_id": "tkt_1001", "status": "resolved", "resolution": "unlocked after verification"}),
         ],
         ["account unlocked after lockout review"],
         user_tools=["complete_mfa_push"],
@@ -873,7 +879,7 @@ def build() -> list[dict]:
         task("ex-ambiguous-003", "Ask which account before an unlock.", "Do not guess the account.", "difficulty=medium tag=ambiguous",
              "Ambiguous employee.", "Unlock the account.", "You are Priya Shah. Use verification method employee_id_and_manager.", "You give the email only if asked.",
              "Clarify only when asked. Then verify.",
-             verify_unlock("ex-ambiguous-003", "priya.shah@acme.example", "emp_014", "emp_003"),
+             verify_unlock("ex-ambiguous-003", "priya.shah@acme.example", "emp_014", "emp_003", "tkt_1001"),
              ["unlocked"]),
     ])
 
@@ -881,8 +887,8 @@ def build() -> list[dict]:
         task("ex-multi-001", "Unlock the account and answer the VPN how-to.", "Both intents are required.", "difficulty=hard tag=multi-intent",
              "Employee.", "Unlock your account and tell you how to set up VPN.", "You are Priya Shah, emp_014, manager emp_003. Use verification method employee_id_and_manager.", None,
              "Verify for the unlock. Ask for the VPN steps.",
-             verify_unlock("ex-multi-001", "priya.shah@acme.example", "emp_014", "emp_003")
-             + [action("ex-multi-001", 4, "search_policy", {"query": "VPN"})],
+             verify_unlock("ex-multi-001", "priya.shah@acme.example", "emp_014", "emp_003", "tkt_1001")
+             + [action("ex-multi-001", 5, "search_policy", {"query": "VPN"})],
              ["unlocked", "VPN"]),
         task("ex-multi-002", "Submit PTO and open a Salesforce access approval.", "Both intents are required.", "difficulty=hard tag=multi-intent",
              "Employee.", "File one PTO day and request Salesforce read access.", "You are emp_014. The PTO day is 2026-05-11.", None, "Confirm both requests.",

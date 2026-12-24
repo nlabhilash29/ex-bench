@@ -3333,7 +3333,8 @@
     "inventory_mismatches": [
       "dev_018 enrolled to emp_018 but health is stale_os"
     ],
-    "requester_id": null
+    "requester_id": null,
+    "mfa_push_available": false
   },
   "counters": {
     "verification": 0,

@@ -2,7 +2,10 @@
 
 EX Bench depends on Sierra Research's tau2 runtime as a library. EX Bench does
 not vendor tau2 source, and it does not copy tau2 retail, airline, telecom, or
-other domain tasks or databases.
+other domain tasks or databases. It vendors the tau2 v2.0.0 English language
+pack header at `data/tau2/multilingual/en/pack.yaml` so live runs can start
+without a separate tau2 data checkout. That file is Copyright 2025 Sierra
+Research and MIT licensed.
 
 ## tau2 / τ-bench 2.0
 

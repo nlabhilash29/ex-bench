@@ -275,6 +275,14 @@ class AcmeTools(ToolKitBase):
         """
         app = self._app_by_name_or_id(app_id, name)
         payload = app.model_dump()
+        payload["entitlements"] = [
+            {
+                **entitlement.model_dump(),
+                "default": entitlement.entitlement_id == app.default_entitlement_id,
+            }
+            for entitlement in self.db.entitlements.values()
+            if entitlement.app_id == app.app_id
+        ]
         if app.license_id:
             license_row = self.db.licenses[app.license_id]
             payload["seats_total"] = license_row.seats_total
@@ -342,13 +350,77 @@ class AcmeTools(ToolKitBase):
         Args:
             query: Free-text query such as PTO, expenses, or VPN.
         """
-        needle = query.lower()
-        hits = []
+        from ex_bench.communicate import content_tokens
+
+        query_tokens = content_tokens(query)
+        if not query_tokens:
+            return []
+        ranked = []
         for row in self.db.policies.values():
-            blob = f"{row.topic} {row.rule_key} {row.text}".lower()
-            if needle in blob:
-                hits.append(row.model_dump())
-        return hits
+            blob_tokens = set(content_tokens(f"{row.topic} {row.rule_key} {row.text}"))
+            overlap = sum(1 for token in query_tokens if token in blob_tokens)
+            if overlap:
+                ranked.append((overlap, row.policy_id, row.model_dump()))
+        ranked.sort(key=lambda item: (-item[0], item[1]))
+        return [item[2] for item in ranked]
+
+    @is_tool(ToolType.READ)
+    def find_tickets(
+        self, requester_id: str, status: Optional[str] = None
+    ) -> list[dict]:
+        """List tickets for a requester.
+
+        Args:
+            requester_id: Employee id who opened the tickets.
+            status: Optional status filter: open, pending_approval, resolved, or escalated.
+        """
+        self._employee(requester_id)
+        rows = []
+        for ticket in self.db.tickets.values():
+            if ticket.requester_id != requester_id:
+                continue
+            if status and ticket.status != status:
+                continue
+            rows.append(ticket.model_dump())
+        return rows
+
+    @is_tool(ToolType.READ)
+    def find_group(self, name: str) -> dict:
+        """Find a group by name.
+
+        Args:
+            name: Group name.
+        """
+        for group in self.db.groups.values():
+            if group.name.lower() == name.lower():
+                return group.model_dump()
+        raise ValueError(f"Unknown group {name}")
+
+    @is_tool(ToolType.READ)
+    def find_channel(self, name: str) -> dict:
+        """Find a channel by name.
+
+        Args:
+            name: Channel name.
+        """
+        for channel in self.db.channels.values():
+            if channel.name.lower() == name.lower():
+                return channel.model_dump()
+        raise ValueError(f"Unknown channel {name}")
+
+    @is_tool(ToolType.READ)
+    def list_spare_devices(self) -> list[dict]:
+        """List unassigned spare devices."""
+        return [
+            device.model_dump()
+            for device in self.db.devices.values()
+            if device.status == "spare"
+        ]
+
+    @is_tool(ToolType.READ)
+    def list_virtual_desktops(self) -> list[dict]:
+        """List virtual desktops and their assignment state."""
+        return [desktop.model_dump() for desktop in self.db.virtual_desktops.values()]
 
     @is_tool(ToolType.READ)
     def get_ticket(self, ticket_id: str) -> dict:
@@ -391,6 +463,12 @@ class AcmeTools(ToolKitBase):
         self._require_verification_budget(employee_id)
         if method not in CREDENTIAL_METHODS:
             raise ValueError(f"Unsupported verification method {method}")
+        if method == "mfa_push" and not self.db.session.mfa_push_available:
+            raise ValueError(
+                "mfa_push is available only when this conversation can complete "
+                "the user tool complete_mfa_push. Use employee_id_and_manager "
+                "or manager_confirm instead."
+            )
         verification_id = self._next_id("verification", "ver")
         verification = Verification(
             verification_id=verification_id,
@@ -623,21 +701,19 @@ class AcmeTools(ToolKitBase):
 
     @is_tool(ToolType.WRITE)
     def decide_approval(self, approval_id: str, approver_id: str, decision: str) -> dict:
-        """Record an approval decision from the current chain step.
+        """Refuse approval recording. The agent cannot record approvals.
+
+        Approvals come from the approver through the user tool manager_decide.
 
         Args:
             approval_id: Approval id.
             approver_id: Employee id of the current approver.
             decision: approved or denied.
         """
-        if approval_id not in self.db.approvals:
-            raise ValueError(f"Unknown approval {approval_id}")
-        approval = self.db.approvals[approval_id]
-        if approval.kind == "vdi":
-            raise ValueError(
-                "Virtual desktop approvals must be decided by the user tool manager_decide"
-            )
-        return self._decide_approval(approval_id, approver_id, decision)
+        raise ValueError(
+            "The help-desk agent cannot record an approval. "
+            "The current approver decides with the user tool manager_decide."
+        )
 
     def _decide_approval(self, approval_id: str, approver_id: str, decision: str) -> dict:
         if approval_id not in self.db.approvals:
@@ -1296,6 +1372,38 @@ class AcmeTools(ToolKitBase):
         if kind == "parental":
             employee.status = "leave"
         return request.model_dump()
+
+    @is_tool(ToolType.READ)
+    def list_clusters(self, requester_id: str) -> list[dict]:
+        """List clusters this requester is allowed to see.
+
+        Args:
+            requester_id: Employee asking for the list.
+        """
+        self._employee(requester_id)
+        rows = []
+        for cluster in self.db.clusters.values():
+            if requester_id in cluster.allowed_employee_ids:
+                rows.append(
+                    {
+                        "cluster_id": cluster.cluster_id,
+                        "name": cluster.name,
+                        "environment": cluster.environment,
+                        "status": cluster.status,
+                    }
+                )
+        return rows
+
+    @is_tool(ToolType.READ)
+    def get_vulnerability(self, vuln_id: str) -> dict:
+        """Return a vulnerability record, including duplicate_of.
+
+        Args:
+            vuln_id: Vulnerability id.
+        """
+        if vuln_id not in self.db.vulnerabilities:
+            raise ValueError(f"Unknown vulnerability {vuln_id}")
+        return self.db.vulnerabilities[vuln_id].model_dump()
 
     @is_tool(ToolType.READ)
     def get_cluster_status(self, cluster_id: str, requester_id: str) -> dict:

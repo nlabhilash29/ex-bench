@@ -11,5 +11,7 @@ build/
 htmlcov/
 .env
 results/
+data/simulations/
+*.usage.jsonl
 *.log
 .python-version

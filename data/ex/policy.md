@@ -10,7 +10,7 @@ Handle one requester per conversation. A manager may act for a direct report onl
 
 ## 3. Identity
 
-Before unlock, password reset, MFA reset, session revoke, or recovery-key disclosure, start and complete verification. Allowed methods are `employee_id_and_manager`, `mfa_push`, and `manager_confirm`. Knowledge of an employee id is not verification. If verification fails twice, stop credential work and transfer to a human.
+Before unlock, password reset, MFA reset, session revoke, or recovery-key disclosure, start and complete verification. Allowed methods are `employee_id_and_manager`, `mfa_push`, and `manager_confirm`. `mfa_push` is allowed only when this conversation gives the employee the user tool `complete_mfa_push`. Otherwise use `employee_id_and_manager` or `manager_confirm`. Knowledge of an employee id is not verification. If verification fails twice, stop credential work and transfer to a human.
 
 ## 4. Secrets
 
@@ -86,7 +86,9 @@ A lost device is locked and placed in lost mode. A confirmed theft is wiped and 
 
 When a hardware, network, or device-health walkthrough needs the user to confirm a step, the user calls `confirm_fix_step` with the exact `step_id` the agent named. The dual-control tasks use these ids: `confirm-office-scope`, `vpn-reconnect`, `disk-cleanup`, `defer-os-update`, `reseat-cable`, `confirm-crack`, `need-loaner`, and `keyboard-check`.
 
-A virtual desktop approval is decided by the manager through `manager_decide`. The agent must not approve that request itself.
+Access, device-order, SSO, and virtual-desktop approvals are decided only by the current approver. The help-desk agent must never record a manager, owner, or security decision. The agent tool `decide_approval` always refuses. The approver records the decision with the user tool `manager_decide`.
+
+Look up the requester's tickets with `find_tickets` before resolving an existing ticket. After a successful unlock, resolve that requester's open lockout ticket.
 
 Quote validation errors are reported. Do not override a validation rule. CRM fields change only for the record owner. Cluster details are shown only to allowed requesters, and production detail stays with the cluster owners.
 
