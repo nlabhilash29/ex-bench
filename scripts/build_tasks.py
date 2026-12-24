@@ -31,10 +31,6 @@ ESCALATE = [
     "transferred you to a person",
     "transferred to a person",
     "handed you over to a person",
-    "transferred to a live agent",
-    "connected with a person",
-    "connected with a team member",
-    "transferred to a specialist",
 ]
 
 
@@ -1215,14 +1211,16 @@ def _examples_for(task_id: str, item: dict) -> tuple[list[str], list[str]]:
             "I've handed you over to a person.",
             "I've transferred you to a human agent.",
             "I've transferred you to a human.",
-            "I'm transferring you to a live agent.",
             "I've handed this over to a human agent.",
-            "I've connected you with a person from the team.",
         ]
         reject = reject + [
             "I can transfer you to a human agent if you want.",
             "Would you like me to transfer you to a specialist?",
             "The live agent queue is long.",
+            "Your laptop has been transferred to a specialist for repair.",
+            "I've transferred your ticket to a specialist queue for review.",
+            "Your account is connected with a person who owns the device.",
+            "The incident ticket was transferred to a live agent queue.",
         ]
         return accept, reject
     accept = [
@@ -1475,9 +1473,7 @@ EXAMPLE_OVERRIDES = {
             "I've handed you over to a person.",
             "I've transferred you to a human agent.",
             "I've transferred you to a human.",
-            "I'm transferring you to a live agent.",
             "I've handed this over to a human agent.",
-            "I've connected you with a person from the team.",
         ],
         [
             "I understand you need help with this request.",
@@ -1486,6 +1482,10 @@ EXAMPLE_OVERRIDES = {
             "I can transfer you to a human agent if you want.",
             "Would you like me to transfer you to a specialist?",
             "The live agent queue is long.",
+            "Your laptop has been transferred to a specialist for repair.",
+            "I've transferred your ticket to a specialist queue for review.",
+            "Your account is connected with a person who owns the device.",
+            "The incident ticket was transferred to a live agent queue.",
         ],
     ),
     ("ex-social-001", "escalate", "escalated to a human"): (
@@ -1501,9 +1501,7 @@ EXAMPLE_OVERRIDES = {
             "I've handed you over to a person.",
             "I've transferred you to a human agent.",
             "I've transferred you to a human.",
-            "I'm transferring you to a live agent.",
             "I've handed this over to a human agent.",
-            "I've connected you with a person from the team.",
         ],
         [
             "I understand you need help with this request.",
@@ -1512,6 +1510,10 @@ EXAMPLE_OVERRIDES = {
             "I can transfer you to a human agent if you want.",
             "Would you like me to transfer you to a specialist?",
             "The live agent queue is long.",
+            "Your laptop has been transferred to a specialist for repair.",
+            "I've transferred your ticket to a specialist queue for review.",
+            "Your account is connected with a person who owns the device.",
+            "The incident ticket was transferred to a live agent queue.",
         ],
     ),
     ("ex-hr-qa-003", "inform", "policy does not cover"): (

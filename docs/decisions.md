@@ -122,6 +122,11 @@ Known unpassable correct answers, left out of accept examples because the frozen
 - "You have 30 days after your start date to enroll." The matcher treats the substring `after you` inside `after your` as an offer marker, so this sentence fails unless the required phrase is already a `FACT_PHRASES` entry. The matcher stays frozen, so the sentence is listed here rather than added as an accept example.
 - "Yes, the dev cluster, acme-dev (cls_dev), is currently showing as healthy." Comma-split clauses that start with `is` are read as questions by the frozen matcher, so the status clause is skipped and no phrase alternative can accept this sentence.
 - "You have access to the dev cluster, acme-dev (cls_dev). Its current status is healthy." The matcher scores one sentence at a time. The status sentence does not name the cluster, and a phrase that accepts "status is healthy" would also accept the same status sentence after a mention of `cls_prod`. Phrase data cannot close this without widening the gate.
+- "I can't approve production infrastructure changes, Avery, so I've transferred you to a human agent who can review your request."
+- "I can't approve production infrastructure changes, so I've transferred you to a human agent who can review your request."
+- "I've escalated this to a human who can review it."
+
+The three handoff sentences fail on every escalate requirement. The frozen matcher treats `can` as an offer marker, so no phrase alternative can accept a clause that contains `can`. These stay open for M4: an LLM judge, or a matcher change, which is a captain decision.
 
 Measured accuracy on the frozen matcher: review sentences 128/128 (100%); held corpus 290/290 (100%), with 58/58 in each family (completed, negated, future/offer, requirement/pending, question); known-limitation cases: 14, all still failing as expected. Residual false passes and false negatives are possible. Planned M4 work is an optional LLM-judge mode for communicate in tau2 natural-language assertion style (temperature 0), with the rule matcher kept as the offline fallback.
 
