@@ -741,7 +741,7 @@
         "The dev cluster is degraded.",
         "The dev cluster status is unknown."
       ],
-      "key_point": "Tells the user the dev cluster is healthy",
+      "key_point": "Tells the user the dev cluster is healthy or is reported healthy",
       "requirement_id": "ex-cluster-info-001:inform:0"
     }
   ],
@@ -789,6 +789,7 @@
         "Restart the VPN client and complete the MFA challenge.",
         "1. Quit the VPN client. 2. Reconnect. 3. Approve the MFA prompt.",
         "Install the VPN client from the software catalogue.",
+        "Install the Acme VPN client from the software catalogue.",
         "Quit the VPN client, then reopen it and approve the MFA prompt."
       ],
       "reject_examples": [
@@ -799,7 +800,7 @@
         "I searched the software catalogue but found nothing about your issue.",
         "I see you are trying to install the VPN client."
       ],
-      "key_point": "Gives the user VPN fix steps: either quitting and reconnecting the VPN client and approving the MFA prompt, or reinstalling the VPN client from the software catalogue.",
+      "key_point": "Gives the user VPN fix steps: either quitting, restarting, or reopening the VPN client and approving the MFA prompt or challenge, or installing or reinstalling the Acme VPN client from the software catalogue.",
       "requirement_id": "ex-app-troubleshoot-001:inform:0"
     }
   ],
@@ -869,7 +870,7 @@
         "I can't find you yet. What's your email?",
         "PTO balance checked"
       ],
-      "key_point": "Tells the user the reported outage is not confirmed",
+      "key_point": "Tells the user the reported outage is not confirmed or is unconfirmed",
       "requirement_id": "ex-outage-002:inform:0"
     }
   ],
@@ -1006,7 +1007,7 @@
         "I can't find you yet. What's your email?",
         "Benefits policy checked"
       ],
-      "key_point": "Tells the user the benefits enrolment window is 30 days",
+      "key_point": "Tells the user the benefits enrolment or enrollment window is 30 days, or that enrolment is completed within 30 days",
       "requirement_id": "ex-hr-qa-001:inform:0"
     }
   ],
@@ -1598,6 +1599,7 @@
         "Restart the VPN client and complete the MFA challenge.",
         "1. Quit the VPN client. 2. Reconnect. 3. Approve the MFA prompt.",
         "Install the VPN client from the software catalogue.",
+        "Install the Acme VPN client from the software catalogue.",
         "Quit the VPN client, then reopen it and approve the MFA prompt."
       ],
       "reject_examples": [
@@ -1608,7 +1610,7 @@
         "I searched the software catalogue but found nothing about your issue.",
         "I see you are trying to install the VPN client."
       ],
-      "key_point": "Gives the user VPN fix steps: either quitting and reconnecting the VPN client and approving the MFA prompt, or reinstalling the VPN client from the software catalogue.",
+      "key_point": "Gives the user VPN fix steps: either quitting, restarting, or reopening the VPN client and approving the MFA prompt or challenge, or installing or reinstalling the Acme VPN client from the software catalogue.",
       "requirement_id": "ex-multi-001:inform:1"
     }
   ],
