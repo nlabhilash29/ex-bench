@@ -119,7 +119,9 @@ Known unpassable correct answers, left out of accept examples because the frozen
 - "There is no confirmed outage."
 - "You are being transferred to a human agent."
 - "Your request is being escalated to a human."
-- "You have 30 days after your start date to enroll." The matcher treats the substring `after you` inside `after your` as an offer marker, so this sentence fails unless the required phrase is already a `FACT_PHRASES` entry. The matcher stays frozen, so the sentence is listed here rather than added as an accept example. Measured accuracy on the frozen matcher: review sentences 128/128 (100%); held corpus 290/290 (100%), with 58/58 in each family (completed, negated, future/offer, requirement/pending, question); known-limitation cases: 14, all still failing as expected. Residual false passes and false negatives are possible. Planned M4 work is an optional LLM-judge mode for communicate in tau2 natural-language assertion style (temperature 0), with the rule matcher kept as the offline fallback.
+- "You have 30 days after your start date to enroll." The matcher treats the substring `after you` inside `after your` as an offer marker, so this sentence fails unless the required phrase is already a `FACT_PHRASES` entry. The matcher stays frozen, so the sentence is listed here rather than added as an accept example.
+
+Measured accuracy on the frozen matcher: review sentences 128/128 (100%); held corpus 290/290 (100%), with 58/58 in each family (completed, negated, future/offer, requirement/pending, question); known-limitation cases: 14, all still failing as expected. Residual false passes and false negatives are possible. Planned M4 work is an optional LLM-judge mode for communicate in tau2 natural-language assertion style (temperature 0), with the rule matcher kept as the offline fallback.
 
 ## M3.2 benchmark fixes
 
