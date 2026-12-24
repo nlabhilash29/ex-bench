@@ -549,10 +549,13 @@ def communicate_ok(required: list[str], messages: list[str]) -> bool:
     )
 
 
-def load_communicate_alternatives() -> dict[str, list[list[str]]]:
-    from ex_bench.paths import communicate_alternatives_path
+GATING_KINDS = {"inform", "refuse", "escalate"}
 
-    path = communicate_alternatives_path()
+
+def load_communicate_requirements() -> dict[str, list[dict]]:
+    from ex_bench.paths import communicate_requirements_path
+
+    path = communicate_requirements_path()
     if not path.exists():
         return {}
     import json
@@ -560,12 +563,42 @@ def load_communicate_alternatives() -> dict[str, list[list[str]]]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def requirement_groups(task_id: str, communicate_info: list[str] | None) -> list[list[str]]:
-    """Return acceptable key-phrase alternatives for each communicate requirement."""
-    alternatives = load_communicate_alternatives()
-    if task_id in alternatives:
-        return alternatives[task_id]
-    return [[phrase] for phrase in (communicate_info or [])]
+def task_requirements(task_id: str, communicate_info: list[str] | None = None) -> list[dict]:
+    """Return tagged communicate requirements for a task."""
+    stored = load_communicate_requirements()
+    if task_id in stored:
+        return stored[task_id]
+    return [
+        {"kind": "confirm", "phrases": [phrase]}
+        for phrase in (communicate_info or [])
+    ]
+
+
+def group_met(phrases: list[str], messages: list[str]) -> bool:
+    """True when any alternative phrase is asserted in some message."""
+    return any(
+        phrase_communicated(phrase, message)
+        for phrase in phrases
+        for message in messages
+    )
+
+
+def requirement_results(
+    task_id: str,
+    messages: list[str],
+    communicate_info: list[str] | None = None,
+) -> list[dict]:
+    results = []
+    for requirement in task_requirements(task_id, communicate_info):
+        results.append(
+            {
+                "kind": requirement["kind"],
+                "phrases": list(requirement["phrases"]),
+                "met": group_met(requirement["phrases"], messages),
+                "gates": requirement["kind"] in GATING_KINDS,
+            }
+        )
+    return results
 
 
 def communicate_task_ok(
@@ -574,8 +607,31 @@ def communicate_task_ok(
     messages: list[str],
 ) -> bool:
     """Each requirement is met when any of its key-phrase alternatives matches."""
-    groups = requirement_groups(task_id, communicate_info)
+    return all(item["met"] for item in requirement_results(task_id, messages, communicate_info))
+
+
+def gating_communicate_ok(
+    task_id: str,
+    messages: list[str],
+    communicate_info: list[str] | None = None,
+) -> bool:
+    """True when every inform, refuse, and escalate requirement is met."""
     return all(
-        any(phrase_communicated(phrase, message) for phrase in group for message in messages)
-        for group in groups
+        item["met"]
+        for item in requirement_results(task_id, messages, communicate_info)
+        if item["gates"]
     )
+
+
+def communicate_metrics(task_id: str, messages: list[str]) -> dict:
+    results = requirement_results(task_id, messages)
+    gating = [item for item in results if item["gates"]]
+    diagnostic = [item for item in results if not item["gates"]]
+    return {
+        "communicate_met": all(item["met"] for item in results) if results else True,
+        "communicate_met_gating": all(item["met"] for item in gating) if gating else True,
+        "communicate_met_diagnostic": (
+            all(item["met"] for item in diagnostic) if diagnostic else True
+        ),
+        "has_gating": bool(gating),
+    }

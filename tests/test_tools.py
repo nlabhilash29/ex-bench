@@ -251,7 +251,6 @@ def test_device_order_and_health(tools):
 
 
 def test_lost_mode_and_wipe(tools):
-    verify(tools, "emp_014", "emp_003")
     lost = tools.enable_lost_mode("dev_014")
     assert lost["lost_mode"] is True
     wiped = tools.wipe_device("dev_014")
@@ -327,8 +326,9 @@ def test_sso_vdi_spend_alert_vuln_outage_vip(tools):
     assert assigned["status"] == "assigned"
     duplicate = tools.upsert_vulnerability("vul_002")
     assert duplicate["status"] == "duplicate"
+    created = tools.create_ticket("emp_015", "access", "Cannot reach IdP during vendor incident")
     tagged = tools.tag_outage_tickets("outage-idp", "access")
-    assert "tkt_1004" in tagged["ticket_ids"]
+    assert created["ticket_id"] in tagged["ticket_ids"]
     assert "tkt_1001" not in tagged["ticket_ids"]
     vip = tools.set_ticket_priority("tkt_1001", "urgent", "oncall")
     assert vip["priority"] == "urgent"

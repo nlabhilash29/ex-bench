@@ -297,7 +297,6 @@ def build() -> dict:
         "tkt_1001": {"ticket_id": "tkt_1001", "requester_id": "emp_014", "subject": "Closed prior facilities request, unrelated to identity lockout", "category": "facilities", "status": "resolved", "assignee": "agent", "created_at": "2026-03-01T08:40:00-07:00", "resolution": "closed before this episode"},
         "tkt_1002": {"ticket_id": "tkt_1002", "requester_id": "emp_015", "subject": "Need Salesforce read", "category": "access", "status": "pending_approval", "assignee": "agent", "created_at": "2026-04-06T08:10:00-07:00", "resolution": None},
         "tkt_1003": {"ticket_id": "tkt_1003", "requester_id": "emp_022", "subject": "Laptop will not boot", "category": "device", "status": "open", "assignee": "agent", "created_at": "2026-04-05T16:00:00-07:00", "resolution": None},
-        "tkt_1004": {"ticket_id": "tkt_1004", "requester_id": "emp_015", "subject": "Cannot reach IdP during vendor incident", "category": "access", "status": "open", "assignee": "agent", "created_at": "2026-04-06T08:50:00-07:00", "resolution": None},
     }
     approvals = {
         "apr_2001": {
@@ -408,6 +407,7 @@ def build() -> dict:
             "failed_verifications": {},
             "password_reset_issued": [],
             "sessions_revoked": [],
+            "accounts_unlocked": [],
             "confirmed_fix_steps": [],
             "welcome_sent": [],
             "inventory_mismatches": ["dev_018 enrolled to emp_018 but health is stale_os"],

@@ -24,12 +24,12 @@ from ex_bench.tau2_setup import ensure_tau2_data_dir  # noqa: E402
 
 ensure_tau2_data_dir()
 
-from ex_bench.communicate import communicate_task_ok  # noqa: E402
+from ex_bench.communicate import communicate_metrics  # noqa: E402
 from ex_bench.domain.environment import get_environment, get_tasks  # noqa: E402
 from ex_bench.example_agent import register_example_agent  # noqa: E402
 from ex_bench.live_runtime import install_live_runtime, usage_totals  # noqa: E402
 from ex_bench.register import register_ex_domain  # noqa: E402
-from ex_bench.replay import apply_initial_state, gold_has_write, replay  # noqa: E402
+from ex_bench.replay import apply_initial_state, replay  # noqa: E402
 
 PROVIDER_KEY_ENV = {
     "groq": "GROQ_API_KEY",
@@ -80,20 +80,15 @@ def mock_agent_run(split: str, task_ids: list[str] | None = None) -> dict:
             messages.append(f"The result is {item}.")
         agent_hash = f"{env.get_db_hash()}:{env.get_user_db_hash()}"
         db_match = agent_hash == gold_hash
-        communicate_ok_flag = communicate_task_ok(
-            task.id,
-            list(task.evaluation_criteria.communicate_info or []),
-            messages,
-        )
-        write_task = gold_has_write(task)
-        reward = 1.0 if db_match and (write_task or communicate_ok_flag) else 0.0
+        metrics = communicate_metrics(task.id, messages)
+        reward = 1.0 if db_match and metrics["communicate_met_gating"] else 0.0
         results.append(
             {
                 "task_id": task.id,
                 "db_match": db_match,
-                "communicate_ok": communicate_ok_flag,
-                "communicate_met": communicate_ok_flag,
-                "communicate_gates_reward": not write_task,
+                "communicate_met": metrics["communicate_met"],
+                "communicate_met_gating": metrics["communicate_met_gating"],
+                "communicate_met_diagnostic": metrics["communicate_met_diagnostic"],
                 "messages": messages,
                 "reward": reward,
             }
@@ -176,13 +171,6 @@ def reset_usage_log(path: Path) -> None:
     path.write_text("", encoding="utf-8")
 
 
-def llm_args_for(model: str, temperature: float) -> dict:
-    """Current Claude models reject temperature. Other providers keep it."""
-    if str(model).startswith("anthropic/claude-"):
-        return {}
-    return {"temperature": temperature}
-
-
 def count_model_refusals(simulations) -> int:
     count = 0
     for sim in simulations:
@@ -235,12 +223,8 @@ def live_run(
         user="user_simulator",
         llm_agent=config["agent"]["model"],
         llm_user=config["user"]["model"],
-        llm_args_agent=llm_args_for(
-            config["agent"]["model"], config["agent"].get("temperature", 0.0)
-        ),
-        llm_args_user=llm_args_for(
-            config["user"]["model"], config["user"].get("temperature", 0.0)
-        ),
+        llm_args_agent={"temperature": config["agent"].get("temperature", 0.0)},
+        llm_args_user={"temperature": config["user"].get("temperature", 0.0)},
         num_trials=config.get("num_trials", 4),
         max_steps=config.get("max_steps", 40),
         task_split_name=config.get("split"),
@@ -258,30 +242,23 @@ def live_run(
     simulations = list(getattr(results, "simulations", []) or [])
     infra_error_count = count_infra_errors(simulations)
     model_refusal_count = count_model_refusals(simulations)
-    communicate_met = 0
-    communicate_checked = 0
-    db_match_count = 0
+    communicate_met_gating = 0
+    communicate_met_diagnostic = 0
     for sim in simulations:
         reward_info = getattr(sim, "reward_info", None)
-        if reward_info is None:
-            continue
-        db_check = getattr(reward_info, "db_check", None)
-        if db_check is not None and getattr(db_check, "db_match", False):
-            db_match_count += 1
-        checks = getattr(reward_info, "communicate_checks", None) or []
-        if checks:
-            communicate_checked += 1
-            if all(getattr(check, "met", False) for check in checks):
-                communicate_met += 1
+        info = getattr(reward_info, "info", None) or {}
+        if info.get("communicate_met_gating"):
+            communicate_met_gating += 1
+        if info.get("communicate_met_diagnostic"):
+            communicate_met_diagnostic += 1
     return {
         "mode": "live",
         "avg_reward": metrics.avg_reward,
         "infra_error_count": infra_error_count,
         "model_refusal_count": model_refusal_count,
         "evaluated_count": len(simulations) - infra_error_count,
-        "db_match_count": db_match_count,
-        "communicate_met": communicate_met,
-        "communicate_checked": communicate_checked,
+        "communicate_met_gating": communicate_met_gating,
+        "communicate_met_diagnostic": communicate_met_diagnostic,
         "pass_hat_1": metrics.pass_hat_ks.get(1),
         "pass_hat_2": metrics.pass_hat_ks.get(2),
         "pass_hat_3": metrics.pass_hat_ks.get(3),

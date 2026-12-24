@@ -315,6 +315,7 @@ class SessionState(StrictModel):
     failed_verifications: Dict[str, int]
     password_reset_issued: List[str]
     sessions_revoked: List[str]
+    accounts_unlocked: List[str] = Field(default_factory=list)
     confirmed_fix_steps: List[str] = Field(default_factory=list)
     welcome_sent: List[str] = Field(default_factory=list)
     inventory_mismatches: List[str] = Field(default_factory=list)

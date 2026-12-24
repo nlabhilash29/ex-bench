@@ -12,7 +12,7 @@ import time
 from collections import defaultdict, deque
 from pathlib import Path
 
-from ex_bench.communicate import phrase_communicated, requirement_groups
+from ex_bench.communicate import communicate_metrics, group_met, task_requirements
 from ex_bench.user_persona import ex_persona, guidelines_for
 
 _lock = threading.Lock()
@@ -21,7 +21,7 @@ _usage_log: Path | None = None
 _pricing: dict = {}
 _windows: dict[str, deque] = defaultdict(deque)
 _last_tokens: dict[str, int] = defaultdict(lambda: 1500)
-_last_finish_reason: dict[str, str | None] = {}
+_call_state = threading.local()
 _current_task_id = threading.local()
 # Groq free-tier tokens per minute. Other providers are paced only on HTTP 429.
 GROQ_TPM_BUDGET = 7400
@@ -100,15 +100,9 @@ def _install_communicate() -> None:
                 spoken.append(content)
         checks = []
         task_id = getattr(_current_task_id, "value", "") or ""
-        groups = requirement_groups(task_id, list(communicate_info or []))
-        if not groups:
-            groups = [[info] for info in communicate_info]
-        for group in groups:
-            met = any(
-                phrase_communicated(phrase, message)
-                for phrase in group
-                for message in spoken
-            )
+        for requirement in task_requirements(task_id, list(communicate_info or [])):
+            group = requirement["phrases"]
+            met = group_met(group, spoken)
             label = " | ".join(group)
             checks.append(
                 CommunicateCheck(
@@ -134,20 +128,25 @@ def _install_scoring() -> None:
     def wrapped(simulation, task, *args, **kwargs):
         _current_task_id.value = task.id
         reward_info = original(simulation, task, *args, **kwargs)
-        from ex_bench.replay import gold_has_write
+        from tau2.data_model.simulation import TerminationReason
 
-        write_task = gold_has_write(task)
+        if simulation.termination_reason not in {
+            TerminationReason.AGENT_STOP,
+            TerminationReason.USER_STOP,
+        }:
+            return reward_info
         db_check = getattr(reward_info, "db_check", None)
         db_reward = 1.0 if db_check is not None and db_check.db_match else 0.0
-        checks = getattr(reward_info, "communicate_checks", None) or []
-        communicate_met = bool(checks) and all(check.met for check in checks)
-        if write_task:
-            reward_info.reward = db_reward
-        else:
-            reward_info.reward = db_reward * (1.0 if communicate_met else 0.0)
+        spoken = []
+        for message in getattr(simulation, "messages", None) or []:
+            content = getattr(message, "content", None)
+            role = getattr(message, "role", None)
+            if role == "assistant" and isinstance(content, str) and content.strip():
+                spoken.append(content)
+        metrics = communicate_metrics(task.id, spoken)
+        reward_info.reward = db_reward * (1.0 if metrics["communicate_met_gating"] else 0.0)
         info = dict(reward_info.info or {})
-        info["communicate_met"] = communicate_met
-        info["communicate_gates_reward"] = not write_task
+        info.update(metrics)
         reward_info.info = info
         return reward_info
 
@@ -196,20 +195,19 @@ def _install_generate() -> None:
                 continue
             _record_usage(model, response, started)
             choice = response.choices[0] if getattr(response, "choices", None) else None
-            _last_finish_reason[str(model)] = getattr(choice, "finish_reason", None)
+            _call_state.finish_reason = getattr(choice, "finish_reason", None)
             return response
 
     def generate_with_fallback(*args, **kwargs):
         reply = original_generate(*args, **kwargs)
-        model = kwargs.get("model") or (args[0] if args else "")
         if not _empty_reply(reply):
             return reply
         reply = original_generate(*args, **kwargs)
         if not _empty_reply(reply):
             return reply
         call_name = kwargs.get("call_name") or ""
-        finish = _last_finish_reason.get(str(model))
-        if finish == "content_filter":
+        finish = getattr(_call_state, "finish_reason", None)
+        if finish == "content_filter" and call_name.startswith("agent_"):
             _log({"event": "model_refusal", "call_name": call_name, "finish_reason": finish})
             raise ModelRefusal(
                 f"Model refusal after one retry ({call_name or 'generate'})"

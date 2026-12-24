@@ -102,14 +102,13 @@ Each task has one `task_type` tag:
 3. Hash the DB after the agent conversation.
 4. DB reward is 1 only when the hashes match.
 5. Communication is scored with the frozen offline matcher. Each requirement
-   may list several acceptable key phrases. Content tokens must appear in one
-   sentence after normalization. The matcher is unchanged from the M3.1 freeze.
-6. If the gold trajectory includes a state-changing write, task reward is the
-   DB check. `communicate_met` is reported separately and does not gate the
-   reward. A correct end state must not fail on phrasing alone.
-7. If the gold trajectory has no write, communicate stays a hard gate. Those
-   tasks are refusals, information-only answers, and similar cases where a
-   do-nothing agent would otherwise match the DB.
+   is tagged `confirm`, `inform`, `refuse`, or `escalate` and may list several
+   acceptable key phrases. Content tokens must appear in one sentence after
+   normalization. The matcher is unchanged from the M3.1 freeze.
+6. `confirm` restates a write and is diagnostic only. A correct DB state must
+   not fail on phrasing. `inform`, `refuse`, and `escalate` gate the reward,
+   because the DB cannot capture those answers, refusals, or a silent transfer.
+7. Task reward is the DB check and every gating communicate requirement.
 
 `pass^k` uses the tau-bench estimator. For each task with `c` successes in
 `n` trials, `pass^k = C(c, k) / C(n, k)`, then scores are averaged. Report

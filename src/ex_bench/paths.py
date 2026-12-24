@@ -43,5 +43,5 @@ def splits_path() -> Path:
     return data_dir() / "split_tasks.json"
 
 
-def communicate_alternatives_path() -> Path:
-    return data_dir() / "communicate_alternatives.json"
+def communicate_requirements_path() -> Path:
+    return data_dir() / "communicate_requirements.json"

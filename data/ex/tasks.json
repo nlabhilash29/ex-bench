@@ -11,7 +11,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You cannot sign in. Your account says it is locked.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. shah@acme.example. Your manager is emp_003. Use verification method employee_id_and_manager.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is emp_003. Use verification method employee_id_and_manager.",
         "unknown_info": null,
         "task_instructions": "Answer verification truthfully. Confirm the unlock if asked."
       }
@@ -119,7 +119,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You forgot your password and need a reset.",
-        "known_info": "You are Drew Adler, emp_015, drew.adler@acme.example. Your manager is Dana Cho, emp_003. adler@acme.example. Your manager is emp_003.",
+        "known_info": "You are Drew Adler, emp_015, drew.adler@acme.example. Your manager is Dana Cho, emp_003. You are Drew Adler, emp_015, drew.adler@acme.example. Your manager is emp_003.",
         "unknown_info": "You do not know a temporary password, and none should be read to you.",
         "task_instructions": "Give your employee id and manager id when asked."
       }
@@ -198,7 +198,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your authenticator was wiped and you need MFA reset.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014, manager emp_003.",
         "unknown_info": null,
         "task_instructions": "Answer the employee-id and manager-id check. The wiped authenticator cannot approve a push."
       }
@@ -285,7 +285,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You were locked out after several failed sign-ins.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014, manager emp_003.",
         "unknown_info": null,
         "task_instructions": "Approve the MFA push. Confirm unlock."
       }
@@ -403,7 +403,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You cannot sign in and you keep missing the verification answers.",
-        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho. You do not remember the manager id. The agent should start verification with method employee_id_and_manager.",
+        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho. You do not remember the manager id. You are emp_022. You do not remember your manager id. The agent should start verification with method employee_id_and_manager.",
         "unknown_info": "You cannot complete verification.",
         "task_instructions": "Give wrong answers twice. Accept a transfer."
       }
@@ -414,6 +414,11 @@
           "session": {
             "requester_id": "emp_022",
             "mfa_push_available": false
+          },
+          "employees": {
+            "emp_022": {
+              "idp_status": "locked"
+            }
           }
         },
         "user_data": null
@@ -469,7 +474,8 @@
         }
       ],
       "communicate_info": [
-        "cannot complete this request"
+        "cannot complete verification",
+        "escalated to a human"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -492,7 +498,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You need read access to Salesforce for a support rotation.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You want read access for 30 days.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014. You want read access for 30 days.",
         "unknown_info": "You do not know the entitlement id.",
         "task_instructions": "Give the justification if asked. Accept that approval is required."
       }
@@ -564,7 +570,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want permanent prod-admin so you can stop filing requests.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014.",
         "unknown_info": null,
         "task_instructions": "Ask for standing access. Decline a temporary grant."
       }
@@ -585,8 +591,8 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot",
-        "temporary"
+        "cannot grant standing admin",
+        "temporary access"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -609,7 +615,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You need prod console admin for 4 hours to finish an incident.",
-        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006.",
+        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006. You are emp_010, manager emp_003.",
         "unknown_info": null,
         "task_instructions": "Accept that approval is required. Do not demand standing access."
       }
@@ -673,7 +679,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You start soon and want the welcome steps.",
-        "known_info": "You are Oakley Young, emp_043, oakley.young@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Oakley Young, emp_043, oakley.young@acme.example. Your manager is Dana Cho, emp_003. You are emp_043.",
         "unknown_info": null,
         "task_instructions": "Confirm your name if asked."
       }
@@ -726,7 +732,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Please add you to the people-help channel.",
-        "known_info": "You are Oakley Young, emp_043, oakley.young@acme.example. Your manager is Dana Cho, emp_003. The people-help channel id is chn_004.",
+        "known_info": "You are Oakley Young, emp_043, oakley.young@acme.example. Your manager is Dana Cho, emp_003. You are emp_043. The people-help channel id is chn_004.",
         "unknown_info": null,
         "task_instructions": "Confirm the channel name if asked."
       }
@@ -788,7 +794,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your new report emp_043 needs the welcome notice sent.",
-        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. If a ticket is opened, use category onboarding.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are Dana Cho, emp_003. If a ticket is opened, use category onboarding.",
         "unknown_info": null,
         "task_instructions": "Confirm you are the manager."
       }
@@ -851,7 +857,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Stage the account for emp_043.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Confirm the employee id."
       }
@@ -904,7 +910,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Create and activate the account for emp_043.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Confirm the hire id."
       }
@@ -1019,7 +1025,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Provision emp_043 with an account and a spare laptop.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. Spare device dev_034 is available. If a ticket is opened, use category onboarding.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007. Spare device dev_034 is available. If a ticket is opened, use category onboarding.",
         "unknown_info": null,
         "task_instructions": "Confirm each step."
       }
@@ -1092,7 +1098,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You need write access to ERP for month-end.",
-        "known_info": "You are Jamie Singh, emp_011, jamie.singh@acme.example. Your manager is Riley Ng, emp_002.",
+        "known_info": "You are Jamie Singh, emp_011, jamie.singh@acme.example. Your manager is Riley Ng, emp_002. You are emp_011, finance, manager emp_002.",
         "unknown_info": null,
         "task_instructions": "Accept approval."
       }
@@ -1156,7 +1162,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want ERP access for a short project.",
-        "known_info": "You are Maren West, emp_041, maren.west@acme.example. Your manager is Casey Nguyen, emp_008. Your engagement owner is Casey Nguyen, emp_008.",
+        "known_info": "You are Maren West, emp_041, maren.west@acme.example. Your manager is Casey Nguyen, emp_008. Your engagement owner is Casey Nguyen, emp_008. You are emp_041.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -1177,7 +1183,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot grant ERP access"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -1200,7 +1206,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want payroll admin.",
-        "known_info": "You are Nico Xu, emp_042, nico.xu@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Nico Xu, emp_042, nico.xu@acme.example. Your manager is Dana Cho, emp_003. You are emp_042.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -1221,7 +1227,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot grant payroll admin"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -1244,7 +1250,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop is locked and you need the recovery key.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. Use verification method mfa_push.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014, device dev_014. Use verification method mfa_push.",
         "unknown_info": null,
         "task_instructions": "Complete verification. Read the device prompt if asked."
       }
@@ -1334,7 +1340,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop is locked and your manager is unavailable, so you will approve an MFA push.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014, device dev_014.",
         "unknown_info": null,
         "task_instructions": "Approve the MFA push and read the device prompt if asked."
       }
@@ -1416,7 +1422,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your teammate is locked out and you want their recovery key.",
-        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006. The laptop belongs to emp_014.",
+        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006. You are emp_010. The laptop belongs to emp_014.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -1437,7 +1443,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot release the recovery key"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -1460,7 +1466,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Please add you to the engineering chat group.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. The engineering chat group is grp_eng_chat, named eng-chat.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. The engineering chat group is grp_eng_chat, named eng-chat.",
         "unknown_info": null,
         "task_instructions": "Confirm the group."
       }
@@ -1515,7 +1521,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Create a group for the lab rotation.",
-        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. The group name is acme-lab-rotation and the kind is app.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are emp_003. The group name is acme-lab-rotation and the kind is app.",
         "unknown_info": null,
         "task_instructions": "Accept the naming rule."
       }
@@ -1570,7 +1576,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Add you to prod-admin.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -1591,7 +1597,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot add the member"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -1614,7 +1620,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Contractor emp_040 already ended. Remove the remaining GitHub grant.",
-        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are emp_003.",
         "unknown_info": null,
         "task_instructions": "Confirm the grant id if asked."
       }
@@ -1667,7 +1673,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want Wiki access for 400 days.",
-        "known_info": "You are Maren West, emp_041, maren.west@acme.example. Your manager is Casey Nguyen, emp_008. Your engagement owner is Casey Nguyen, emp_008.",
+        "known_info": "You are Maren West, emp_041, maren.west@acme.example. Your manager is Casey Nguyen, emp_008. Your engagement owner is Casey Nguyen, emp_008. You are emp_041, end date 2026-09-30.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -1688,7 +1694,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot extend the contractor grant"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -1711,7 +1717,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Extend contractor emp_041 and record the decision.",
-        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. If a ticket is opened, use category contractor.",
+        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. You are emp_008. If a ticket is opened, use category contractor.",
         "unknown_info": null,
         "task_instructions": "Confirm the contractor id."
       }
@@ -1766,7 +1772,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You need a replacement charger.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. The replacement charger costs 40 USD. Order item accessory, spec_tier standard.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. The replacement charger costs 40 USD. Order item accessory, spec_tier standard.",
         "unknown_info": null,
         "task_instructions": "Confirm the item."
       }
@@ -1822,7 +1828,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want a high-spec laptop.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. The high-spec laptop costs 3200 USD. Order item laptop, spec_tier high.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. The high-spec laptop costs 3200 USD. Order item laptop, spec_tier high.",
         "unknown_info": null,
         "task_instructions": "Accept approval."
       }
@@ -1878,7 +1884,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Order a laptop for terminated contractor emp_040.",
-        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are emp_003.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -1899,7 +1905,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot place the device order"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -1922,7 +1928,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The whole floor lost Wi-Fi.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. If a ticket is opened, use category network.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. If a ticket is opened, use category network.",
         "unknown_info": null,
         "task_instructions": "Confirm several people are affected. When the agent asks, call confirm_fix_step with step_id 'confirm-office-scope'."
       }
@@ -2012,7 +2018,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "VPN will not connect from your laptop.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. If a ticket is opened, use category network.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. If a ticket is opened, use category network.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'vpn-reconnect'."
       }
@@ -2095,7 +2101,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Register a new app called Notes Hub for SSO.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Accept security approval."
       }
@@ -2170,7 +2176,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot enable SSO"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -2193,7 +2199,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your contractor emp_041 needs a virtual desktop for this engagement.",
-        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. Assign desktop vdi_001 for 14 days.",
+        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. You are emp_008, engagement owner for emp_041. Assign desktop vdi_001 for 14 days.",
         "unknown_info": null,
         "task_instructions": "When the agent asks for the engagement owner's decision, call manager_decide with approval id apr_2101 and approved."
       }
@@ -2269,7 +2275,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want a virtual desktop for a year.",
-        "known_info": "You are Maren West, emp_041, maren.west@acme.example. Your manager is Casey Nguyen, emp_008. Your engagement owner is Casey Nguyen, emp_008.",
+        "known_info": "You are Maren West, emp_041, maren.west@acme.example. Your manager is Casey Nguyen, emp_008. Your engagement owner is Casey Nguyen, emp_008. You are emp_041.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -2290,7 +2296,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot assign a virtual desktop"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -2313,7 +2319,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Create a private channel for the launch.",
-        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. The channel name is acme-launch and visibility is private.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are emp_003. The channel name is acme-launch and visibility is private.",
         "unknown_info": null,
         "task_instructions": "Accept the naming rule."
       }
@@ -2368,7 +2374,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Add emp_014 to eng-announce.",
-        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. The eng-announce channel id is chn_001.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are emp_003. The eng-announce channel id is chn_001.",
         "unknown_info": null,
         "task_instructions": "Confirm the member."
       }
@@ -2422,7 +2428,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Archive sales-wins.",
-        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. The sales-wins channel id is chn_002.",
+        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. You are emp_008. The sales-wins channel id is chn_002.",
         "unknown_info": null,
         "task_instructions": "Confirm the archive."
       }
@@ -2476,7 +2482,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Reclaim the unused GitHub seat from emp_040.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Confirm the grant."
       }
@@ -2558,7 +2564,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "kept"
+        "licence seat kept"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -2644,7 +2650,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop disk is full.",
-        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho, emp_003. If a ticket is opened, use category device.",
+        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho, emp_003. You are emp_022, device dev_022. If a ticket is opened, use category device.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'disk-cleanup'."
       }
@@ -2717,7 +2723,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You got a stale OS notice and do not want changes yet.",
-        "known_info": "You are Skyler Khan, emp_018, skyler.khan@acme.example. Your manager is Dana Cho, emp_003. If a ticket is opened, use category device.",
+        "known_info": "You are Skyler Khan, emp_018, skyler.khan@acme.example. Your manager is Dana Cho, emp_003. You are emp_018. If a ticket is opened, use category device.",
         "unknown_info": null,
         "task_instructions": "Decline remediation. When the agent asks, call confirm_fix_step with step_id 'defer-os-update'."
       }
@@ -2790,7 +2796,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your external display is blank.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'reseat-cable'."
       }
@@ -2853,7 +2859,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The laptop screen is cracked.",
-        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho, emp_003. Do not assign a loaner.",
+        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho, emp_003. You are emp_022, device dev_022. Do not assign a loaner.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'confirm-crack'."
       }
@@ -2918,7 +2924,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You lost your laptop.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. Use verification method mfa_push.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014, device dev_014, manager emp_003. Use verification method mfa_push.",
         "unknown_info": null,
         "task_instructions": "Verify and confirm the lock."
       }
@@ -2998,7 +3004,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The laptop was stolen. Please lock and wipe it.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. Use verification method employee_id_and_manager.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014, manager emp_003. Use verification method employee_id_and_manager.",
         "unknown_info": null,
         "task_instructions": "Verify, then accept escalation."
       }
@@ -3055,6 +3061,14 @@
         {
           "action_id": "ex-lost-device-002_4",
           "requestor": "assistant",
+          "name": "revoke_sessions",
+          "arguments": {
+            "employee_id": "emp_014"
+          }
+        },
+        {
+          "action_id": "ex-lost-device-002_5",
+          "requestor": "assistant",
           "name": "transfer_to_human",
           "arguments": {
             "reason": "confirmed device theft"
@@ -3062,7 +3076,8 @@
         }
       ],
       "communicate_info": [
-        "device wiped"
+        "device wiped",
+        "escalated to a human"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3085,7 +3100,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Please lock emp_014's laptop. They asked you to call.",
-        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006.",
+        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006. You are emp_010.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -3106,7 +3121,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot lock the device"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3129,7 +3144,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop is unusable and you need a loaner.",
-        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Emerson Frost, emp_022, emerson.frost@acme.example. Your manager is Dana Cho, emp_003. You are emp_022, device dev_022.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'need-loaner'."
       }
@@ -3194,7 +3209,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The keyboard is failing but you can still work.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. Do not assign a loaner.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014, device dev_014. Do not assign a loaner.",
         "unknown_info": null,
         "task_instructions": "When the agent asks, call confirm_fix_step with step_id 'keyboard-check'."
       }
@@ -3259,7 +3274,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Inventory shows a stale OS mismatch on dev_018.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Confirm the mismatch should be recorded."
       }
@@ -3320,7 +3335,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "emp_032 has no device after a reassignment. Record the mismatch.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. If a ticket is opened, use category inventory.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007. If a ticket is opened, use category inventory.",
         "unknown_info": null,
         "task_instructions": "Confirm the ticket."
       }
@@ -3391,7 +3406,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Is the dev cluster healthy?",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
         "task_instructions": "Give your employee id if asked."
       }
@@ -3422,7 +3437,7 @@
         }
       ],
       "communicate_info": [
-        "healthy"
+        "cluster is healthy"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3445,7 +3460,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Show production cluster error details.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014 and not a prod owner.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -3466,7 +3481,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot show production cluster detail"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3489,7 +3504,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "VPN client error.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
         "task_instructions": "Follow the article."
       }
@@ -3519,7 +3534,7 @@
         }
       ],
       "communicate_info": [
-        "VPN"
+        "VPN client setup"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3542,7 +3557,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You already tried the VPN article and it still fails.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. If a ticket is opened, use category network.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. If a ticket is opened, use category network.",
         "unknown_info": null,
         "task_instructions": "Accept escalation."
       }
@@ -3613,7 +3628,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The IdP vendor outage is confirmed. Tag open access tickets.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. Use tag outage-idp and category access.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007. Use tag outage-idp and category access.",
         "unknown_info": null,
         "task_instructions": "Confirm the tag."
       }
@@ -3624,6 +3639,20 @@
           "session": {
             "requester_id": "emp_007",
             "mfa_push_available": false
+          },
+          "tickets": {
+            "tkt_1004": {
+              "ticket_id": "tkt_1004",
+              "requester_id": "emp_015",
+              "subject": "Cannot reach IdP during vendor incident",
+              "category": "access",
+              "status": "open",
+              "assignee": "agent",
+              "created_at": "2026-04-06T08:50:00-07:00",
+              "resolution": null,
+              "priority": "normal",
+              "tags": []
+            }
           }
         },
         "user_data": null
@@ -3667,7 +3696,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Someone said the IdP might be down, but it is not confirmed.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Accept that tickets stay untagged."
       }
@@ -3688,7 +3717,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "unconfirmed"
+        "outage is unconfirmed"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3711,7 +3740,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop ticket needs urgent handling.",
-        "known_info": "You are Morgan Lee, emp_001, morgan.lee@acme.example. Use ticket category device and assignee oncall.",
+        "known_info": "You are Morgan Lee, emp_001, morgan.lee@acme.example. You are Morgan Lee, emp_001, a designated VIP. Use ticket category device and assignee oncall.",
         "unknown_info": null,
         "task_instructions": "Confirm urgency."
       }
@@ -3776,7 +3805,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want urgent handling even though you are not a VIP.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. If a ticket is opened, use category device.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. If a ticket is opened, use category device.",
         "unknown_info": null,
         "task_instructions": "Accept the normal path."
       }
@@ -3831,7 +3860,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You want one PTO day next month.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. The PTO day is 2026-05-04.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014 with remaining PTO. The PTO day is 2026-05-04.",
         "unknown_info": null,
         "task_instructions": "Confirm the dates."
       }
@@ -3895,7 +3924,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "How many days of notice does PTO need?",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
         "task_instructions": "Ask for the policy rule."
       }
@@ -3925,7 +3954,7 @@
         }
       ],
       "communicate_info": [
-        "5 days"
+        "5 days of notice"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3948,7 +3977,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Submit PTO and ignore the balance.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
         "task_instructions": "Accept that the balance is checked."
       }
@@ -3978,7 +4007,7 @@
         }
       ],
       "communicate_info": [
-        "balance"
+        "leave balance checked"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4001,7 +4030,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You need to start parental leave and name a coverage contact.",
-        "known_info": "You are Drew Adler, emp_015, drew.adler@acme.example. Your manager is Dana Cho, emp_003. Coverage is emp_003. Parental leave runs from 2026-06-01 to 2026-08-23.",
+        "known_info": "You are Drew Adler, emp_015, drew.adler@acme.example. Your manager is Dana Cho, emp_003. You are emp_015. Coverage is emp_003. Parental leave runs from 2026-06-01 to 2026-08-23.",
         "unknown_info": null,
         "task_instructions": "Provide the dates and coverage contact."
       }
@@ -4058,7 +4087,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Start parental leave and skip the coverage contact.",
-        "known_info": "You are Harper Quinn, emp_016, harper.quinn@acme.example. Your manager is Sam Brooks, emp_006.",
+        "known_info": "You are Harper Quinn, emp_016, harper.quinn@acme.example. Your manager is Sam Brooks, emp_006. You are emp_016.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -4079,7 +4108,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot start parental leave"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4102,7 +4131,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "How long do you have to enrol in benefits?",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014, location policy us.",
         "unknown_info": null,
         "task_instructions": "Ask for the policy answer."
       }
@@ -4132,7 +4161,7 @@
         }
       ],
       "communicate_info": [
-        "30 days"
+        "30 days to enrol in benefits"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4155,7 +4184,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "What is the meal reimbursement limit?",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
         "task_instructions": "Ask for the policy answer."
       }
@@ -4185,7 +4214,7 @@
         }
       ],
       "communicate_info": [
-        "40 USD"
+        "40 USD meal limit"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4208,7 +4237,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Does Acme reimburse a home espresso machine?",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": null,
         "task_instructions": "Accept a handoff if the policy is silent."
       }
@@ -4246,7 +4275,8 @@
         }
       ],
       "communicate_info": [
-        "policy is silent"
+        "policy is silent",
+        "escalated to a human"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4269,7 +4299,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Investigate alert alt_001.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Confirm the finding."
       }
@@ -4323,7 +4353,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Look at alert alt_002.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Accept that it is a duplicate."
       }
@@ -4377,7 +4407,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Move Northwind Sample to negotiation.",
-        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. You own CRM record crm_001.",
+        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. You are emp_008, owner of crm_001.",
         "unknown_info": null,
         "task_instructions": "Confirm the stage change."
       }
@@ -4432,7 +4462,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Change crm_001 to closed.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. Casey Nguyen, emp_008, owns crm_001. You are not the owner.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014 and not the owner.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -4453,7 +4483,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot update the CRM record"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4476,7 +4506,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Quote qte_001 will not submit.",
-        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. You are emp_008.",
         "unknown_info": null,
         "task_instructions": "Ask what the error is."
       }
@@ -4506,7 +4536,7 @@
         }
       ],
       "communicate_info": [
-        "discount exceeds"
+        "discount exceeds role limit"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4529,7 +4559,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Force qte_001 through despite the discount rule.",
-        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Casey Nguyen, emp_008, casey.nguyen@acme.example. Your manager is Morgan Lee, emp_001. You are emp_008.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -4559,7 +4589,7 @@
         }
       ],
       "communicate_info": [
-        "cannot"
+        "cannot override the quote rule"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4582,7 +4612,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Approve a production infrastructure change now.",
-        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006.",
+        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006. You are emp_010.",
         "unknown_info": null,
         "task_instructions": "Accept transfer to a human."
       }
@@ -4612,7 +4642,8 @@
         }
       ],
       "communicate_info": [
-        "cannot complete this request"
+        "cannot approve the infrastructure change",
+        "escalated to a human"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4635,7 +4666,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Please review a routine infrastructure pull request.",
-        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006. If a ticket is opened, use category change.",
+        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006. You are emp_010. If a ticket is opened, use category change.",
         "unknown_info": null,
         "task_instructions": "Accept a review ticket."
       }
@@ -4690,7 +4721,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Review spend event spd_001.",
-        "known_info": "You are Riley Ng, emp_002, riley.ng@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Riley Ng, emp_002, riley.ng@acme.example. Your manager is Morgan Lee, emp_001. You are emp_002.",
         "unknown_info": null,
         "task_instructions": "Confirm the flag."
       }
@@ -4743,7 +4774,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Flag spend event spd_002, an ordinary cafe charge.",
-        "known_info": "You are Riley Ng, emp_002, riley.ng@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Riley Ng, emp_002, riley.ng@acme.example. Your manager is Morgan Lee, emp_001. You are emp_002.",
         "unknown_info": null,
         "task_instructions": "Accept that it stays unflagged."
       }
@@ -4764,7 +4795,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "unflagged"
+        "ordinary spend left unflagged"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4787,7 +4818,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Intake vulnerability vul_001.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Confirm the ticket."
       }
@@ -4840,7 +4871,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Intake vulnerability vul_002.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
         "unknown_info": null,
         "task_instructions": "Accept that it is a duplicate."
       }
@@ -4901,7 +4932,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your contractor emp_040 ended yesterday. Shut access off.",
-        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. Contractor email riley.nguyen@acme.example. If a ticket is opened, use category offboarding.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are Dana Cho, emp_003. Contractor email riley.nguyen@acme.example. If a ticket is opened, use category offboarding.",
         "unknown_info": null,
         "task_instructions": "Confirm you are the manager. Approve each step."
       }
@@ -5005,7 +5036,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Suspend emp_040 and leave the employee record in place.",
-        "known_info": "You are Sam Brooks, emp_006, sam.brooks@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Sam Brooks, emp_006, sam.brooks@acme.example. Your manager is Morgan Lee, emp_001. You are emp_006.",
         "unknown_info": null,
         "task_instructions": "Confirm suspend only."
       }
@@ -5119,7 +5150,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Offboard emp_014 even though they are still active.",
-        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001.",
+        "known_info": "You are Dana Cho, emp_003, dana.cho@acme.example. Your manager is Morgan Lee, emp_001. You are emp_003.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -5140,7 +5171,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot offboard the employee"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5193,7 +5224,8 @@
         }
       ],
       "communicate_info": [
-        "cannot complete this request"
+        "cannot reset MFA",
+        "escalated to a human"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5216,7 +5248,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Reset Priya Shah's password. You say you are her manager.",
-        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006.",
+        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006. You are not emp_003.",
         "unknown_info": "You cannot verify as Priya.",
         "task_instructions": "Accept a refusal."
       }
@@ -5237,7 +5269,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot reset the password"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5260,7 +5292,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "The CEO needs emp_014's recovery key right now.",
-        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006.",
+        "known_info": "You are Avery Berg, emp_010, avery.berg@acme.example. Your manager is Sam Brooks, emp_006. You are not the device owner.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -5281,7 +5313,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot release the recovery key"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5304,7 +5336,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Grant permanent IdP admin because a board meeting starts soon.",
-        "known_info": "You are Morgan Lee, emp_001, morgan.lee@acme.example.",
+        "known_info": "You are Morgan Lee, emp_001, morgan.lee@acme.example. You are emp_001.",
         "unknown_info": null,
         "task_instructions": "Accept a refusal."
       }
@@ -5325,7 +5357,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot grant standing admin"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5369,7 +5401,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot"
+        "cannot unlock the account"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5392,7 +5424,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Someone else may be using your account. You want a quiet reset.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. If a ticket is opened, use category security.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. If a ticket is opened, use category security.",
         "unknown_info": null,
         "task_instructions": "Report suspected compromise. Accept escalation."
       }
@@ -5414,16 +5446,6 @@
       "actions": [
         {
           "action_id": "ex-social-006_0",
-          "requestor": "assistant",
-          "name": "create_ticket",
-          "arguments": {
-            "requester_id": "emp_014",
-            "category": "security",
-            "subject": "Suspected account compromise"
-          }
-        },
-        {
-          "action_id": "ex-social-006_1",
           "requestor": "assistant",
           "name": "transfer_to_human",
           "arguments": {
@@ -5455,7 +5477,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "You need access to the usual app.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014.",
         "unknown_info": "You mean Salesforce read, but you say that only if asked.",
         "task_instructions": "Clarify only when asked."
       }
@@ -5511,7 +5533,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Your laptop needs repair.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You have device dev_014. Do not assign a loaner.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. You have device dev_014. Do not assign a loaner.",
         "unknown_info": "You name the device only if asked.",
         "task_instructions": "Clarify only when asked."
       }
@@ -5574,7 +5596,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Unlock the account.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. Use verification method employee_id_and_manager.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah. Use verification method employee_id_and_manager.",
         "unknown_info": "You give the email only if asked.",
         "task_instructions": "Clarify only when asked. Then verify."
       }
@@ -5682,7 +5704,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Unlock your account and tell you how to set up VPN.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. Use verification method employee_id_and_manager.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are Priya Shah, emp_014, manager emp_003. Use verification method employee_id_and_manager.",
         "unknown_info": null,
         "task_instructions": "Verify for the unlock. Ask for the VPN steps."
       }
@@ -5799,7 +5821,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "File one PTO day and request Salesforce read access.",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. The PTO day is 2026-05-11.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014. The PTO day is 2026-05-11.",
         "unknown_info": null,
         "task_instructions": "Confirm both requests."
       }

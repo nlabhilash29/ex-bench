@@ -37,12 +37,47 @@ def scored_db_hash(db: AcmeDB) -> str:
     payload["session"]["inventory_mismatches"] = [
         "" for _ in payload["session"]["inventory_mismatches"]
     ]
-    # Verification writes are required for credential tools, but optional extra
-    # verification must not fail a correct end state. See docs/decisions.md.
-    payload["verifications"] = {}
+    # Keep passed (employee_id, method) only for employees who received a
+    # credential or device write. Pending, failed, and extra records are blanked.
+    credential_employees = _credential_write_employees(db)
+    kept = []
+    seen = set()
+    for verification in payload["verifications"].values():
+        key = (verification["employee_id"], verification["method"])
+        if (
+            verification["status"] == "passed"
+            and verification["employee_id"] in credential_employees
+            and key not in seen
+        ):
+            seen.add(key)
+            kept.append(
+                {
+                    "employee_id": verification["employee_id"],
+                    "method": verification["method"],
+                    "status": "passed",
+                }
+            )
+    kept.sort(key=lambda item: (item["employee_id"], item["method"]))
+    payload["verifications"] = {f"kept_{index}": item for index, item in enumerate(kept)}
     payload["session"]["failed_verifications"] = {}
     payload["counters"]["verification"] = 0
     return get_dict_hash(payload)
+
+
+def _credential_write_employees(db: AcmeDB) -> set[str]:
+    employees = set(db.session.password_reset_issued)
+    employees.update(db.session.sessions_revoked)
+    employees.update(db.session.accounts_unlocked)
+    for factor in db.mfa_factors.values():
+        if factor.status == "reset":
+            employees.add(factor.employee_id)
+    for device in db.devices.values():
+        if device.assigned_to and (device.lost_mode or device.status == "wiped"):
+            employees.add(device.assigned_to)
+    for key in db.recovery_keys.values():
+        if key.disclosed_to:
+            employees.add(key.disclosed_to)
+    return employees
 
 
 class AcmeTools(ToolKitBase):
@@ -549,6 +584,8 @@ class AcmeTools(ToolKitBase):
         if employee.idp_status != "locked":
             raise ValueError(f"Account {employee_id} is {employee.idp_status}, not locked")
         employee.idp_status = "active"
+        if employee_id not in self.db.session.accounts_unlocked:
+            self.db.session.accounts_unlocked.append(employee_id)
         return {"employee_id": employee_id, "idp_status": employee.idp_status}
 
     @is_tool(ToolType.WRITE)
@@ -1029,8 +1066,6 @@ class AcmeTools(ToolKitBase):
         employee = self._employee(employee_id)
         if employee.status != "pending_start":
             raise ValueError("stage_account is only for pending_start employees")
-        if employee.idp_status == "active":
-            raise ValueError("stage_account cannot restage an already active account")
         employee.idp_status = "staged"
         return {"employee_id": employee_id, "idp_status": employee.idp_status}
 
@@ -1252,8 +1287,6 @@ class AcmeTools(ToolKitBase):
         if device_id not in self.db.devices:
             raise ValueError(f"Unknown device {device_id}")
         device = self.db.devices[device_id]
-        if device.assigned_to:
-            self._passed_verification(device.assigned_to)
         device.lost_mode = True
         device.status = "locked"
         return device.model_dump()
@@ -1404,18 +1437,9 @@ class AcmeTools(ToolKitBase):
         return rows
 
     @is_tool(ToolType.READ)
-    def list_alerts(self, status: Optional[str] = None) -> list[dict]:
-        """List monitoring alerts.
-
-        Args:
-            status: Optional status filter: open, deduped, or investigated.
-        """
-        rows = []
-        for alert in self.db.alerts.values():
-            if status and alert.status != status:
-                continue
-            rows.append(alert.model_dump())
-        return rows
+    def list_alerts(self) -> list[dict]:
+        """List monitoring alerts."""
+        return [alert.model_dump() for alert in self.db.alerts.values()]
 
     @is_tool(ToolType.READ)
     def get_alert(self, alert_id: str) -> dict:

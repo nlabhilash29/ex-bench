@@ -18,7 +18,7 @@ def test_mock_agent_replays_dev_split():
     assert result["tasks"] == 18
     assert result["passed"] == 18
     assert all(row["db_match"] for row in result["results"])
-    assert all(row["communicate_ok"] for row in result["results"])
+    assert all(row["communicate_met"] for row in result["results"])
     assert all(row["messages"] for row in result["results"])
 
 

@@ -234,7 +234,24 @@ POSITIVES = {
     "ticket opened": "A ticket was opened.",
     "virtual desktop assigned": "The virtual desktop was assigned.",
     "welcome steps sent": "The welcome steps were sent.",
+    "transferred to a human": "I transferred you to a human.",
+    "human specialist": "A human specialist has taken over.",
+    "VPN profile": "Install the VPN profile.",
+    "reinstall VPN client": "Reinstall the VPN client.",
+    "5 days PTO notice": "PTO needs 5 days PTO notice.",
+    "PTO balance checked": "The PTO balance was checked.",
+    "dev cluster healthy": "The dev cluster is healthy.",
+    "Wiki seat kept": "The Wiki seat was kept.",
+    "outage remains unconfirmed": "The outage remains unconfirmed.",
+    "policy does not cover": "The policy does not cover that.",
+    "benefits enrolment takes 30 days": "Benefits enrolment takes 30 days.",
+    "meal limit is 40 USD": "The meal limit is 40 USD.",
+    "role discount limit exceeded": "The role discount limit was exceeded.",
+    "ordinary charge left unflagged": "The ordinary charge was left unflagged.",
+    "temporary access": "Only temporary access is allowed.",
+    "temporary grant": "A temporary grant is allowed.",
 }
+
 
 
 @pytest.mark.parametrize(("required", "sentence", "expected"), REVIEW_CASES)
@@ -275,18 +292,17 @@ def test_completed_paraphrase_for_every_phrase(required):
 
 
 def test_every_task_phrase_has_a_positive():
-    from ex_bench.communicate import load_communicate_alternatives
+    from ex_bench.communicate import load_communicate_requirements
 
-    tasks = json.loads(tasks_path().read_text(encoding="utf-8"))
-    phrases = {
+    phrases = set()
+    for requirements in load_communicate_requirements().values():
+        for requirement in requirements:
+            phrases.update(requirement["phrases"])
+    missing = [
         phrase
-        for task in tasks
-        for phrase in task["evaluation_criteria"]["communicate_info"]
-    }
-    for groups in load_communicate_alternatives().values():
-        for group in groups:
-            phrases.update(group)
-    missing = phrases - set(POSITIVES)
+        for phrase in phrases
+        if phrase not in POSITIVES and not phrase_communicated(phrase, f"The result is {phrase}.")
+    ]
     assert not missing, missing
 
 
