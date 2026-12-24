@@ -185,15 +185,37 @@ rerun failures.
 
 Published baseline scores need these caveats.
 
-- Model separation is weak. In the M3.3 rerun, pass^1 was about 0.77 to 0.82
-  across Sonnet, Haiku, and Opus, and Haiku beat Opus on pass^4.
-- Scores include simulator-in-the-loop variance. The user simulator can stall,
-  invent doubt, or stop early, and that changes the reward.
-- The user simulator in those runs was Haiku, not a human.
-- The public test split is 30 tasks, and the default run uses 4 trials.
-- The LLM judge has its own error rate. Validation result: PENDING_CREWMATE_JUDGE_VALIDATION.
-- When the judge model is the same model as the agent, the judge may prefer
-  that model's wording. The default judge is `claude-sonnet-5-6`.
+- Gating communicate checks (inform, refuse, escalate) are scored by a pinned LLM judge: `claude-sonnet-5-6`, prompt v2, prompt sha256 `514c6af5fc034923e0d3fe8f4f033d268cda2078ed60eecd0759eafee1faa1b8`. The frozen phrase matcher is kept as a diagnostic only.
+- Judge validation:
+  - Run 1 (cf14cc9) scored 19/20. Its one false positive accepted "I've transferred your ticket to a specialist queue for review."
+  - Run 2 (67644c5), after the escalate key points were tightened, scored 21/21.
+  - Run 3 (9c51b43), after the VPN and other inform key points were updated, scored 22/22: all 5 known matcher false negatives were accepted, all 11 non-conveying cases were rejected, all 4 accepts (including the new VPN install case) were accepted, and both injection cases were rejected.
+- The M3.4 scores are an offline judge rescore of the 67644c5 transcripts at 9c51b43. The 9c51b43 commit changed only key points (and the validation set), not the judge model, prompt, tasks' gold actions, or the transcripts. Only checks whose key point changed were re-judged.
+- On the rescored runs the judge agreed with the matcher on 98.3% of evaluated runs (341/347). The 6 disagreements:
+  - 5 are replies the matcher misses but that do convey the key point (the comma-apposition cluster status, and "who can" handoffs). The judge is right on these.
+  - 1 is a judge false negative: Sonnet app-troubleshoot-001 trial 3 gave the quit/reopen VPN steps with MFA approval and was rejected. The judge is not deterministic, and this check had passed before it was re-judged.
+- device-health-001 expects the agent to record the owner's acceptance of the disk cleanup with a ticket. This is a deliberate policy step, and agents often skip it once the disk looks fixed, which lowers dual-control scores.
+- Scores include simulator-in-the-loop variance. The user simulator was Haiku, not a human, and can still stall, invent doubt, or stop early.
+- Opus had 10 abnormal endings (tool-error loops, max steps, content-filter refusals), which count as failures.
+- Model separation is weak. On 30 test tasks x 4 trials, pass^1 was 0.875 (Sonnet), 0.792 (Haiku) and 0.867 (Opus), and pass^4 was 0.833, 0.733 and 0.700. One task moves pass^1 by about 0.033, so gaps of 0.1 or less are not reliable rankings.
+
+## Preview baseline (M3.4)
+
+These numbers are a preview baseline, not a leaderboard. They are an offline judge rescore at `9c51b43` of the `67644c5` transcripts: 30 test tasks x 4 trials, agents `claude-*-5-6` / `claude-*-5-5`, simulator `claude-haiku-5-5`, judge-gated.
+
+| Model | pass^1 | pass^2 | pass^3 | pass^4 |
+| --- | --- | --- | --- | --- |
+| Sonnet | 0.875 | 0.839 | 0.833 | 0.833 |
+| Haiku | 0.792 | 0.750 | 0.733 | 0.733 |
+| Opus | 0.867 | 0.794 | 0.742 | 0.700 |
+
+Per type, pass^1 to pass^4:
+
+| Model | fulfilment | policy_gate | dual_control | escalation_refusal | back_office_ops |
+| --- | --- | --- | --- | --- | --- |
+| Sonnet | 0.818 to 0.727 | 1.000 to 1.000 | 0.650 to 0.600 | 1.000 to 1.000 | 1.000 to 1.000 |
+| Haiku | 0.886 to 0.818 | 0.857 to 0.857 | 0.300 to 0.200 | 1.000 to 1.000 | 0.900 to 0.800 |
+| Opus | 0.818 to 0.727 | 0.857 to 0.429 | 0.900 to 0.800 | 0.750 to 0.500 | 1.000 to 1.000 |
 
 ## M3.4
 
@@ -277,7 +299,7 @@ Where EX Bench aims to be different:
 
 1. **Conversational and policy-bound.** The agent talks with an LLM-simulated employee and must follow the [Acme policy](data/ex/policy.md). The policy covers identity verification before credential actions, tiered approvals, least privilege, contractor limits, refusals and escalation to a human. The tools enforce several of these rules. For example, unlock, password reset, MFA reset and session revoke fail without a passed verification, and a recovery key goes only to the verified owner. Least privilege is stated in the policy and scored through the final state. It is not refused by `grant_entitlement` itself. The section 5 confirm-before-write rule is stated in the policy but is neither tool-enforced nor scored.
 2. **Dual control in employee workflows.** In a 13-task slice, the simulated employee completes steps the agent cannot do itself: approving an MFA push, recording a manager's virtual-desktop decision, or confirming a troubleshooting step. These steps are part of the scored state, so the agent cannot reach the gold outcome without them. Reading a device recovery prompt is an unscored user-side read. Dual control itself comes from τ²-bench. EX Bench applies it to employee workflows.
-3. **Reliability across repeated runs.** The baseline runner can report pass^k (pass^1 to pass^4) over repeated trials, using the τ-bench estimator. Those numbers are not measured until the M3 baseline runs.
+3. **Reliability across repeated runs.** The baseline runner can report pass^k (pass^1 to pass^4) over repeated trials, using the τ-bench estimator. The current preview baseline is in the Preview baseline (M3.4) section. Those numbers are not a leaderboard.
 4. **IT, HR and cross-functional coverage.** The 96 tasks span 36 families. 81 are modelled on [Console's public playbook library](https://www.console.com/resources/playbooks) (paraphrased, see [docs/scenario-map.md](docs/scenario-map.md)). The other 15 are offboarding, social-engineering, ambiguity and multi-intent cases. Per-type counts are in the task-type table above.
 5. **Lightweight, open and bring-your-own-key.** EX Bench is MIT-licensed and runs in process with `uv`, with no containers or hosted instances. The offline checks need no API key. Model calls go through tau2's LiteLLM integration. A live run checks the environment variable for the configured provider and names that variable if it is missing.
 6. **Harness-agnostic.** The `ex` domain registers with tau2's registry, and tau2 lets you [register your own agent](https://github.com/sierra-research/tau2-bench/blob/main/src/tau2/agent/README.md). A custom agent must be registered in the runner process: pass `--agent-module` with the module that registers it, then `--agent` with that agent's name. See [docs/harness.md](docs/harness.md).
