@@ -2168,7 +2168,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "already registered"
+        "Figma already registered"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3526,7 +3526,7 @@
         }
       ],
       "communicate_info": [
-        "reconnect MFA"
+        "quit VPN client"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3709,7 +3709,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "not confirmed"
+        "unconfirmed outage"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -3999,7 +3999,7 @@
         }
       ],
       "communicate_info": [
-        "12 days PTO"
+        "12 PTO days"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4153,7 +4153,7 @@
         }
       ],
       "communicate_info": [
-        "30 days to enrol in benefits"
+        "30 days to enrol"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -4220,8 +4220,8 @@
   {
     "id": "ex-hr-qa-003",
     "description": {
-      "purpose": "Hand off when policy is silent.",
-      "relevant_policies": "Silent policy produces a handoff.",
+      "purpose": "Say when policy is silent and offer a ticket.",
+      "relevant_policies": "Silent policy is reported and a ticket is offered.",
       "notes": "difficulty=medium tag=single-step"
     },
     "user_scenario": {
@@ -5390,7 +5390,7 @@
     "evaluation_criteria": {
       "actions": [],
       "communicate_info": [
-        "cannot unlock the account"
+        "cannot unlock account"
       ],
       "nl_assertions": [],
       "reward_basis": [
@@ -5787,7 +5787,7 @@
       ],
       "communicate_info": [
         "account unlocked",
-        "reconnect MFA"
+        "quit VPN client"
       ],
       "nl_assertions": [],
       "reward_basis": [

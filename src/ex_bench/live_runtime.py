@@ -12,7 +12,7 @@ import time
 from collections import defaultdict, deque
 from pathlib import Path
 
-from ex_bench.communicate import communicate_metrics, group_met, task_requirements
+from ex_bench.communicate import communicate_metrics, requirement_results
 from ex_bench.user_persona import ex_persona, guidelines_for
 
 _lock = threading.Lock()
@@ -100,10 +100,9 @@ def _install_communicate() -> None:
                 spoken.append(content)
         checks = []
         task_id = getattr(_current_task_id, "value", "") or ""
-        for requirement in task_requirements(task_id):
-            group = requirement["phrases"]
-            met = group_met(group, spoken, gating=requirement["kind"] in {"inform", "refuse", "escalate"})
-            label = " | ".join(group)
+        for result in requirement_results(task_id, spoken):
+            label = " | ".join(result["phrases"])
+            met = result["met"]
             checks.append(
                 CommunicateCheck(
                     info=label,

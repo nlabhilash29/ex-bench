@@ -18,7 +18,7 @@ from ex_bench.domain.data_model import (
 )
 
 SECURITY_APPROVER = "emp_007"
-CREDENTIAL_METHODS = {"employee_id_and_manager", "mfa_push", "manager_confirm"}
+CREDENTIAL_METHODS = {"employee_id_and_manager", "mfa_push"}
 
 
 def scored_db_hash(db: AcmeDB) -> str:
@@ -497,7 +497,7 @@ class AcmeTools(ToolKitBase):
 
         Args:
             employee_id: Employee to verify.
-            method: employee_id_and_manager, mfa_push, or manager_confirm.
+            method: employee_id_and_manager or mfa_push.
         """
         self._employee(employee_id)
         self._require_verification_budget(employee_id)
@@ -507,7 +507,7 @@ class AcmeTools(ToolKitBase):
             raise ValueError(
                 "mfa_push is available only when this conversation can complete "
                 "the user tool complete_mfa_push. Use employee_id_and_manager "
-                "or manager_confirm instead."
+                "instead."
             )
         verification_id = self._next_id("verification", "ver")
         verification = Verification(

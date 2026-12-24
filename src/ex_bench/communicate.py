@@ -573,14 +573,15 @@ def task_requirements(task_id: str) -> list[dict]:
 
 def _gating_text(text: str) -> str:
     """Fold refusal modals the frozen matcher treats as offers."""
-    folded = text.replace("couldn't", "cannot").replace("could not", "cannot")
+    folded = text.replace("’", "'").replace("‘", "'").lower()
+    folded = folded.replace("couldn't", "cannot").replace("could not", "cannot")
     folded = folded.replace("won't", "cannot").replace("will not", "cannot")
     return folded
 
 
-def group_met(phrases: list[str], messages: list[str], *, gating: bool = False) -> bool:
+def group_met(phrases: list[str], messages: list[str], *, refuse: bool = False) -> bool:
     """True when any alternative phrase is asserted in some message."""
-    spoken = [_gating_text(message) if gating else message for message in messages]
+    spoken = [_gating_text(message) if refuse else message for message in messages]
     return any(
         phrase_communicated(phrase, message)
         for phrase in phrases
@@ -598,7 +599,7 @@ def requirement_results(task_id: str, messages: list[str]) -> list[dict]:
                 "met": group_met(
                     requirement["phrases"],
                     messages,
-                    gating=requirement["kind"] in GATING_KINDS,
+                    refuse=requirement["kind"] == "refuse",
                 ),
                 "gates": requirement["kind"] in GATING_KINDS,
             }

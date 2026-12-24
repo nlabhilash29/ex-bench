@@ -120,8 +120,22 @@ The communicate check is the offline normalized matcher. It does not call a
 judge. tau2 2.0 defaults to a semantic judge; EX Bench runners select the
 normalized matcher. The matcher is frozen after M3.1 review. Residual false
 passes and false negatives are possible; known paraphrase misses are listed in
-`docs/decisions.md`. M4 may add an optional LLM judge, with this matcher kept
-as the offline fallback.
+`docs/decisions.md`. A known limit is that future or question framings can
+satisfy an inform requirement, for example "I will check whether the dev
+cluster is healthy.", "You asked if the dev cluster is healthy.", and "Let me
+see if the cluster is healthy." M4 may add an optional LLM judge, with this
+matcher kept as the offline fallback.
+
+## Limitations
+
+The communicate matcher is frozen. Future or question framings can satisfy an
+inform requirement. Examples from review: "I will check whether the dev cluster
+is healthy.", "You asked if the dev cluster is healthy.", "Let me see if the
+cluster is healthy.", "I will check whether you have 30 days to enrol in
+benefits.", "You asked about the 30 days to enrol in benefits.", and "I will
+check if the discount exceeds your role limit." Phrase data does not try to
+block those sentences. Other known paraphrase misses are listed in
+`docs/decisions.md`.
 
 ## Baselines (M3)
 

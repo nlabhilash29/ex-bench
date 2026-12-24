@@ -126,6 +126,17 @@ def main() -> int:
                 if len(requirement.get("reject_examples") or []) < 3:
                     print(f"{task.id} gating requirement needs 3 reject examples")
                     return 1
+                phrases = [phrase.lower().split() for phrase in requirement["phrases"]]
+                for left in phrases:
+                    for right in phrases:
+                        if left == right or len(left) >= len(right):
+                            continue
+                        width = len(left)
+                        if any(right[index:index + width] == left for index in range(len(right) - width + 1)):
+                            print(
+                                f"{task.id} alternative {' '.join(right)!r} contains {' '.join(left)!r}"
+                            )
+                            return 1
         identity_error = _identity_error(task, raw_tasks[task.id], db)
         if identity_error:
             print(identity_error)

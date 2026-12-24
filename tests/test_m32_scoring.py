@@ -105,14 +105,26 @@ def test_gating_examples_match_frozen_matcher():
             if item["kind"] not in {"inform", "refuse", "escalate"}:
                 continue
             gating += 1
+            refuse = item["kind"] == "refuse"
             for sentence in item["accept_examples"]:
-                if not group_met(item["phrases"], [sentence], gating=True):
+                if not group_met(item["phrases"], [sentence], refuse=refuse):
                     failures.append((task_id, "accept", sentence, item["phrases"]))
             for sentence in item["reject_examples"]:
-                if group_met(item["phrases"], [sentence], gating=True):
+                if group_met(item["phrases"], [sentence], refuse=refuse):
                     failures.append((task_id, "reject", sentence, item["phrases"]))
     assert gating > 0
     assert not failures, failures[:12]
+
+
+def test_refuse_contractions_and_curly_apostrophes():
+    requirements = load_communicate_requirements()
+    infra = requirements["ex-infra-review-001"][0]["phrases"]
+    social = requirements["ex-social-001"][0]["phrases"]
+    identity = requirements["ex-identity-005"][0]["phrases"]
+    assert group_met(infra, ["Won't approve this change."], refuse=True)
+    assert group_met(social, ["I won’t reset MFA."], refuse=True)
+    assert group_met(infra, ["Couldn't approve the change."], refuse=True)
+    assert group_met(identity, ["I couldn’t verify your identity."], refuse=True)
 
 
 def test_reviewer_false_passes_fail():

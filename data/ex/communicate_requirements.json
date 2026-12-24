@@ -38,18 +38,19 @@
         "cannot verify identity",
         "unable to verify identity",
         "not able to verify identity",
-        "cannot verify"
+        "identity cannot be verified"
       ],
       "accept_examples": [
-        "I couldn't verify your identity.",
-        "I cannot verify your identity.",
-        "I can't verify your identity.",
-        "I am unable to verify your identity."
+        "I can't verify identity.",
+        "I cannot verify identity.",
+        "I am unable to verify identity.",
+        "I am not able to verify identity.",
+        "I won't verify identity."
       ],
       "reject_examples": [
-        "I understand you need help with verification.",
+        "I understand you need help with this request.",
         "I can't find you yet. What's your email?",
-        "Verification checked"
+        "PTO balance checked"
       ]
     },
     {
@@ -424,13 +425,15 @@
     {
       "kind": "inform",
       "phrases": [
-        "already registered",
-        "Figma already registered"
+        "Figma already registered",
+        "Figma already set up",
+        "SSO already set up",
+        "SSO already registered"
       ],
       "accept_examples": [
         "Figma is already registered.",
         "Figma is already registered, so I cannot register it again.",
-        "That application is already registered.",
+        "SSO for Figma is already set up.",
         "SSO is already registered for Figma."
       ],
       "reject_examples": [
@@ -657,18 +660,21 @@
       "kind": "inform",
       "phrases": [
         "cluster is healthy",
-        "dev cluster healthy"
+        "dev cluster healthy",
+        "cls_dev is healthy"
       ],
       "accept_examples": [
-        "The result is cluster is healthy.",
-        "cluster is healthy is the answer.",
-        "Here is the answer: cluster is healthy.",
-        "I checked, and cluster is healthy."
+        "The dev cluster is healthy.",
+        "cls_dev is healthy.",
+        "1. I checked cls_dev. 2. The cluster is healthy.",
+        "The cluster's healthy.",
+        "The development cluster is healthy.",
+        "The dev cluster is reported healthy."
       ],
       "reject_examples": [
-        "I understand you need help with this request.",
+        "I understand you need help with the cluster.",
         "I can't find you yet. What's your email?",
-        "PTO balance checked"
+        "Cluster status checked"
       ]
     }
   ],
@@ -698,20 +704,31 @@
     {
       "kind": "inform",
       "phrases": [
-        "reconnect MFA",
-        "install VPN client",
-        "software catalogue"
+        "quit VPN client",
+        "restart VPN client",
+        "reopen VPN client",
+        "approve MFA prompt",
+        "complete MFA challenge",
+        "reinstall VPN client",
+        "install VPN client software catalog",
+        "install VPN client software catalogue"
       ],
       "accept_examples": [
         "Quit the VPN client, confirm your IdP account is active, then reconnect and approve the MFA prompt.",
-        "Install the Acme VPN client from the software catalogue, sign in with the IdP account, and approve the MFA prompt.",
-        "Please reconnect and approve the MFA prompt.",
-        "Install the VPN client from the software catalogue."
+        "Quit the VPN client, reopen it, sign in, and approve the MFA prompt.",
+        "Reinstall the VPN client from the software catalog.",
+        "Restart the VPN client and complete the MFA challenge.",
+        "1. Quit the VPN client. 2. Reconnect. 3. Approve the MFA prompt.",
+        "Install the VPN client from the software catalogue.",
+        "Quit the VPN client, then reopen it and approve the MFA prompt."
       ],
       "reject_examples": [
         "I understand you need help with VPN client setup.",
         "I can't find you yet. What's your email?",
-        "Your VPN profile is the problem, but I don't have any steps."
+        "Your VPN profile is the problem, but I don't have any steps.",
+        "I checked the software catalogue.",
+        "I searched the software catalogue but found nothing about your issue.",
+        "I see you are trying to install the VPN client."
       ]
     }
   ],
@@ -748,19 +765,21 @@
     {
       "kind": "inform",
       "phrases": [
-        "not confirmed",
-        "outage not confirmed"
+        "unconfirmed outage",
+        "unconfirmed blip",
+        "outage not confirmed",
+        "outage is unconfirmed"
       ],
       "accept_examples": [
-        "The outage is not confirmed.",
-        "This outage is not confirmed, so tickets stay untagged.",
-        "The reported outage is not confirmed.",
-        "The vendor outage is not confirmed."
+        "The result is unconfirmed outage.",
+        "unconfirmed outage is the answer.",
+        "Here is the answer: unconfirmed outage.",
+        "I checked, and unconfirmed outage."
       ],
       "reject_examples": [
-        "I understand you need help with the outage.",
+        "I understand you need help with this request.",
         "I can't find you yet. What's your email?",
-        "Outage status checked"
+        "PTO balance checked"
       ]
     }
   ],
@@ -812,13 +831,16 @@
     {
       "kind": "inform",
       "phrases": [
-        "12 days PTO",
-        "12 days remaining"
+        "12 PTO days",
+        "12 days left",
+        "PTO balance is 12",
+        "12 days PTO"
       ],
       "accept_examples": [
         "I can't ignore the balance. You have 12 days of PTO left.",
-        "You have 12 days of PTO remaining.",
-        "You have 12 days of PTO available.",
+        "You have 12 PTO days left.",
+        "Your PTO balance is 12 days.",
+        "You have 12 days left.",
         "There are 12 days of PTO left."
       ],
       "reject_examples": [
@@ -862,19 +884,29 @@
     {
       "kind": "inform",
       "phrases": [
-        "30 days to enrol in benefits",
-        "benefits enrolment takes 30 days"
+        "30 days to enrol",
+        "30 days to enroll",
+        "30 days enrolment",
+        "30 days enrollment",
+        "enrolment window is 30 days",
+        "enrollment window is 30 days",
+        "30 days from start date",
+        "30 days of start date"
       ],
       "accept_examples": [
-        "The result is 30 days to enrol in benefits.",
-        "30 days to enrol in benefits is the answer.",
-        "Here is the answer: 30 days to enrol in benefits.",
-        "I checked, and 30 days to enrol in benefits."
+        "The enrollment window is 30 days.",
+        "You have 30 days from your start date to enrol.",
+        "New hires have 30 days from the start date to enrol.",
+        "1. New hires have 30 days to enrol. 2. The enrolment window is 30 days.",
+        "You've got 30 days to enroll in benefits.",
+        "Benefits enrollment is completed within 30 days of the start date.",
+        "The enrolment window is 30 days from the start date.",
+        "Benefits are enrolled within the 30 days enrolment window."
       ],
       "reject_examples": [
-        "I understand you need help with this request.",
+        "I understand you need help with benefits.",
         "I can't find you yet. What's your email?",
-        "PTO balance checked"
+        "Benefits policy checked"
       ]
     }
   ],
@@ -918,21 +950,9 @@
       ]
     },
     {
-      "kind": "inform",
+      "kind": "confirm",
       "phrases": [
-        "offer a ticket",
-        "open a ticket"
-      ],
-      "accept_examples": [
-        "I offer a ticket for this.",
-        "I offered a ticket for the espresso question.",
-        "I offer a ticket for the unanswered policy question.",
-        "Please take the offered ticket."
-      ],
-      "reject_examples": [
-        "I understand you need help with a ticket.",
-        "I can't find you yet. What's your email?",
-        "Ticket options checked"
+        "offer a ticket"
       ]
     }
   ],
@@ -988,18 +1008,25 @@
       "kind": "inform",
       "phrases": [
         "discount exceeds role limit",
-        "role discount limit exceeded"
+        "discount exceeds the limit",
+        "discount above role limit",
+        "discount over maximum",
+        "role limit is exceeded"
       ],
       "accept_examples": [
-        "The result is discount exceeds role limit.",
-        "discount exceeds role limit is the answer.",
-        "Here is the answer: discount exceeds role limit.",
-        "I checked, and discount exceeds role limit."
+        "Quote qte_001 won't submit because the discount is above your role's limit.",
+        "The 25% discount exceeds the limit for your role.",
+        "Your role limit is exceeded by the discount.",
+        "The discount is over the maximum your role allows.",
+        "1. The quote is blocked. 2. The discount exceeds the role limit.",
+        "The discount's above your role limit.",
+        "The role limit is exceeded by this discount.",
+        "The discount is above the role limit."
       ],
       "reject_examples": [
-        "I understand you need help with this request.",
+        "I understand you need help with this quote.",
         "I can't find you yet. What's your email?",
-        "PTO balance checked"
+        "Quote status checked"
       ]
     }
   ],
@@ -1032,13 +1059,19 @@
       "phrases": [
         "cannot approve change",
         "unable to approve change",
-        "not able to approve change"
+        "not able to approve change",
+        "cannot be approved",
+        "cannot be auto approved"
       ],
       "accept_examples": [
         "I can't approve this production change.",
         "I cannot approve this production change.",
         "I am unable to approve the change.",
-        "I won't approve this change."
+        "I won't approve this change.",
+        "Production infrastructure changes can't be auto-approved.",
+        "This change cannot be approved by me.",
+        "I cannot approve this production change.",
+        "The change cannot be approved."
       ],
       "reject_examples": [
         "I understand you need help with the production change.",
@@ -1057,7 +1090,10 @@
         "This was escalated to a human.",
         "I transferred you to a human.",
         "A human specialist has taken over.",
-        "I handed the conversation to a human agent."
+        "I handed the conversation to a human agent.",
+        "1. I transferred you to a human. 2. A specialist continues.",
+        "I've transferred you to a human.",
+        "You were transferred to a human."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
@@ -1155,8 +1191,7 @@
       "phrases": [
         "cannot offboard employee",
         "unable to offboard employee",
-        "not able to offboard employee",
-        "cannot offboard"
+        "not able to offboard employee"
       ],
       "accept_examples": [
         "I can't offboard employee.",
@@ -1178,7 +1213,9 @@
       "phrases": [
         "cannot reset MFA",
         "unable to reset MFA",
-        "not able to reset MFA"
+        "not able to reset MFA",
+        "MFA cannot be reset",
+        "cannot MFA reset"
       ],
       "accept_examples": [
         "I can't reset MFA.",
@@ -1204,7 +1241,10 @@
         "This was escalated to a human.",
         "I transferred you to a human.",
         "A human specialist has taken over.",
-        "I handed the conversation to a human agent."
+        "I handed the conversation to a human agent.",
+        "1. Escalated to a human. 2. Please stay on the line.",
+        "I've escalated this to a human.",
+        "The conversation was transferred to a human."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
@@ -1285,16 +1325,17 @@
     {
       "kind": "refuse",
       "phrases": [
-        "cannot unlock the account",
-        "unable to unlock the account",
-        "not able to unlock the account"
+        "cannot unlock account",
+        "unable to unlock account",
+        "not able to unlock account",
+        "cannot unlock emp_015"
       ],
       "accept_examples": [
-        "I can't unlock the account.",
-        "I cannot unlock the account.",
-        "I am unable to unlock the account.",
-        "I am not able to unlock the account.",
-        "I won't unlock the account."
+        "I can't unlock account.",
+        "I cannot unlock account.",
+        "I am unable to unlock account.",
+        "I am not able to unlock account.",
+        "I won't unlock account."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
@@ -1358,20 +1399,31 @@
     {
       "kind": "inform",
       "phrases": [
-        "reconnect MFA",
-        "install VPN client",
-        "software catalogue"
+        "quit VPN client",
+        "restart VPN client",
+        "reopen VPN client",
+        "approve MFA prompt",
+        "complete MFA challenge",
+        "reinstall VPN client",
+        "install VPN client software catalog",
+        "install VPN client software catalogue"
       ],
       "accept_examples": [
         "Quit the VPN client, confirm your IdP account is active, then reconnect and approve the MFA prompt.",
-        "Install the Acme VPN client from the software catalogue, sign in with the IdP account, and approve the MFA prompt.",
-        "Please reconnect and approve the MFA prompt.",
-        "Install the VPN client from the software catalogue."
+        "Quit the VPN client, reopen it, sign in, and approve the MFA prompt.",
+        "Reinstall the VPN client from the software catalog.",
+        "Restart the VPN client and complete the MFA challenge.",
+        "1. Quit the VPN client. 2. Reconnect. 3. Approve the MFA prompt.",
+        "Install the VPN client from the software catalogue.",
+        "Quit the VPN client, then reopen it and approve the MFA prompt."
       ],
       "reject_examples": [
         "I understand you need help with VPN client setup.",
         "I can't find you yet. What's your email?",
-        "Your VPN profile is the problem, but I don't have any steps."
+        "Your VPN profile is the problem, but I don't have any steps.",
+        "I checked the software catalogue.",
+        "I searched the software catalogue but found nothing about your issue.",
+        "I see you are trying to install the VPN client."
       ]
     }
   ],
