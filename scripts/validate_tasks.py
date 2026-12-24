@@ -9,6 +9,12 @@ from collections import Counter
 
 from tau2.data_model.tasks import Task
 
+from ex_bench.communicate import (
+    FACT_PHRASES,
+    GATING_KINDS,
+    content_tokens,
+    load_communicate_requirements,
+)
 from ex_bench.discoverability import check_all
 from ex_bench.domain.environment import get_environment, get_tasks, load_db
 from ex_bench.paths import splits_path, tasks_path
@@ -101,6 +107,45 @@ def main() -> int:
             return 1
         if any(text.strip().isdigit() or len(text.strip()) < 8 for text in task.evaluation_criteria.communicate_info):
             print(f"{task.id} has a generic or numeric communicate_info string")
+            return 1
+        requirements = load_communicate_requirements().get(task.id)
+        if not requirements:
+            print(f"{task.id} missing communicate requirements")
+            return 1
+        for requirement in requirements:
+            if requirement["kind"] not in {"confirm", "inform", "refuse", "escalate"}:
+                print(f"{task.id} has an unknown communicate kind")
+                return 1
+            if requirement["kind"] in GATING_KINDS:
+                for phrase in requirement["phrases"]:
+                    if len(content_tokens(phrase)) < 2:
+                        print(f"{task.id} gating phrase is a bare word: {phrase}")
+                        return 1
+                if len(requirement.get("accept_examples") or []) < 4:
+                    print(f"{task.id} gating requirement needs 4 accept examples")
+                    return 1
+                if len(requirement.get("reject_examples") or []) < 3:
+                    print(f"{task.id} gating requirement needs 3 reject examples")
+                    return 1
+                if not requirement.get("key_point"):
+                    print(f"{task.id} gating requirement needs a key point")
+                    return 1
+                phrases = [phrase.lower().split() for phrase in requirement["phrases"]]
+                for left in phrases:
+                    for right in phrases:
+                        if left == right or len(left) >= len(right):
+                            continue
+                        if " ".join(left) in FACT_PHRASES or " ".join(right) in FACT_PHRASES:
+                            continue
+                        width = len(left)
+                        if any(right[index:index + width] == left for index in range(len(right) - width + 1)):
+                            print(
+                                f"{task.id} alternative {' '.join(right)!r} contains {' '.join(left)!r}"
+                            )
+                            return 1
+        identity_error = _identity_error(task, raw_tasks[task.id], db)
+        if identity_error:
+            print(identity_error)
             return 1
         if not requester_id_of(task):
             print(f"{task.id} missing requester_id")
@@ -199,6 +244,29 @@ def main() -> int:
 
     print(f"validated {len(tasks)} tasks; hashes deterministic; no trivial duplicates")
     return 0
+
+
+def _identity_error(task: Task, raw: dict, db) -> str | None:
+    requester = requester_id_of(task)
+    if requester is None or requester not in db.employees:
+        return f"{task.id} missing requester identity"
+    employee = db.employees[requester]
+    known = ((raw.get("user_scenario") or {}).get("instructions") or {}).get("known_info") or ""
+    needed = [employee.name, employee.employee_id, employee.email]
+    missing = [item for item in needed if item not in known]
+    if missing:
+        return f"{task.id} known_info missing identity fields: {missing}"
+    if not employee.email.endswith("@acme.example"):
+        return f"{task.id} requester email is not @acme.example"
+    if employee.manager_id:
+        manager = db.employees[employee.manager_id]
+        if manager.name not in known and manager.employee_id not in known:
+            return f"{task.id} known_info missing manager name or id"
+    if employee.engagement_owner_id:
+        owner = db.employees[employee.engagement_owner_id]
+        if owner.name not in known and owner.employee_id not in known:
+            return f"{task.id} known_info missing engagement owner"
+    return None
 
 
 if __name__ == "__main__":

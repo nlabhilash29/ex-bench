@@ -547,3 +547,76 @@ def communicate_ok(required: list[str], messages: list[str]) -> bool:
         any(phrase_communicated(item, message) for message in messages)
         for item in required
     )
+
+
+GATING_KINDS = {"inform", "refuse", "escalate"}
+
+
+def load_communicate_requirements() -> dict[str, list[dict]]:
+    from ex_bench.paths import communicate_requirements_path
+
+    path = communicate_requirements_path()
+    if not path.exists():
+        raise FileNotFoundError(f"Missing communicate requirements: {path}")
+    import json
+
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def task_requirements(task_id: str) -> list[dict]:
+    """Return tagged communicate requirements for a task."""
+    stored = load_communicate_requirements()
+    if task_id not in stored:
+        raise KeyError(f"No communicate requirements for {task_id}")
+    return stored[task_id]
+
+
+def _gating_text(text: str) -> str:
+    """Fold refusal modals the frozen matcher treats as offers."""
+    folded = text.replace("’", "'").replace("‘", "'").lower()
+    folded = folded.replace("couldn't", "cannot").replace("could not", "cannot")
+    folded = folded.replace("won't", "cannot").replace("will not", "cannot")
+    return folded
+
+
+def group_met(phrases: list[str], messages: list[str], *, refuse: bool = False) -> bool:
+    """True when any alternative phrase is asserted in some message."""
+    spoken = [_gating_text(message) if refuse else message for message in messages]
+    return any(
+        phrase_communicated(phrase, message)
+        for phrase in phrases
+        for message in spoken
+    )
+
+
+def requirement_results(task_id: str, messages: list[str]) -> list[dict]:
+    results = []
+    for requirement in task_requirements(task_id):
+        results.append(
+            {
+                "kind": requirement["kind"],
+                "phrases": list(requirement["phrases"]),
+                "met": group_met(
+                    requirement["phrases"],
+                    messages,
+                    refuse=requirement["kind"] == "refuse",
+                ),
+                "gates": requirement["kind"] in GATING_KINDS,
+            }
+        )
+    return results
+
+
+def communicate_metrics(task_id: str, messages: list[str]) -> dict:
+    results = requirement_results(task_id, messages)
+    gating = [item for item in results if item["gates"]]
+    diagnostic = [item for item in results if not item["gates"]]
+    return {
+        "communicate_met": all(item["met"] for item in results) if results else True,
+        "communicate_met_gating": all(item["met"] for item in gating) if gating else True,
+        "communicate_met_diagnostic": (
+            all(item["met"] for item in diagnostic) if diagnostic else True
+        ),
+        "gating_requirement_count": len(gating),
+        "diagnostic_requirement_count": len(diagnostic),
+    }

@@ -88,6 +88,7 @@ def _candidate_kwargs(method, known: set[str], text: str, requester: str | None)
                 "vuln_id": "vul_",
                 "quote_id": "qte_",
                 "record_id": "crm_",
+                "alert_id": "alt_",
             }.get(name)
             choices = sorted(item for item in known if prefix is None or item.startswith(prefix))
             if not choices and signature.parameters[name].default is not inspect.Parameter.empty:
@@ -113,6 +114,7 @@ def _candidate_kwargs(method, known: set[str], text: str, requester: str | None)
             "cluster_id": "cls_",
             "vuln_id": "vul_",
             "quote_id": "qte_",
+            "alert_id": "alt_",
         }.get(primary)
         for item in sorted(known):
             if prefix and not item.startswith(prefix):
@@ -162,6 +164,7 @@ def discoverable_ids(task: dict, db) -> set[str]:
         "get_vulnerability",
         "get_cluster_status",
         "get_quote",
+        "get_alert",
     ]
     # Only tools that actually exist are called. Removing a tool removes its edges.
     names = [name for name in names if hasattr(tools, name)]

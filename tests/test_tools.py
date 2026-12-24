@@ -56,10 +56,11 @@ def test_search_policy_and_tickets(tools):
     assert tools.search_policy("expenses")
     benefits = tools.search_policy("benefits enrollment deadline")
     assert any(row["policy_id"] == "pol_benefits" for row in benefits)
-    tickets = tools.find_tickets("emp_014", status="open")
+    tickets = tools.find_tickets("emp_014")
     assert any(row["ticket_id"] == "tkt_1001" for row in tickets)
     ticket = tools.get_ticket("tkt_1001")
     assert ticket["requester_id"] == "emp_014"
+    assert ticket["status"] == "resolved"
     pending = tools.list_pending_approvals("emp_003")
     assert any(row["approval_id"] == "apr_2001" for row in pending)
     with pytest.raises(ValueError):
@@ -67,6 +68,7 @@ def test_search_policy_and_tickets(tools):
 
 
 def test_verification_unlock_and_failures(tools):
+    tools.db.employees["emp_014"].idp_status = "locked"
     with pytest.raises(ValueError):
         tools.unlock_account("emp_014")
     started = tools.start_verification("emp_014", "employee_id_and_manager")
@@ -324,8 +326,10 @@ def test_sso_vdi_spend_alert_vuln_outage_vip(tools):
     assert assigned["status"] == "assigned"
     duplicate = tools.upsert_vulnerability("vul_002")
     assert duplicate["status"] == "duplicate"
+    created = tools.create_ticket("emp_015", "access", "Cannot reach IdP during vendor incident")
     tagged = tools.tag_outage_tickets("outage-idp", "access")
-    assert "tkt_1001" in tagged["ticket_ids"]
+    assert created["ticket_id"] in tagged["ticket_ids"]
+    assert "tkt_1001" not in tagged["ticket_ids"]
     vip = tools.set_ticket_priority("tkt_1001", "urgent", "oncall")
     assert vip["priority"] == "urgent"
 

@@ -24,7 +24,7 @@ from ex_bench.tau2_setup import ensure_tau2_data_dir  # noqa: E402
 
 ensure_tau2_data_dir()
 
-from ex_bench.communicate import communicate_ok  # noqa: E402
+from ex_bench.communicate import communicate_metrics  # noqa: E402
 from ex_bench.domain.environment import get_environment, get_tasks  # noqa: E402
 from ex_bench.example_agent import register_example_agent  # noqa: E402
 from ex_bench.live_runtime import install_live_runtime, usage_totals  # noqa: E402
@@ -80,16 +80,15 @@ def mock_agent_run(split: str, task_ids: list[str] | None = None) -> dict:
             messages.append(f"The result is {item}.")
         agent_hash = f"{env.get_db_hash()}:{env.get_user_db_hash()}"
         db_match = agent_hash == gold_hash
-        communicate_ok_flag = communicate_ok(
-            list(task.evaluation_criteria.communicate_info or []),
-            messages,
-        )
-        reward = 1.0 if db_match and communicate_ok_flag else 0.0
+        metrics = communicate_metrics(task.id, messages)
+        reward = 1.0 if db_match and metrics["communicate_met_gating"] else 0.0
         results.append(
             {
                 "task_id": task.id,
                 "db_match": db_match,
-                "communicate_ok": communicate_ok_flag,
+                "communicate_met": metrics["communicate_met"],
+                "communicate_met_gating": metrics["communicate_met_gating"],
+                "communicate_met_diagnostic": metrics["communicate_met_diagnostic"],
                 "messages": messages,
                 "reward": reward,
             }
@@ -159,7 +158,7 @@ def dry_run(
         "agent": agent,
         "agent_model": config["agent"]["model"],
         "user_model": config["user"]["model"],
-        "communicate_scorer": config.get("communicate_scorer"),
+        "communicate_scorer": os.getenv("EX_COMMUNICATE_SCORER", "judge"),
         "api_key_env": key_env,
         "api_key_present": bool(os.getenv(key_env)),
         "network_calls": 0,
@@ -170,6 +169,15 @@ def reset_usage_log(path: Path) -> None:
     """Start a live run with an empty usage log so reruns do not add old costs."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("", encoding="utf-8")
+
+
+def count_model_refusals(simulations) -> int:
+    count = 0
+    for sim in simulations:
+        info = getattr(sim, "info", None) or {}
+        if info.get("model_refusal"):
+            count += 1
+    return count
 
 
 def count_infra_errors(simulations) -> int:
@@ -194,6 +202,8 @@ def live_run(
 ) -> dict:
     agent = resolve_agent(config, agent_name)
     require_keys(config)
+    if os.getenv("EX_COMMUNICATE_SCORER", "judge") == "judge" and not os.getenv("ANTHROPIC_API_KEY"):
+        raise SystemExit("ANTHROPIC_API_KEY is required for judge scoring")
     from tau2.data_model.semantic_communication import (
         CommunicateScorer,
         CommunicateScoring,
@@ -233,11 +243,54 @@ def live_run(
     totals = usage_totals(usage_log)
     simulations = list(getattr(results, "simulations", []) or [])
     infra_error_count = count_infra_errors(simulations)
+    model_refusal_count = count_model_refusals(simulations)
+    communicate_met_gating = 0
+    communicate_met_diagnostic = 0
+    communicate_gating_checked = 0
+    communicate_diagnostic_checked = 0
+    matcher_gating_met = 0
+    judge_gating_met = 0
+    agreement_count = 0
+    agreement_checked = 0
+    for sim in simulations:
+        reward_info = getattr(sim, "reward_info", None)
+        info = getattr(reward_info, "info", None) or {}
+        if info.get("gating_requirement_count"):
+            communicate_gating_checked += 1
+            if info.get("matcher_pass", info.get("communicate_met_gating")):
+                matcher_gating_met += 1
+            if info.get("judge_pass"):
+                judge_gating_met += 1
+            if info.get("communicate_met_gating"):
+                communicate_met_gating += 1
+            if info.get("agreement") is not None:
+                agreement_checked += 1
+                if info.get("agreement"):
+                    agreement_count += 1
+        if info.get("diagnostic_requirement_count"):
+            communicate_diagnostic_checked += 1
+            if info.get("communicate_met_diagnostic"):
+                communicate_met_diagnostic += 1
     return {
         "mode": "live",
         "avg_reward": metrics.avg_reward,
         "infra_error_count": infra_error_count,
+        "model_refusal_count": model_refusal_count,
         "evaluated_count": len(simulations) - infra_error_count,
+        "communicate_met_gating": (
+            judge_gating_met
+            if os.getenv("EX_COMMUNICATE_SCORER", "judge") == "judge"
+            else matcher_gating_met
+        ),
+        "communicate_gating_checked": communicate_gating_checked,
+        "matcher_gating_met_diagnostic": matcher_gating_met,
+        "judge_gating_met": judge_gating_met,
+        "matcher_judge_agreement": (
+            agreement_count / agreement_checked if agreement_checked else None
+        ),
+        "matcher_judge_agreement_checked": agreement_checked,
+        "communicate_met_diagnostic": communicate_met_diagnostic,
+        "communicate_diagnostic_checked": communicate_diagnostic_checked,
         "pass_hat_1": metrics.pass_hat_ks.get(1),
         "pass_hat_2": metrics.pass_hat_ks.get(2),
         "pass_hat_3": metrics.pass_hat_ks.get(3),
@@ -247,7 +300,7 @@ def live_run(
         "prompt_tokens": totals["prompt_tokens"],
         "completion_tokens": totals["completion_tokens"],
         "cost_usd": totals["cost_usd"],
-        "communicate_scorer": "normalized",
+        "communicate_scorer": os.getenv("EX_COMMUNICATE_SCORER", "judge"),
     }
 
 
@@ -262,8 +315,18 @@ def main() -> None:
     parser.add_argument("--max-concurrency", type=int, default=None)
     parser.add_argument("--save-to", default=None)
     parser.add_argument("--user-model", default=None)
+    parser.add_argument(
+        "--communicate-scorer",
+        choices=("judge", "matcher"),
+        default=None,
+        help="Gating scorer. Default is judge. Use matcher for offline replay.",
+    )
     args = parser.parse_args()
     config = load_config(args.config)
+    if args.communicate_scorer:
+        os.environ["EX_COMMUNICATE_SCORER"] = args.communicate_scorer
+    elif "EX_COMMUNICATE_SCORER" not in os.environ:
+        os.environ["EX_COMMUNICATE_SCORER"] = "judge"
     if args.user_model:
         config.setdefault("user", {})["model"] = args.user_model
     load_agent_module(args.agent_module)
@@ -273,7 +336,6 @@ def main() -> None:
         return
     if args.dry_run:
         plan = dry_run(config, args.agent, task_ids)
-        plan["communicate_scorer"] = "normalized"
         print(json.dumps(plan, indent=2))
         return
     print(

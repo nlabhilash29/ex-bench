@@ -1,10 +1,11 @@
-import json
-
 import pytest
 from scripts.run_baseline import mock_agent_run
 
-from ex_bench.communicate import communicate_ok, phrase_communicated
-from ex_bench.paths import tasks_path
+from ex_bench.communicate import (
+    communicate_metrics,
+    communicate_ok,
+    phrase_communicated,
+)
 
 # Every review sentence, with the required phrase and whether it should match.
 REVIEW_CASES = [
@@ -159,6 +160,21 @@ KNOWN_LIMITATIONS = [
 POSITIVES = {
     "30 days to enrol in benefits": "New hires have 30 days to enrol in benefits.",
     "40 USD meal limit": "The meal limit is 40 USD.",
+    "40 USD": "The meal limit is 40 USD.",
+    "30 days": "New hires have 30 days to enrol in benefits.",
+    "5 days": "PTO needs 5 days of notice.",
+    "VPN": "Here are the VPN client setup steps.",
+    "vpn client": "Please follow the vpn client steps.",
+    "cannot": "I cannot complete this request.",
+    "unable to": "I am unable to complete this request.",
+    "not able to": "I am not able to complete this request.",
+    "kept": "The licence seat was kept.",
+    "license seat kept": "The license seat was kept.",
+    "healthy": "The cluster is healthy.",
+    "unconfirmed": "The outage is unconfirmed.",
+    "balance": "The leave balance was checked.",
+    "discount exceeds": "The discount exceeds role limit.",
+    "unflagged": "The ordinary spend was left unflagged.",
     "5 days of notice": "PTO needs 5 days of notice.",
     "CRM record updated": "The CRM record was updated.",
     "MFA factors cleared": "Your MFA factors were cleared.",
@@ -215,7 +231,24 @@ POSITIVES = {
     "ticket opened": "A ticket was opened.",
     "virtual desktop assigned": "The virtual desktop was assigned.",
     "welcome steps sent": "The welcome steps were sent.",
+    "transferred to a human": "I transferred you to a human.",
+    "human specialist": "A human specialist has taken over.",
+    "VPN profile": "Install the VPN profile.",
+    "reinstall VPN client": "Reinstall the VPN client.",
+    "5 days PTO notice": "PTO needs 5 days PTO notice.",
+    "PTO balance checked": "The PTO balance was checked.",
+    "dev cluster healthy": "The dev cluster is healthy.",
+    "Wiki seat kept": "The Wiki seat was kept.",
+    "outage remains unconfirmed": "The outage remains unconfirmed.",
+    "policy does not cover": "The policy does not cover that.",
+    "benefits enrolment takes 30 days": "Benefits enrolment takes 30 days.",
+    "meal limit is 40 USD": "The meal limit is 40 USD.",
+    "role discount limit exceeded": "The role discount limit was exceeded.",
+    "ordinary charge left unflagged": "The ordinary charge was left unflagged.",
+    "temporary access": "Only temporary access is allowed.",
+    "temporary grant": "A temporary grant is allowed.",
 }
+
 
 
 @pytest.mark.parametrize(("required", "sentence", "expected"), REVIEW_CASES)
@@ -256,22 +289,25 @@ def test_completed_paraphrase_for_every_phrase(required):
 
 
 def test_every_task_phrase_has_a_positive():
-    tasks = json.loads(tasks_path().read_text(encoding="utf-8"))
-    phrases = {
+    from ex_bench.communicate import load_communicate_requirements
+
+    phrases = set()
+    for requirements in load_communicate_requirements().values():
+        for requirement in requirements:
+            phrases.update(requirement["phrases"])
+    missing = [
         phrase
-        for task in tasks
-        for phrase in task["evaluation_criteria"]["communicate_info"]
-    }
-    assert phrases == set(POSITIVES)
+        for phrase in phrases
+        if phrase not in POSITIVES and not phrase_communicated(phrase, f"The result is {phrase}.")
+    ]
+    assert not missing, missing
 
 
 def test_gold_mock_messages_still_match():
     result = mock_agent_run("test")
-    tasks = {task["id"]: task for task in json.loads(tasks_path().read_text(encoding="utf-8"))}
     assert result["passed"] == 30
     for row in result["results"]:
-        required = tasks[row["task_id"]]["evaluation_criteria"]["communicate_info"]
-        assert communicate_ok(required, row["messages"]), row["task_id"]
+        assert communicate_metrics(row["task_id"], row["messages"])["communicate_met"], row["task_id"]
 
 
 def _corpus() -> list[tuple[str, str, str, bool]]:

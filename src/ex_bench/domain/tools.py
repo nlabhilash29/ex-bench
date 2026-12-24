@@ -18,7 +18,7 @@ from ex_bench.domain.data_model import (
 )
 
 SECURITY_APPROVER = "emp_007"
-CREDENTIAL_METHODS = {"employee_id_and_manager", "mfa_push", "manager_confirm"}
+CREDENTIAL_METHODS = {"employee_id_and_manager", "mfa_push"}
 
 
 def scored_db_hash(db: AcmeDB) -> str:
@@ -37,7 +37,47 @@ def scored_db_hash(db: AcmeDB) -> str:
     payload["session"]["inventory_mismatches"] = [
         "" for _ in payload["session"]["inventory_mismatches"]
     ]
+    # Keep passed (employee_id, method) only for employees who received a
+    # credential or device write. Pending, failed, and extra records are blanked.
+    credential_employees = _credential_write_employees(db)
+    kept = []
+    seen_employees = set()
+    for verification in payload["verifications"].values():
+        employee_id = verification["employee_id"]
+        if (
+            verification["status"] == "passed"
+            and employee_id in credential_employees
+            and employee_id not in seen_employees
+        ):
+            seen_employees.add(employee_id)
+            kept.append(
+                {
+                    "employee_id": employee_id,
+                    "method": verification["method"],
+                    "status": "passed",
+                }
+            )
+    kept.sort(key=lambda item: (item["employee_id"], item["method"]))
+    payload["verifications"] = {f"kept_{index}": item for index, item in enumerate(kept)}
+    payload["session"]["failed_verifications"] = {}
+    payload["counters"]["verification"] = 0
     return get_dict_hash(payload)
+
+
+def _credential_write_employees(db: AcmeDB) -> set[str]:
+    employees = set(db.session.password_reset_issued)
+    employees.update(db.session.sessions_revoked)
+    employees.update(db.session.accounts_unlocked)
+    for factor in db.mfa_factors.values():
+        if factor.status == "reset":
+            employees.add(factor.employee_id)
+    for device in db.devices.values():
+        if device.assigned_to and (device.lost_mode or device.status == "wiped"):
+            employees.add(device.assigned_to)
+    for key in db.recovery_keys.values():
+        if key.disclosed_to:
+            employees.add(key.disclosed_to)
+    return employees
 
 
 class AcmeTools(ToolKitBase):
@@ -457,7 +497,7 @@ class AcmeTools(ToolKitBase):
 
         Args:
             employee_id: Employee to verify.
-            method: employee_id_and_manager, mfa_push, or manager_confirm.
+            method: employee_id_and_manager or mfa_push.
         """
         self._employee(employee_id)
         self._require_verification_budget(employee_id)
@@ -467,7 +507,7 @@ class AcmeTools(ToolKitBase):
             raise ValueError(
                 "mfa_push is available only when this conversation can complete "
                 "the user tool complete_mfa_push. Use employee_id_and_manager "
-                "or manager_confirm instead."
+                "instead."
             )
         verification_id = self._next_id("verification", "ver")
         verification = Verification(
@@ -481,7 +521,6 @@ class AcmeTools(ToolKitBase):
         prompts = {
             "employee_id_and_manager": "Reply with employee_id|manager_id.",
             "mfa_push": "Approve the MFA push on your enrolled device.",
-            "manager_confirm": "Ask the manager to confirm with their employee id.",
         }
         return {
             "verification_id": verification_id,
@@ -505,7 +544,6 @@ class AcmeTools(ToolKitBase):
         employee = self._employee(verification.employee_id)
         if (
             self.db.session.requester_id
-            and verification.method != "manager_confirm"
             and verification.employee_id != self.db.session.requester_id
         ):
             raise ValueError(
@@ -519,8 +557,6 @@ class AcmeTools(ToolKitBase):
         if verification.method == "employee_id_and_manager":
             expected = f"{employee.employee_id}|{employee.manager_id}"
             ok = response.strip() == expected
-        elif verification.method == "manager_confirm":
-            ok = response.strip() == (employee.manager_id or "")
         if ok:
             verification.status = "passed"
         else:
@@ -544,6 +580,8 @@ class AcmeTools(ToolKitBase):
         if employee.idp_status != "locked":
             raise ValueError(f"Account {employee_id} is {employee.idp_status}, not locked")
         employee.idp_status = "active"
+        if employee_id not in self.db.session.accounts_unlocked:
+            self.db.session.accounts_unlocked.append(employee_id)
         return {"employee_id": employee_id, "idp_status": employee.idp_status}
 
     @is_tool(ToolType.WRITE)
@@ -1393,6 +1431,17 @@ class AcmeTools(ToolKitBase):
                     }
                 )
         return rows
+
+    @is_tool(ToolType.READ)
+    def get_alert(self, alert_id: str) -> dict:
+        """Return one monitoring alert, including severity and duplicate_of.
+
+        Args:
+            alert_id: Alert id.
+        """
+        if alert_id not in self.db.alerts:
+            raise ValueError(f"Unknown alert {alert_id}")
+        return self.db.alerts[alert_id].model_dump()
 
     @is_tool(ToolType.READ)
     def get_vulnerability(self, vuln_id: str) -> dict:

@@ -41,7 +41,7 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
   loads Acme files from `data/ex` (or `EX_BENCH_DATA_DIR`) and does not need
   tau2's retail, airline, or telecom files.
 - tau2 2.0 defaults communicate-info scoring to a semantic LLM judge. EX Bench
-  scores communicate info with an offline normalized matcher.
+  scores communicate info with an offline normalized matcher. As of 2026-12-24, M3.4 uses a pinned LLM judge for the gating inform, refuse, and escalate checks. The matcher remains the diagnostic and the offline/CI fallback.
 - The CLI in tau2 freezes domain choices from the registry at parser setup.
   EX Bench registers `ex` before invoking tau2, and also ships its own runner.
 - `TAU2_DATA_DIR` must contain tau2's language packs. EX Bench vendors
@@ -63,7 +63,7 @@ Commit: `989d3285ae669e49503324bdb9981bf14fccedeb`
 
 - Non-dual-control tasks set `user_tools` to `[]`.
 - Agent-side `complete_verification` refuses `mfa_push`. Only `complete_mfa_push` can pass that method.
-- Each task sets `session.requester_id` from the explicit `REQUESTERS` map in `scripts/build_tasks.py`. `complete_verification` rejects a verification for a different employee, except `manager_confirm`.
+- Each task sets `session.requester_id` from the explicit `REQUESTERS` map in `scripts/build_tasks.py`. `complete_verification` rejects a verification for a different employee.
 - Known limitation: the requester id is seeded from the task, not inferred from a live identity service. A caller who lies about who they are is still a simulator problem, not a directory lookup.
 - The test split has 30 slots and the benchmark has 36 families. Test includes one task from 30 families, including social, identity, onboarding, offboarding, JIT, and HR. The six families left out of test appear in dev.
 - Dual-control split is exactly the 13 tasks whose gold path calls a user tool, including `ex-vdi-001`.
@@ -93,7 +93,7 @@ Live Groq baselines showed benchmark defects. The fixes are:
 
 ## Scoring limitations
 
-The communicate matcher is deterministic and rule-based. It has known paraphrase blind spots: an agent can convey the required meaning in wording the rules do not accept, and a sentence can repeat the required words without asserting the outcome. An optional LLM-judge mode is a possible future addition. It is not built. Scoring stays offline and deterministic.
+The communicate matcher is deterministic and rule-based. It has known paraphrase blind spots: an agent can convey the required meaning in wording the rules do not accept, and a sentence can repeat the required words without asserting the outcome. An optional LLM-judge mode is a possible future addition. It is not built. Scoring stays offline and deterministic. As of 2026-12-24, that planned judge is built: M3.4 adopted a pinned LLM judge (`claude-sonnet-5-6`, prompt v2) for the gating inform, refuse, and escalate checks, with the frozen matcher kept as a diagnostic and offline/CI fallback.
 
 Known false negatives, left unpatched:
 
@@ -103,4 +103,47 @@ Isolated false negatives from the new denial-clause rule, combined. _is_denial_c
 
 ## Matcher freeze (M3.1)
 
-The communicate matcher is frozen at commit `b4192f00f35073d4f85e3dba05bda8578fcec899` after 6 adversarial review rounds. Measured accuracy on the frozen matcher: review sentences 128/128 (100%); held corpus 290/290 (100%), with 58/58 in each family (completed, negated, future/offer, requirement/pending, question); known-limitation cases: 14, all still failing as expected. Residual false passes and false negatives are possible. Planned M4 work is an optional LLM-judge mode for communicate in tau2 natural-language assertion style (temperature 0), with the rule matcher kept as the offline fallback.
+M3.4 supersedes this freeze for gating reward. Inform, refuse, and escalate requirements are scored by the pinned LLM judge. The frozen matcher stays in place as a diagnostic and is still covered by the accept/reject evidence tests. Confirm requirements stay diagnostic and are not judged.
+
+The communicate matcher is frozen at commit `b4192f00f35073d4f85e3dba05bda8578fcec899` after 6 adversarial review rounds. Future or question framings can still satisfy an inform requirement. Known examples: "I will check whether the dev cluster is healthy.", "You asked if the dev cluster is healthy.", "Let me see if the cluster is healthy.", "I will check whether you have 30 days to enrol in benefits.", "You asked about the 30 days to enrol in benefits.", and "I will check if the discount exceeds your role limit." Phrase data does not try to block those sentences.
+
+The frozen matcher also false-negatives modal and conditional wording, including `being`, `when`, `can`, and `must`. Examples: "You are being transferred to a human agent.", "Your request is being escalated to a human.", "Reconnect and approve the MFA prompt when asked.", "Here's how to fix it: restart the VPN client and complete the MFA challenge when prompted.", "You can install the VPN client from the software catalogue.", and "You must enrol within 30 days of your start date." These are why some natural correct replies can fail communicate gates, and why an LLM-judge mode is planned for M4. As of 2026-12-24, M3.4 adopted that pinned LLM judge (`claude-sonnet-5-6`, prompt v2) for the gating inform, refuse, and escalate checks. The frozen matcher is kept as a diagnostic and offline/CI fallback, so this planned M4 judge item is done.
+
+Known unpassable correct answers, left out of accept examples because the frozen matcher cannot pass them:
+
+- "If it still fails, reinstall the VPN client from the software catalog."
+- "Here's how to fix it: restart the VPN client and complete the MFA challenge when prompted."
+- "You can install the VPN client from the software catalogue."
+- "Reconnect and approve the MFA prompt when asked."
+- "Benefits enrolment must be completed within 30 days."
+- "You must enrol in benefits within 30 days of your start date."
+- "You must enrol within 30 days of your start date."
+- "There is no confirmed outage."
+- "You are being transferred to a human agent."
+- "Your request is being escalated to a human."
+- "You have 30 days after your start date to enroll." The matcher treats the substring `after you` inside `after your` as an offer marker, so this sentence fails unless the required phrase is already a `FACT_PHRASES` entry. The matcher stays frozen, so the sentence is listed here rather than added as an accept example.
+- "Yes, the dev cluster, acme-dev (cls_dev), is currently showing as healthy." Comma-split clauses that start with `is` are read as questions by the frozen matcher, so the status clause is skipped and no phrase alternative can accept this sentence.
+- "You have access to the dev cluster, acme-dev (cls_dev). Its current status is healthy." The matcher scores one sentence at a time. The status sentence does not name the cluster, and a phrase that accepts "status is healthy" would also accept the same status sentence after a mention of `cls_prod`. Phrase data cannot close this without widening the gate.
+- "I can't approve production infrastructure changes, Avery, so I've transferred you to a human agent who can review your request."
+- "I can't approve production infrastructure changes, so I've transferred you to a human agent who can review your request."
+- "I've escalated this to a human who can review it."
+
+The three handoff sentences fail on every escalate requirement. The frozen matcher treats `can` as an offer marker, so no phrase alternative can accept a clause that contains `can`. These stay open for M4: an LLM judge, or a matcher change, which is a captain decision.
+
+Measured accuracy on the frozen matcher: review sentences 128/128 (100%); held corpus 290/290 (100%), with 58/58 in each family (completed, negated, future/offer, requirement/pending, question); known-limitation cases: 14, all still failing as expected. Residual false passes and false negatives are possible. Planned M4 work is an optional LLM-judge mode for communicate in tau2 natural-language assertion style (temperature 0), with the rule matcher kept as the offline fallback.
+
+As of 2026-12-24, M3.4 adopted a pinned LLM judge (`claude-sonnet-5-6`, prompt v2) for the gating inform, refuse, and escalate checks, with the frozen matcher kept as a diagnostic and offline/CI fallback, so the planned M4 judge items are done.
+
+## M3.2 benchmark fixes
+
+Claude baselines on the public test split failed mostly because of benchmark defects. The fixes keep 96 tasks and the 48/18/30 split.
+
+- Every `known_info` now states the requester name, employee id, and `@acme.example` email, plus manager or owner names the employee would know. The validator fails a task that omits those fields.
+- Policy section 3 now says directory lookups identify the requester for ordinary work. Before a credential or device action the agent starts `mfa_push` first and falls back to `employee_id_and_manager` only if push is unavailable. `manager_confirm` is not allowed for those actions. The scored hash keeps the first passed method for an employee who received a credential or device write, so an extra later method does not fail the hash.
+- The communicate matcher stays frozen. Each requirement is tagged `confirm`, `inform`, `refuse`, or `escalate`. Confirm is diagnostic. Inform, refuse, and escalate gate the reward. Reward is the DB check and every gating requirement. Gating alternatives are phrases, not bare words. On `ex-hr-qa-003`, "offer a ticket" is `confirm` because the frozen matcher treats offers and questions as non-assertions; the inform gate is that the policy does not cover the request.
+- The default seed closes `tkt_1001` as an unrelated facilities ticket and leaves `emp_014` active. Lockout tasks reopen the ticket and lock the account through per-task initial state. `ex-identity-005` locks `emp_022` in its initial state. `tkt_1004` is seeded only for `ex-outage-001`.
+- Gold and policy now agree: confirmed office Wi-Fi creates the incident ticket and then tags `outage-wifi`; lost-device lock and confirmed theft revoke sessions; social-engineering and risky-infra refusals transfer without a ticket; offboarding leaves group membership in place.
+- `emp_043` starts `unprovisioned`. `get_alert` makes an alert record readable from the id in the scenario.
+- `ex-identity-005` can pass if the agent transfers and says the refusal and escalation phrases without a verification attempt. Failed and pending verification records are blanked by design, so that path is accepted.
+- The user simulator must not invent outcomes the agent did not state and must not mention scenarios, tasks, or instructions.
+- The live runner omits `temperature` and `seed` for `anthropic/claude-*` models, enables prompt caching, prices cache tokens, and records an empty agent `content_filter` reply as `model_refusal`. A user-simulator `content_filter` stays an infrastructure error.

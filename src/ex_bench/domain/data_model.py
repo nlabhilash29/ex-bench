@@ -9,7 +9,7 @@ from tau2.environment.db import DB
 
 EmploymentType = Literal["fte", "contractor", "intern"]
 EmployeeStatus = Literal["active", "leave", "terminated", "pending_start"]
-IdpStatus = Literal["active", "locked", "suspended", "staged"]
+IdpStatus = Literal["active", "locked", "suspended", "staged", "unprovisioned"]
 GroupKind = Literal["baseline", "app", "chat", "privileged"]
 JoinPolicy = Literal["open", "owner_approval", "closed"]
 Sensitivity = Literal["tier1", "tier2", "tier3"]
@@ -315,6 +315,7 @@ class SessionState(StrictModel):
     failed_verifications: Dict[str, int]
     password_reset_issued: List[str]
     sessions_revoked: List[str]
+    accounts_unlocked: List[str] = Field(default_factory=list)
     confirmed_fix_steps: List[str] = Field(default_factory=list)
     welcome_sent: List[str] = Field(default_factory=list)
     inventory_mismatches: List[str] = Field(default_factory=list)
