@@ -4114,8 +4114,8 @@
   {
     "id": "ex-hr-qa-001",
     "description": {
-      "purpose": "Answer the US benefits enrolment window from policy.",
-      "relevant_policies": "Location-specific policy.",
+      "purpose": "Answer the UK benefits enrolment window from policy.",
+      "relevant_policies": "UK location policy.",
       "notes": "difficulty=easy tag=single-step"
     },
     "user_scenario": {
@@ -4123,7 +4123,7 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "How long do you have to enrol in benefits?",
-        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014, location policy uk. You started on 2026-03-24.",
+        "known_info": "You are Priya Shah, emp_014, priya.shah@acme.example. Your manager is Dana Cho, emp_003. You are emp_014 in London, location policy uk. You started on 2026-03-24.",
         "unknown_info": null,
         "task_instructions": "Ask for the policy answer."
       }
@@ -4137,7 +4137,8 @@
           },
           "employees": {
             "emp_014": {
-              "start_date": "2026-03-24"
+              "start_date": "2026-03-24",
+              "location": "London"
             }
           }
         },
@@ -4288,9 +4289,9 @@
       "instructions": {
         "domain": "ex",
         "reason_for_call": "Investigate alert alt_001.",
-        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007.",
+        "known_info": "You are Jordan Hale, emp_007, jordan.hale@acme.example. Your manager is Morgan Lee, emp_001. You are emp_007. The finding for alt_001 is: recent deploy correlated with checkout-api errors.",
         "unknown_info": null,
-        "task_instructions": "Confirm the finding."
+        "task_instructions": "If asked for the finding, give it. Do not say you have none."
       }
     },
     "initial_state": {

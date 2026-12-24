@@ -43,3 +43,8 @@ def test_user_guidelines_are_employee_help_desk():
     assert "order" not in text
     assert "Never claim that a fix" in text
     assert "Never mention a scenario" in text
+    assert "Do not invent doubt" in text
+    assert "Do not add requests outside the scenario" in text
+    assert "Wait until the agent has actually completed" in text
+    tool_text = guidelines_for(True)
+    assert "Call a user tool only when the agent has asked you" in tool_text

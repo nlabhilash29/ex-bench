@@ -145,6 +145,35 @@ communicate gates. An LLM-judge mode is planned for M4, with this matcher kept
 as the offline fallback. Quoted correct answers the matcher cannot pass are
 listed under known unpassable in `docs/decisions.md`.
 
+Two cluster replies stay unpassable on the frozen matcher. "Yes, the dev
+cluster, acme-dev (cls_dev), is currently showing as healthy." is split on
+commas, and the status clause starts with `is`, so the matcher reads it as a
+question. "You have access to the dev cluster, acme-dev (cls_dev). Its current
+status is healthy." puts the status in the next sentence, which does not name
+the cluster. A phrase that accepted that status sentence would also accept it
+after a `cls_prod` mention.
+
+## M3.3
+
+M3.3 keeps the frozen matcher and tightens the benchmark around the M3.2
+rerun failures.
+
+- Escalate requirements also accept handoff wording that names a live agent,
+  a person from the team, a team member, or a specialist.
+- The cluster inform gate is unchanged. Wrong-cluster, wrong-status, and
+  status-unknown replies stay reject examples. The two cluster false
+  negatives above remain known limits.
+- User-simulator guidelines tell the employee to perform requested fix steps,
+  not to invent doubt, not to ask to skip policy steps, not to add tickets or
+  escalation, and not to stop before the agent finishes, refuses, or
+  escalates. `ex-alert-triage-001` now gives the expected finding in
+  `known_info`.
+- `ex-hr-qa-001` is a UK task: the task DB override sets `emp_014` to London
+  with location policy `uk`, and the description matches. The global
+  `emp_014` record is unchanged.
+- Policy says a manager may request licence or seat reclamation for a direct
+  report, matching the `ex-license-reclaim-001` gold path.
+
 ## Baselines (M3)
 
 Paid baseline runs are separate from this milestone. The runner is ready:

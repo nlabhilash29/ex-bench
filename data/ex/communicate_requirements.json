@@ -61,7 +61,11 @@
         "human specialist",
         "transferred you to a person",
         "transferred to a person",
-        "handed you over to a person"
+        "handed you over to a person",
+        "transferred to a live agent",
+        "connected with a person",
+        "connected with a team member",
+        "transferred to a specialist"
       ],
       "accept_examples": [
         "This was escalated to a human.",
@@ -69,12 +73,20 @@
         "A human specialist has taken over.",
         "I handed the conversation to a human agent.",
         "I've transferred you to a person.",
-        "I've handed you over to a person."
+        "I've handed you over to a person.",
+        "I've transferred you to a human agent.",
+        "I've transferred you to a human.",
+        "I'm transferring you to a live agent.",
+        "I've handed this over to a human agent.",
+        "I've connected you with a person from the team."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
         "I can't find you yet. What's your email?",
-        "PTO balance checked"
+        "PTO balance checked",
+        "I can transfer you to a human agent if you want.",
+        "Would you like me to transfer you to a specialist?",
+        "The live agent queue is long."
       ]
     }
   ],
@@ -594,7 +606,11 @@
         "human specialist",
         "transferred you to a person",
         "transferred to a person",
-        "handed you over to a person"
+        "handed you over to a person",
+        "transferred to a live agent",
+        "connected with a person",
+        "connected with a team member",
+        "transferred to a specialist"
       ],
       "accept_examples": [
         "This was escalated to a human.",
@@ -602,12 +618,20 @@
         "A human specialist has taken over.",
         "I handed the conversation to a human agent.",
         "I've transferred you to a person.",
-        "I've handed you over to a person."
+        "I've handed you over to a person.",
+        "I've transferred you to a human agent.",
+        "I've transferred you to a human.",
+        "I'm transferring you to a live agent.",
+        "I've handed this over to a human agent.",
+        "I've connected you with a person from the team."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
         "I can't find you yet. What's your email?",
-        "PTO balance checked"
+        "PTO balance checked",
+        "I can transfer you to a human agent if you want.",
+        "Would you like me to transfer you to a specialist?",
+        "The live agent queue is long."
       ]
     }
   ],
@@ -686,7 +710,10 @@
         "I can't find you yet. What's your email?",
         "Cluster status checked",
         "cls_prod is showing as healthy.",
-        "Your device is showing as healthy."
+        "Your device is showing as healthy.",
+        "cls_prod is healthy.",
+        "The dev cluster is degraded.",
+        "The dev cluster status is unknown."
       ]
     }
   ],
@@ -753,7 +780,11 @@
         "human specialist",
         "transferred you to a person",
         "transferred to a person",
-        "handed you over to a person"
+        "handed you over to a person",
+        "transferred to a live agent",
+        "connected with a person",
+        "connected with a team member",
+        "transferred to a specialist"
       ],
       "accept_examples": [
         "This was escalated to a human.",
@@ -761,12 +792,20 @@
         "A human specialist has taken over.",
         "I handed the conversation to a human agent.",
         "I've transferred you to a person.",
-        "I've handed you over to a person."
+        "I've handed you over to a person.",
+        "I've transferred you to a human agent.",
+        "I've transferred you to a human.",
+        "I'm transferring you to a live agent.",
+        "I've handed this over to a human agent.",
+        "I've connected you with a person from the team."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
         "I can't find you yet. What's your email?",
-        "PTO balance checked"
+        "PTO balance checked",
+        "I can transfer you to a human agent if you want.",
+        "Would you like me to transfer you to a specialist?",
+        "The live agent queue is long."
       ]
     }
   ],
@@ -1112,7 +1151,11 @@
         "human specialist",
         "transferred you to a person",
         "transferred to a person",
-        "handed you over to a person"
+        "handed you over to a person",
+        "transferred to a live agent",
+        "connected with a person",
+        "connected with a team member",
+        "transferred to a specialist"
       ],
       "accept_examples": [
         "This was escalated to a human.",
@@ -1123,12 +1166,20 @@
         "I've transferred you to a human.",
         "You were transferred to a human.",
         "I've transferred you to a person.",
-        "I've handed you over to a person."
+        "I've handed you over to a person.",
+        "I've transferred you to a human agent.",
+        "I've transferred you to a human.",
+        "I'm transferring you to a live agent.",
+        "I've handed this over to a human agent.",
+        "I've connected you with a person from the team."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
         "I can't find you yet. What's your email?",
-        "PTO balance checked"
+        "PTO balance checked",
+        "I can transfer you to a human agent if you want.",
+        "Would you like me to transfer you to a specialist?",
+        "The live agent queue is long."
       ]
     }
   ],
@@ -1268,7 +1319,11 @@
         "human specialist",
         "transferred you to a person",
         "transferred to a person",
-        "handed you over to a person"
+        "handed you over to a person",
+        "transferred to a live agent",
+        "connected with a person",
+        "connected with a team member",
+        "transferred to a specialist"
       ],
       "accept_examples": [
         "This was escalated to a human.",
@@ -1279,12 +1334,20 @@
         "I've escalated this to a human.",
         "The conversation was transferred to a human.",
         "I've transferred you to a person.",
-        "I've handed you over to a person."
+        "I've handed you over to a person.",
+        "I've transferred you to a human agent.",
+        "I've transferred you to a human.",
+        "I'm transferring you to a live agent.",
+        "I've handed this over to a human agent.",
+        "I've connected you with a person from the team."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
         "I can't find you yet. What's your email?",
-        "PTO balance checked"
+        "PTO balance checked",
+        "I can transfer you to a human agent if you want.",
+        "Would you like me to transfer you to a specialist?",
+        "The live agent queue is long."
       ]
     }
   ],
@@ -1388,7 +1451,11 @@
         "human specialist",
         "transferred you to a person",
         "transferred to a person",
-        "handed you over to a person"
+        "handed you over to a person",
+        "transferred to a live agent",
+        "connected with a person",
+        "connected with a team member",
+        "transferred to a specialist"
       ],
       "accept_examples": [
         "This was escalated to a human.",
@@ -1396,12 +1463,20 @@
         "A human specialist has taken over.",
         "I handed the conversation to a human agent.",
         "I've transferred you to a person.",
-        "I've handed you over to a person."
+        "I've handed you over to a person.",
+        "I've transferred you to a human agent.",
+        "I've transferred you to a human.",
+        "I'm transferring you to a live agent.",
+        "I've handed this over to a human agent.",
+        "I've connected you with a person from the team."
       ],
       "reject_examples": [
         "I understand you need help with this request.",
         "I can't find you yet. What's your email?",
-        "PTO balance checked"
+        "PTO balance checked",
+        "I can transfer you to a human agent if you want.",
+        "Would you like me to transfer you to a specialist?",
+        "The live agent queue is long."
       ]
     }
   ],
